@@ -13,6 +13,7 @@ import CrawlableLinks, {
 } from "@/components/seo/CrawlableLinks";
 
 import { DynamicSquareBackground } from "./page.islands";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 // Server-side crawl path: the blog list hydrates client-side, so render real
 // <a href> links to every post in the initial HTML (from cached /api/sitemap-data).
 async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
@@ -55,9 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "Generative AI Articles",
       ],
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blog"
-        }`,
+        canonical: cmsCanonicalPath(meta?.canonicalURL, "blog"),
       },
       description:
         meta?.metaDescription ||
@@ -68,9 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Stay informed with our latest blogs on Generative AI tools, AI marketplace trends, and creative AI innovations.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "blog"
-        }`,
+        url: cmsCanonicalPath(meta?.canonicalURL, "blog"),
         siteName: "Rentprompts",
         images: [
           {
@@ -115,7 +112,7 @@ const App = async () => {
   // Invisible ItemList structured data so search/AI engines see this as a blog
   // archive of individual posts (reuses the links already fetched above — no
   // extra request, no UI). Capped to keep the HTML lean.
-  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
+  const siteUrl = SITE_URL;
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",

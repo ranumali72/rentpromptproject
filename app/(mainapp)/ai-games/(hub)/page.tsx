@@ -3,6 +3,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
 
 import { AiGamesHub } from "./page.islands";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Mirrors the project-standard pattern (see bounties/marketplace): CMS-driven SEO
 // with strong fallbacks, an ABSOLUTE title (bypasses the root "%s | RentPrompts"
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "Play free AI games on RentPrompts: take on image prompt challenges, battle head-to-head in prompt arenas, remix community prompts, and climb the global leaderboard to earn joules and rank up."
   const fallbackImage =
     "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"
-  const canonical = `${process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"}/${meta?.canonicalURL || "ai-games"}`
+  const canonical = cmsCanonicalPath(meta?.canonicalURL, "ai-games")
 
   if (process.env.SERVER_ENV === "prod") {
     return {
@@ -71,7 +72,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // Build server-rendered structured data so crawlers/AI engines understand the
 // page as a collection of playable AI games (the interactive grid is hydrated
 // client-side, but these signals are always in the initial HTML).
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 
 const games = [
   {

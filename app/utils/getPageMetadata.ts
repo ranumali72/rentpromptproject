@@ -1,5 +1,6 @@
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import type { Metadata } from "next";
+import { cmsCanonicalPath } from "@/lib/seo/metadata";
 
 // Same rule as the root layout: only the production deploy is indexable, so a
 // staging copy of a page can't be indexed via a stray link.
@@ -41,15 +42,8 @@ export async function getPageMetadata(
           .join(", ")
       : "AI prompts, AI apps, Rentprompts, Generative AI";
 
-    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
-    let canonical = "";
-    if (meta?.canonicalURL) {
-      canonical = `${baseServerUrl}/${meta.canonicalURL}`.trim();
-    } else if (pathname) {
-      canonical = `${baseServerUrl}${pathname}`.trim();
-    } else {
-      canonical = `${baseServerUrl}/${slug}`.trim();
-    }
+    // Root-relative, resolved against metadataBase; a CMS canonical wins.
+    const canonical = cmsCanonicalPath(meta?.canonicalURL, pathname || slug);
 
     return {
       title: finalTitle,
@@ -88,8 +82,7 @@ export async function getPageMetadata(
     };
   } catch (err) {
     console.error("Error fetching SEO metadata:", err);
-    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
-    const canonical = `${baseServerUrl}${pathname || "/" + slug}`;
+    const canonical = cmsCanonicalPath(undefined, pathname || slug);
     return {
       title: defaultTitle || "Rentprompts | Generative AI Marketplace",
       description:

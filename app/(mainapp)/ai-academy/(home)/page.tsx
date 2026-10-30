@@ -13,6 +13,10 @@ import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import Lightning from "@/components/academy/lighting";
 
 import { VideoReelCarousel, TestimonialsSection } from "./page.islands";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
+import CrawlableLinks from "@/components/seo/CrawlableLinks";
+import { buildCrawlLinks } from "@/lib/seo/crawlLinks";
+import { fetchCrawlData } from "@/lib/seo/fetchCrawlData";
 // Below fold — lazy loaded with dynamic imports
 const StagesSection = dynamic(() => import("@/components/academy/stages"));
 const CourseSection = dynamic(() => import("@/components/academy/course"));
@@ -42,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
           "Learn Generative AI",
         ],
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"}`,
+        canonical: cmsCanonicalPath(meta?.canonicalURL, "ai-academy"),
       },
       description:
         meta?.metaDescription ||
@@ -52,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Explore cutting-edge courses on AI and Generative AI at RentPrompts Academy. Start learning today and advance your career.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${meta?.canonicalURL || "ai-academy"}`,
+        url: cmsCanonicalPath(meta?.canonicalURL, "ai-academy"),
         siteName: "Rentprompts Academy",
         images: [
           {
@@ -87,7 +91,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
 
 // Invisible structured data classifying this as the AI Academy education hub.
 // Server-rendered; produces no UI.
@@ -102,6 +105,7 @@ const academyJsonLd = {
 };
 
 const AcademyPage = async () => {
+  const crawlData = await fetchCrawlData();
   // const nextCookies = cookies();
   // const { user } = await getServerSideUser(nextCookies);
 
@@ -110,6 +114,14 @@ const AcademyPage = async () => {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(academyJsonLd) }}
+      />
+      {/* Course and workshop cards render client-side; link them in the server HTML. */}
+      <CrawlableLinks
+        heading="AI Academy courses and workshops"
+        links={[
+          ...buildCrawlLinks(crawlData?.courses, "/ai-academy/course"),
+          ...buildCrawlLinks(crawlData?.workshops, "/ai-academy/workshop"),
+        ]}
       />
       <AcademyNavbar />
       <div

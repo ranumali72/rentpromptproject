@@ -1,6 +1,7 @@
 import fetchUser from "./fetchUser";
 import { Metadata } from "next";
 import RentPlaceProduct from "@/components/ui/rentplace-product";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export const metadata: Metadata =
   process.env.SERVER_ENV === "prod"
@@ -22,13 +23,13 @@ export const metadata: Metadata =
           "AI-powered Platforms",
         ],
         alternates: {
-          canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
+          canonical: `${SITE_URL}/marketplace`,
         },
         openGraph: {
           title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
           description:
             "Stay updated with insights on Generative AI tools, marketplace trends, and AI innovations on RentPrompts.",
-          url: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
+          url: `${SITE_URL}/marketplace`,
           siteName: "Rentprompts",
           images: [
             {

@@ -41,6 +41,30 @@ export function normalizeSegment(value: string): string {
   return value.replace(/^\/+|\/+$/g, "");
 }
 
+/**
+ * Root-relative canonical path for a listing page whose canonical can be set in
+ * the CMS (global-seo `canonicalURL`). Editors have typed bare segments
+ * ("blog"), slashed ones ("/blog/") and full URLs; all of them resolve to one
+ * "/blog" path that Next resolves against metadataBase. A full URL on any other
+ * host is ignored — a canonical can't hand this page's ranking to another site.
+ */
+export function cmsCanonicalPath(
+  canonicalURL: unknown,
+  fallback: string,
+): string {
+  let value = typeof canonicalURL === "string" ? canonicalURL.trim() : "";
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      value = url.hostname === new URL(SITE_URL).hostname ? url.pathname : "";
+    } catch {
+      value = "";
+    }
+  }
+  const segment = normalizeSegment(value) || normalizeSegment(fallback);
+  return segment ? `/${segment}` : "/";
+}
+
 export interface DetailMetadataInput {
   /** The published CMS record, or null/undefined when it does not exist. */
   data: any;
