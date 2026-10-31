@@ -8,8 +8,6 @@ import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import { stripHtml } from "@/lib/utils";
 import { toPublicRapp } from "@/lib/publicRapp";
-import { buildAppFacts } from "@/lib/seo/appFacts";
-import AppFacts from "@/components/seo/AppFacts";
 import AiAppDetailsClient from "@/components/AiAppDetailsClient";
 
 interface PageProps {
@@ -312,9 +310,6 @@ const Page = async (props: PageProps) => {
     })),
   };
 
-  // Visible, server-rendered facts built from the record's own fields.
-  const appFacts = buildAppFacts(rapp, totalPrice);
-
   return (
     <>
       {/* Structured data — SoftwareApplication + breadcrumb (server-rendered) */}
@@ -347,8 +342,6 @@ const Page = async (props: PageProps) => {
         createdTimeLabel={createdTimeLabel}
         initialUserRating={userRating}
       />
-
-      <AppFacts name={appName} data={appFacts} />
     </>
   );
 };
