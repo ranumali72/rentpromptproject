@@ -14,10 +14,10 @@
     "not dead"
   ],
   "scripts": {
-    "dev": "node api.js && next dev --webpack",
+    "dev": "next dev --webpack",
     "build:rag": "npx tsx lib/rag/vector-index.ts",
-    "build": "node api.js && npm run build:rag && next build --webpack",
-    "start": "node api.js && next start",
+    "build": "npm run build:rag && next build --webpack",
+    "start": "next start",
     "lint": "eslint .",
     "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\"",
     "verify:sharp": "node scripts/verify-sharp.js"
