@@ -148,6 +148,7 @@
 //   );
 // }
 "use client";
+import { SITE_STATS } from "@/lib/siteStats";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -258,7 +259,7 @@ const panelData = {
     cardTitle: "Enterprise capabilities",
     cards: [
       { icon: Target,       title: "Post Bounties",             sub: "Define a task, set a reward, get deliverables",  color: "text-rose-400" },
-      { icon: Users,        title: "31,000+ Verified Builders",  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
+      { icon: Users,        title: `${SITE_STATS.membersFull} Verified Builders`,  sub: "Ranked by output quality, ready to work",        color: "text-blue-400" },
       { icon: FlaskConical, title: "POC Before You Commit",     sub: "Test ideas with real builders before full build", color: "text-emerald-400" },
       { icon: Trophy,       title: "Internal Hackathons",       sub: "Run innovation challenges at community scale",    color: "text-yellow-400" },
     ],

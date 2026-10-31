@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils";
+import { SITE_STATS } from "@/lib/siteStats";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BentoGrid, BentoGridItem } from "../ui/bento-grid";
@@ -109,14 +110,14 @@ export function BentoGridSecond() {
 
   const items: FeatureItem[] = [
     {
-      bigNumber: "8147+",
+      bigNumber: SITE_STATS.listings,
       title: "Live AI apps & prompts",
       description: "Explore the world of groundbreaking ideas flowing.",
       className: "md:col-span-1 pb-9 md:pb-10",
       href: "/ai-apps",
     },
     {
-      bigNumber: "$233K+",
+      bigNumber: SITE_STATS.paidOutUsd,
       title: "Paid out to creators",
       description: "The transformative power.",
       className: "md:col-span-1 pb-9 md:pb-10",
@@ -124,7 +125,7 @@ export function BentoGridSecond() {
     },
 
     {
-      bigNumber: "31K+",
+      bigNumber: SITE_STATS.members,
       title: "Builders in community",
       description: "The impact of growth with togetherness.",
       className: "md:col-span-1 pb-9 md:pb-10",

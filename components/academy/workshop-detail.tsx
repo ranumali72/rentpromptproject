@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { SITE_STATS } from "@/lib/siteStats";
 import { Workshop, Media } from '@/server/payload-types';
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock, Monitor, Globe, CheckCircle, Users, Award, BookOpen, Target, TrendingUp, Calendar, ArrowRight, Star } from "lucide-react";
@@ -826,8 +827,8 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
               {/* Stats Row */}
               {/* <div className="flex flex-row items-stretch justify-center gap-2.5 sm:gap-6 max-w-4xl mx-auto w-full px-2 sm:px-0">
                 {[
-                  { val: "31K+", label: "Builders in community" },
-                  { val: "₹2.33Cr+", label: "Paid out to creators" },
+                  { val: SITE_STATS.members, label: "Builders in community" },
+                  { val: SITE_STATS.paidOutUsd, label: "Paid out to creators" },
                   { val: "8K+", label: "Live AI apps built" }
                 ].map((stat, i) => (
                   <div key={i} className="flex-1 bg-white/[0.03] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-10 text-center hover:bg-white/[0.05] transition-colors group min-w-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_STATS } from "@/lib/siteStats";
 import React from "react";
 import { motion } from "framer-motion";
 import { Target, Gamepad2, ShoppingCart, Briefcase, ArrowRight } from "lucide-react";
@@ -35,10 +36,10 @@ const EARN_PATHS = [
   },
   {
     title: "Create, Sell, and Earn Joules",
-    description: "List your prompts, AI apps, models, and tools on the marketplace. Community members have listed 2,000+ products — yours could be next. Your work, your rules, your earnings.",
+    description: `List your prompts, AI apps, models, and tools on the marketplace. Community members have listed ${SITE_STATS.listingsFull} products — yours could be next. Your work, your rules, your earnings.`,
     icon: <ShoppingCart className="w-6 h-6 text-secondary-foreground" />,
     items: [
-      { label: "2,000+ Products Listed", value: "Active", valueColor: "text-emerald-400" },
+      { label: `${SITE_STATS.listingsFull} Products Listed`, value: "Active", valueColor: "text-emerald-400" },
       { label: "AI Models & Tools", value: "Active", valueColor: "text-emerald-400" },
       { label: "Prompt Packs & Courses", value: "Active", valueColor: "text-emerald-400" },
     ],
