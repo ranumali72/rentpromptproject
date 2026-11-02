@@ -74,7 +74,8 @@ export default function ModelSchema({
     itemListElement: [
       { name: "Home", href: "/" },
       { name: "Generate", href: "/generate" },
-      { name: `${typeLabel} Models`, href: `/generate/${type}` },
+      // /generate/<type> redirects; the canonical listing is /generate/models/<type>.
+      { name: `${typeLabel} Models`, href: `/generate/models/${type}` },
       { name: model.name, href: `/generate/${type}/${model.slug}` },
     ].map((item, i) => ({
       "@type": "ListItem",

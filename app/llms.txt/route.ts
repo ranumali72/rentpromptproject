@@ -6,9 +6,9 @@
  * carry explicit content-type and CDN cache headers.
  *
  * Deliberately static: this is a curated map of the site's stable sections, not a
- * dump of every URL — /sitemap.xml already enumerates the ~900 detail pages, and
- * pulling live data here would add a failure mode to a file whose whole value is
- * being reliably available.
+ * dump of every URL — /sitemap.xml already enumerates every detail page (~1,100
+ * URLs at the time of writing), and pulling live data here would add a failure
+ * mode to a file whose whole value is being reliably available.
  */
 
 const BASE_URL = "https://rentprompts.com";

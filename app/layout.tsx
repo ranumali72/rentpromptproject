@@ -49,6 +49,12 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    // Bing Webmaster Tools ownership (also covers Copilot / DuckDuckGo results).
+    // Set BING_SITE_VERIFICATION to the token Bing shows when adding the site;
+    // the tag is omitted while it is unset.
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+      : {}),
   },
   // Only production is indexable. Non-prod deploys (beta/revamp/previews) are
   // marked noindex,nofollow so staging copies never enter any search index.
@@ -213,6 +219,7 @@ export default async function RootLayout({
             __html: jsonLdHtml({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": "https://rentprompts.com/#organization",
               "name": "RentPrompts",
               "url": "https://rentprompts.com/",
               "logo": {
@@ -244,8 +251,10 @@ export default async function RootLayout({
             __html: jsonLdHtml({
               "@context": "https://schema.org/",
               "@type": "WebSite",
+              "@id": "https://rentprompts.com/#website",
               "name": "RentPrompts",
               "url": "https://rentprompts.com/",
+              "publisher": { "@id": "https://rentprompts.com/#organization" },
               "potentialAction": {
                 "@type": "SearchAction",
                 "target": {

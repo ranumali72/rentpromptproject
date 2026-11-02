@@ -8,6 +8,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import ExploreTabsSection from "@/components/home/ExploreTabsSection";
 import SignupDiscountBanner from "@/components/home/SignupDiscountBanner";
 import TopEarnerWidget from "@/components/home/TopEarnerWidget";
+import { cmsCanonicalPath } from "@/lib/seo/metadata";
 
 // ── Below-fold: client-only, code-split sections with loading skeletons.
 // Declared in ./page.islands because `dynamic(..., { ssr: false })` must live in a
@@ -153,6 +154,10 @@ export async function generateMetadata(): Promise<Metadata> {
       };
     }
 
+    // Same rule as every other page: a root-relative path resolved against
+    // metadataBase; a CMS value on another host is ignored.
+    const canonical = cmsCanonicalPath(meta?.canonicalURL, "/");
+
     return {
       title: {
         absolute: meta?.metaTitle || fallbackTitle,
@@ -166,13 +171,13 @@ export async function generateMetadata(): Promise<Metadata> {
           : [],
 
       alternates: {
-        canonical: meta?.canonicalURL || "https://rentprompts.com/",
+        canonical,
       },
 
       openGraph: {
         title: meta?.metaTitle || fallbackTitle,
         description: meta?.metaDescription || fallbackDesc,
-        url: meta?.canonicalURL || "https://rentprompts.com/",
+        url: canonical,
         siteName: meta?.ogSiteName || "Rentprompts",
         images: [
           {
