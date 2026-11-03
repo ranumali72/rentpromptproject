@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import { getProfileImageUrl, productOfferPrice, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { EBOOK_FAQS, faqPageJsonLd } from "@/lib/faq";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -414,41 +415,9 @@ const Page = async (props: PageProps) => {
     })),
   };
 
-  const ebookFaqJsonLd = isEbook
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: [
-          {
-            question: "What format will I get?",
-            answer:
-              "Downloadable PDF, EPUB, or ZIP file — available instantly once your purchase is confirmed.",
-          },
-          {
-            question: "How do I access my purchase?",
-            answer:
-              "Once your purchase is confirmed, the file becomes available from your account — no separate download link needed.",
-          },
-          {
-            question: "Can I use it on multiple devices?",
-            answer: "Yes — download the file to any device you use. There's no device limit.",
-          },
-          {
-            question: "Is checkout secure?",
-            answer: "Yes, all purchases go through a secure checkout flow.",
-          },
-          {
-            question: "What if something's wrong with my purchase?",
-            answer:
-              "Contact support and we'll help sort it out. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it.",
-          },
-        ].map((f) => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
-        })),
-      }
-    : null;
+  // Same list the visible e-book FAQ shows, so the markup always matches the page.
+  // Non-e-book products get no FAQPage markup.
+  const ebookFaqJsonLd = isEbook ? faqPageJsonLd(EBOOK_FAQS) : null;
 
   return (
     <>
