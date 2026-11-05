@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Check, ArrowRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { SITE_STATS } from "@/lib/siteStats";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatDuration(schedule: any): string {
@@ -102,8 +103,8 @@ export default function WorkshopEnrollCTA({
       : DEFAULT_BENEFITS;
 
   const DEFAULT_COMMUNITY_STATS = [
-    { val: '31K+', label: 'Builders in community' },
-    { val: '₹2.33Cr+', label: 'Paid out to creators' },
+    { val: SITE_STATS.members, label: 'Builders in community' },
+    { val: SITE_STATS.paidOutUsd, label: 'Paid out to creators' },
     { val: '8K+', label: 'Live AI apps built' },
   ];
   const communityStats: { val: string; label: string }[] =
@@ -116,7 +117,7 @@ export default function WorkshopEnrollCTA({
     'RentPrompts platform lifetime access',
     'Portfolio-ready live project to keep',
     'Certificate of completion',
-    'Access to 31K+ builder community',
+    `Access to ${SITE_STATS.members} builder community`,
   ];
   const features: string[] =
     workshop?.enrollFeatures?.length > 0

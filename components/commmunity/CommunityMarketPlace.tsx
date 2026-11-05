@@ -1,3 +1,4 @@
+import { SITE_STATS } from "@/lib/siteStats";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -44,10 +45,10 @@ const CommunityMarketPlace = () => {
           {/* STATS */}
           <div className="grid grid-cols-2 gap-4 mt-10">
             {[
-              { value: "7K+", label: "AI Prompts Listed" },
-              { value: "100+", label: "AI Models Added" },
-              { value: "4K+", label: "AI Apps Launched" },
-              { value: "8K+",  label: "Total App Runs" },
+              { value: SITE_STATS.listings, label: "AI Prompts Listed" },
+              { value: SITE_STATS.models, label: "AI Models Added" },
+              { value: SITE_STATS.apps, label: "AI Apps Launched" },
+              { value: SITE_STATS.appRuns, label: "Total App Runs" },
             ].map((s, i) => (
               <div key={i} className="bg-secondary border border-border rounded-xl p-5">
                 <strong className="block text-2xl font-bold text-secondary-foreground">

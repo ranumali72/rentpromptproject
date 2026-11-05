@@ -1,3 +1,4 @@
+import { SITE_STATS } from "@/lib/siteStats";
 import type { Metadata } from "next";
 import ReferenceShowcase from "../_components/ReferenceShowcase";
 import Testimonials from "../_components/Testimonials";
@@ -64,7 +65,7 @@ const LOGOS = [
   { name: "Truly Digitally",            cls: "font-display text-[20px] font-medium" },
   { name: "Adwallz",                    cls: "font-display text-[20px] font-medium italic" },
   { name: "Learning Curve Technologies",cls: "font-display text-[18px] font-medium" },
-  { name: "+ 40K Individuals & businesses", cls: "font-mono text-[13px] tracking-[0.2em]" },
+  { name: `${SITE_STATS.members} Individuals & businesses`, cls: "font-mono text-[13px] tracking-[0.2em]" },
 ];
 
 const SECTION_HEAD = "font-display font-normal text-[clamp(34px,4.6vw,56px)] leading-[1.05] tracking-[-0.025em] text-[#f5f1ea]";

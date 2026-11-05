@@ -1,4 +1,5 @@
 "use client";
+import { SITE_STATS } from "@/lib/siteStats";
 import type { JSX } from "react";
 
 import { useEffect, useRef, useState } from "react";
@@ -627,7 +628,7 @@ function TalentScene() {
   const monograms = ["AK", "RS", "MN", "JP", "TV"];
   return (
     <div className="relative w-full max-w-[300px] text-center">
-      <BigStat value="31K+" label="VETTED BUILDERS" size="xl" />
+      <BigStat value={SITE_STATS.members} label="VETTED BUILDERS" size="xl" />
 
       {/* Physical monogram tokens arranging into community */}
       <div className="mx-auto mt-4 flex w-fit -space-x-2">
