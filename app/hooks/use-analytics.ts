@@ -521,6 +521,69 @@ export const useAdminCoupons = (limit = 7) => {
   })
 }
 
+// Partner referral offers: cost (Joules given) vs outcomes (purchases, spending) of the users each offer brought in.
+export const useAdminReferralOffers = () => {
+  const w = useWindowParams()
+  return useQuery({
+    queryKey: ['admin-referral-offers', w],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/admin/referral-offers`, {
+        params: w,
+        withCredentials: true,
+      })
+      return data as ReferralOffersReport
+    },
+    retry: false,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
+}
+
+export type ReferralOfferStatus = 'live' | 'scheduled' | 'paused' | 'ended' | 'used_up'
+
+export interface ReferralOfferRow {
+  id: string
+  name: string
+  status: ReferralOfferStatus
+  partner: { id: string | null; name: string; email: string | null; referralCode: string | null }
+  partnerType: string | null
+  startsAt: string | null
+  endsAt: string | null
+  createdAt: string | null
+  rewards: { referee: number; referrer: number }
+  limits: { maxRedemptions: number | null; budgetJoules: number | null; budgetUsedPct: number | null; remaining: number | null }
+  lifetime: { newUsers: number; joulesPaid: number }
+  period: { newUsers: number; refereeJoules: number; partnerJoules: number; totalJoules: number; lastPaidAt: string | null }
+  outcomes: {
+    purchasers: number
+    conversionPct: number
+    orders: number
+    revenueInr: number
+    joulesBought: number
+    spenders: number
+    joulesSpent: number
+    costPerJouleBought: number | null
+  }
+}
+
+export interface ReferralOffersReport {
+  summary: {
+    offers: number
+    liveOffers: number
+    newUsers: number
+    refereeJoules: number
+    partnerJoules: number
+    totalJoules: number
+    purchasers: number
+    conversionPct: number
+    revenueInr: number
+    joulesBought: number
+  }
+  offers: ReferralOfferRow[]
+  generatedAt: string
+  dataNotes: string[]
+}
+
 // Top bounty hunters (date-filtered) from the bounty analytics endpoint.
 export const useAdminTopHunters = () => {
   const w = useWindowParams()

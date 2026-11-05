@@ -72,6 +72,8 @@ const Page = () => {
     "idle" | "valid" | "invalid" | "checking"
   >("idle");
   const [referrerName, setReferrerName] = useState("");
+  // Extra benefit the partner's code carries (referral offer), shown under the code field; null when it has none.
+  const [referralOffer, setReferralOffer] = useState<{ refereeBonus: number; message: string } | null>(null);
   const [referrerId, setReferrerId] = useState("");
 
   const router = useRouter();
@@ -107,11 +109,13 @@ const Page = () => {
       return;
     }
     setReferralStatus("checking");
+    setReferralOffer(null);
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-referral-code?code=${code}`);
       if (res.data.isValid) {
         setReferralStatus("valid");
         setReferrerName(res.data.referrerName);
+        setReferralOffer(res.data.offer && res.data.offer.refereeBonus > 0 ? res.data.offer : null);
         setReferrerId(res.data.referrerId);
         document.cookie = `referralCode=${code}; path=/; max-age=604800`;
       } else {
@@ -339,6 +343,9 @@ const Page = () => {
                   )}
                   {referralStatus === "valid" && referrerName && (
                     <p className="text-xs text-muted-foreground">Referred by: <span className="font-semibold text-foreground">{referrerName}</span></p>
+                  )}
+                  {referralStatus === "valid" && referralOffer && (
+                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">🎁 {referralOffer.message}</p>
                   )}
                 </div>
 

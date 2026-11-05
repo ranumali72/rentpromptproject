@@ -64,6 +64,13 @@ interface ReferralStats {
   referralLink: string;
   config: ReferralConfig | null;
   nextMilestone: NextMilestone | null;
+  /** This partner's referral offer (admin-configured), on top of the global programme; null when none. */
+  referralOffer: {
+    refereeBonus: number;
+    referrerBonus: number;
+    endsAt: string | null;
+    remaining: number | null;
+  } | null;
 }
 
 // Default config in case API doesn't return one
@@ -127,6 +134,7 @@ export default function ReferAndEarnPage() {
     referralLink: "",
     config: null,
     nextMilestone: null,
+    referralOffer: null,
   });
   const [loadingCode, setLoadingCode] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -171,6 +179,7 @@ export default function ReferAndEarnPage() {
               referralLink: code !== "Generate" ? `${window.location.origin}/sign-up?ref=${code}` : "",
               config: data.currentConfig || null,
               nextMilestone: data.nextMilestone || null,
+              referralOffer: data.referralOffer || null,
            });
         }
       } catch (error) {
@@ -366,6 +375,36 @@ export default function ReferAndEarnPage() {
                         </div>
                      </div>
                      
+                     {stats.referralOffer && (
+                        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm">
+                           <p className="font-semibold text-emerald-500">🎁 Special offer on your code</p>
+                           <ul className="text-muted-foreground mt-1 space-y-1">
+                              {stats.referralOffer.refereeBonus > 0 && (
+                                 <li>
+                                    Every friend who joins with your code gets{' '}
+                                    <span className="font-bold text-foreground">{stats.referralOffer.refereeBonus} extra Joules</span>{' '}
+                                    when they verify their account.
+                                 </li>
+                              )}
+                              {stats.referralOffer.referrerBonus > 0 && (
+                                 <li>
+                                    You get{' '}
+                                    <span className="font-bold text-foreground">{stats.referralOffer.referrerBonus} Joules</span>{' '}
+                                    for each of them.
+                                 </li>
+                              )}
+                              <li className="text-xs">
+                                 On top of the regular referral rewards below
+                                 {stats.referralOffer.remaining !== null ? ` · ${stats.referralOffer.remaining} spots left` : ''}
+                                 {stats.referralOffer.endsAt
+                                    ? ` · ends ${new Date(stats.referralOffer.endsAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                                    : ''}
+                                 .
+                              </li>
+                           </ul>
+                        </div>
+                     )}
+
                      {/* Milestone Timeline - Dynamic */}
                      {config.milestonesEnabled && config.milestones.length > 0 && (
                      <div className="space-y-6 pt-2">

@@ -49,6 +49,7 @@ const CATEGORY_LABELS: Record<string, string> = {
     referral: 'Referral Reward',
     referral_bonus: 'Referral Bonus',
     referee_bonus: 'Referral Bonus',
+    referral_offer_bonus: 'Referral Bonus',
     bounty_reward: 'Bounty Reward',
     bounty_fee: 'Bounty Burn',
     bounty_burn: 'Bounty Burn', // alias

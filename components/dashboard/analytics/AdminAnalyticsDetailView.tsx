@@ -41,6 +41,7 @@ import { EXPORT_SLOT_ID } from './admin/tableParts'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
 import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
 import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
+import { ReferralOfferAnalyticsView, ReferralOfferExportButton } from './referral-offers/ReferralOfferAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
@@ -334,6 +335,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-models': 'models',
     'top-referrers': 'referrers',
     'referral-details': 'referral_details',
+    'referral-offers': 'referral_offers',
     'orders': 'orders',
     'search': 'search',
     'payouts': 'payouts',
@@ -346,7 +348,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'email-agent': 'email_agent',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'referral_offers' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
 
 /** Tabs rendered by the single server-driven ranking table (own search, sort, pagination and CSV export). */
 const RANKING_TABS = new Set<string>(['purchasers', 'spenders', 'creators', 'referrers', 'assets', 'apps', 'prompts', 'courses', 'workshops', 'blogs', 'battles', 'remixes', 'community_earners', 'search', 'referral_details'])
@@ -358,6 +360,7 @@ const TABS = [
     { key: 'gamers', label: 'Game Stats', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'All players (guests + logged-in) ranked by Joules earned from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
+    { key: 'referral_offers', label: 'Referral Offers', icon: Gift, color: 'text-emerald-600', bgColor: 'bg-emerald-600/10', description: 'Extra benefits on partner referral codes — Joules given, new users, and how many became buyers (revenue)' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
     { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations), views and earnings' },
     { key: 'prompts', label: 'Top Prompts', icon: Terminal, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Prompts for sale ranked by purchase count and earnings' },
@@ -1840,6 +1843,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <RankingTable category="referrers" />
             case 'referral_details':
                 return <AdminReferralTable />
+            case 'referral_offers':
+                return <ReferralOfferAnalyticsView />
             case 'assets': 
                 return <RankingTable category="assets" />
             case 'apps': 
@@ -2097,6 +2102,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <ServerExportButton dataset="searches" filePrefix="top_searches" />
                             ) : activeTab === 'coupons' ? (
                                 <ServerExportButton dataset="coupons" filePrefix="coupon_redemptions" />
+                            ) : activeTab === 'referral_offers' ? (
+                                <ReferralOfferExportButton />
                             ) : (
                                 <ExportAnalyticsButton type={activeTab} />
                             )}

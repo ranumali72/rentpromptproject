@@ -1,6 +1,6 @@
 'use client'
-import { Activity, Cpu, Gamepad2, Globe, LineChart, ShieldCheck, UserPlus, Users } from 'lucide-react'
-import { useAdminTrends, useUrlParams } from '@/app/hooks/use-analytics'
+import { Activity, Cpu, Gamepad2, Gift, Globe, LineChart, ShieldCheck, UserPlus, Users } from 'lucide-react'
+import { useAdminReferralOffers, useAdminTrends, useUrlParams } from '@/app/hooks/use-analytics'
 import { DonutChart, TrendChart } from '../charts'
 import { USERS_SECTION_ID, UsersSection } from '../users/UsersSection'
 import { useAdminUsers } from '@/app/hooks/use-admin-users'
@@ -9,6 +9,8 @@ import { fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, pct, RankList, use
 
 export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTabProps) {
   const trends = useAdminTrends()
+  const offers = useAdminReferralOffers()
+  const os = offers.data?.summary
   const o = stats?.overview
   const lb = stats?.leaderboards
   const total = o?.totalUsers ?? 0
@@ -144,6 +146,35 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
           </>
         )}
       </div>
+
+      <Panel
+        title="Referral offers"
+        description={
+          os
+            ? `${windowLabel} · ${os.liveOffers} live · ${fmtFull(os.newUsers, 0)} new users · ${fmtFull(os.totalJoules, 0)} Joules given · ${fmtFull(os.purchasers, 0)} became buyers (₹${(os.revenueInr || 0).toLocaleString()})`
+            : `Extra benefits on partner referral codes · ${windowLabel}`
+        }
+        icon={Gift}
+        iconClass="text-emerald-600"
+        action={{ href: `/dashboard/analytics/admin/view/referral-offers?${query}`, label: 'See full report' }}
+        bodyClassName="p-0"
+      >
+        {offers.isPending ? (
+          <div className="h-32 animate-pulse bg-muted/40" />
+        ) : (
+          <RankList
+            items={offers.data?.offers.map((x) => ({
+              id: x.id,
+              name: x.name,
+              value: x.period.totalJoules,
+              meta: `${x.partner.name} · ${x.period.newUsers} new users · ${x.outcomes.purchasers} buyers · ₹${(x.outcomes.revenueInr || 0).toLocaleString()}`,
+            }))}
+            accent="#059669"
+            format={(v) => `${fmtFull(v, 0)} J given`}
+            emptyText="No referral offers yet. Create one in the admin panel under Referral Offers."
+          />
+        )}
+      </Panel>
 
       <UsersSection windowLabel={windowLabel} />
     </div>
