@@ -72,7 +72,17 @@ export function ContentTab({ stats, range, loading, windowLabel }: AdminTabProps
         </Panel>
       </div>
 
-      <AdminContentPerformance stats={stats?.leaderboards} />
+      {/* topModels is window-aware on servers that tag it (metric: 'runs') or ship the joulesIssued overview with it;
+          older servers send lifetime usageCount, which is labelled as such. */}
+      <AdminContentPerformance
+        stats={stats?.leaderboards}
+        windowLabel={windowLabel}
+        modelsWindowed={
+          range === 'all' ||
+          Boolean(stats?.leaderboards?.topModels?.some?.((m: any) => m?.metric === 'runs' || m?.windowed === true)) ||
+          Boolean(stats?.overview?.joulesIssued)
+        }
+      />
     </div>
   )
 }

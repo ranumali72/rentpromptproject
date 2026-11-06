@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { Crown, GitFork, Heart, ShieldCheck, Swords, Trophy } from 'lucide-react'
 import { useAdminTopHunters } from '@/app/hooks/use-analytics'
-import { fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, RankList, userLink, type AdminTabProps, type RankItem } from '../ui'
+import { dimWhen, ErrorState, fmtFull, isStale, KpiCard, KpiSkeleton, Panel, PanelSkeleton, RankList, userLink, type AdminTabProps, type RankItem } from '../ui'
 
 const byUser = (user?: string): RankItem['meta'] =>
   !user || user === 'Anonymous' ? (
@@ -16,9 +16,24 @@ const byUser = (user?: string): RankItem['meta'] =>
     </>
   )
 
-export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabProps) {
+/**
+ * Unit of the Top battles / Top remixes values. The server tags them `metric: 'wins' | 'remixRewards'` (reward
+ * credits, every range). Untagged (older backend): windowed values are reward credits too, but all-time values are
+ * the lifetime vote / like counters on the item, so they are labelled as such.
+ */
+const communityUnit = (list: any[] | undefined, kind: 'battles' | 'remixes', range: string): { one: string; many: string } => {
+  const metric = list?.find((x) => x?.metric)?.metric
+  if (metric === 'wins' || (!metric && kind === 'battles' && range !== 'all')) return { one: 'win', many: 'wins' }
+  if (metric === 'remixRewards' || (!metric && kind === 'remixes' && range !== 'all')) return { one: 'rewarded remix', many: 'rewarded remixes' }
+  return kind === 'battles' ? { one: 'vote', many: 'votes' } : { one: 'like', many: 'likes' }
+}
+const unitText = (v: number, u: { one: string; many: string }) => `${fmtFull(v, 0)} ${Math.abs(v) === 1 ? u.one : u.many}`
+
+export function CommunityTab({ stats, range, loading, windowLabel, query }: AdminTabProps) {
   const hunters = useAdminTopHunters()
   const lb = stats?.leaderboards
+  const battleUnit = communityUnit(lb?.topBattles, 'battles', range)
+  const remixUnit = communityUnit(lb?.topRemixes, 'remixes', range)
   const battles = stats?.inventory?.battles
   const traffic = stats?.traffic
 
@@ -54,20 +69,20 @@ export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabPro
           </>
         ) : (
           <>
-            <Panel title="Top battles" description={`Highest voted generations · ${windowLabel}`} icon={ShieldCheck} iconClass="text-orange-500" action={{ href: `/dashboard/analytics/admin/view/top-battles?${query}`, label: 'See full list' }} bodyClassName="p-0">
+            <Panel title="Top battles" description={`Most battle ${battleUnit.many} · ${windowLabel}`} icon={ShieldCheck} iconClass="text-orange-500" action={{ href: `/dashboard/analytics/admin/view/top-battles?${query}`, label: 'See full list' }} bodyClassName="p-0">
               <RankList
                 items={lb?.topBattles?.map((b: any) => ({ id: b.id, name: b.name || 'Battle', value: b.value, thumbnail: b.image, meta: byUser(b.user) }))}
                 accent="#f97316"
-                format={(v) => `${fmtFull(v, 0)} votes`}
-                emptyText="No battles have received votes in this window."
+                format={(v) => unitText(v, battleUnit)}
+                emptyText="No battle rewards in this window."
               />
             </Panel>
-            <Panel title="Top remixes" description={`Most engaged community content · ${windowLabel}`} icon={GitFork} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-remixes?${query}`, label: 'See full list' }} bodyClassName="p-0">
+            <Panel title="Top remixes" description={`Most ${remixUnit.many} · ${windowLabel}`} icon={GitFork} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-remixes?${query}`, label: 'See full list' }} bodyClassName="p-0">
               <RankList
                 items={lb?.topRemixes?.map((b: any) => ({ id: b.id, name: b.name || 'Remix', value: b.value, thumbnail: b.image, meta: byUser(b.user) }))}
                 accent="#a855f7"
-                format={(v) => `${fmtFull(v, 0)} likes`}
-                emptyText="No remixes have been created in this window."
+                format={(v) => unitText(v, remixUnit)}
+                emptyText="No remix rewards in this window."
               />
             </Panel>
             <Panel title="Top community earners" description={`Coins from battles & remixes · ${windowLabel}`} icon={Crown} iconClass="text-yellow-500" action={{ href: `/dashboard/analytics/admin/view/community-earners?${query}`, label: 'See full list' }} bodyClassName="p-0">
@@ -77,7 +92,7 @@ export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabPro
                   name: u.name,
                   user_name: u.user_name,
                   value: u.value?.amount ?? u.value ?? 0,
-                  meta: `${u.value?.battles || 0} wins · ${u.value?.remixes || 0} remixes`,
+                  meta: `${u.value?.battles || 0} wins · ${u.value?.remixes || 0} rewarded remixes`,
                 }))}
                 accent="#eab308"
                 coin
@@ -91,8 +106,10 @@ export function CommunityTab({ stats, loading, windowLabel, query }: AdminTabPro
       <Panel title="Top bounty hunters" description={`Coins earned · ${windowLabel}`} icon={Heart} iconClass="text-amber-500" bodyClassName="p-0">
         {hunters.isPending ? (
           <div className="h-32 animate-pulse bg-muted/40" />
+        ) : hunters.isError ? (
+          <ErrorState text="Could not load bounty hunters." onRetry={() => hunters.refetch()} />
         ) : (
-          <div className={hunters.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+          <div className={dimWhen(isStale(hunters))}>
             <RankList items={huntersItems} accent="#f59e0b" coin linkFor={userLink} openUser emptyText="No hunters in this window" />
           </div>
         )}

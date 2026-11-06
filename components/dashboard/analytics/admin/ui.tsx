@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import type { ComponentType, ReactNode } from 'react'
-import { ArrowRight, Inbox } from 'lucide-react'
+import { AlertTriangle, ArrowDownToLine, ArrowRight, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUrlParams } from '@/app/hooks/use-analytics'
@@ -126,6 +126,49 @@ export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary'
   return body
 }
 
+/**
+ * Joules that coin orders put into wallets. Newer backends split `overview.joulesIssued` into `paid` (bought with
+ * money) and `promo` (bonus/coupon Joules); the headline is the paid part. Older backends only send `gmv`, which
+ * includes the bonus, so it is labelled as such rather than passed off as purchases.
+ */
+export function JoulesIssuedKpi({ overview, windowLabel }: { overview: any; windowLabel: string }) {
+  const issued = overview?.joulesIssued
+  const hasSplit = issued && typeof issued.paid === 'number'
+  const coinValue = (n?: number) => (
+    <>
+      <span title={`${fmtFull(n, 2)} J`}>{fmtCompact(n)}</span>
+      <Coin className="h-4 w-4" />
+    </>
+  )
+  if (hasSplit) {
+    const promo = Number(issued.promo) || 0
+    const total = typeof issued.total === 'number' ? issued.total : (Number(issued.paid) || 0) + promo
+    return (
+      <KpiCard
+        title="Joules purchased"
+        value={coinValue(issued.paid)}
+        sub={<span title={`${fmtFull(promo, 2)} J bonus/promo · ${fmtFull(total, 2)} J credited in total`}>+{fmtCompact(promo)} J bonus/promo · {fmtCompact(total)} J total</span>}
+        hint={`${windowLabel}. Joules bought with money in completed coin orders. Bonus and coupon Joules are shown underneath, not included.`}
+        icon={ArrowDownToLine}
+        accent="text-emerald-500"
+        tint="bg-emerald-500/10"
+      />
+    )
+  }
+  const gmv = overview?.gmv ?? overview?.gmv30d
+  return (
+    <KpiCard
+      title="Joules credited (incl. bonus)"
+      value={coinValue(gmv)}
+      sub="Completed coin orders · includes bonus/coupon Joules"
+      hint={`${windowLabel}. Joules credited by completed coin orders, including bonus and coupon Joules. This is not money: see the ₹ cards for what was paid.`}
+      icon={ArrowDownToLine}
+      accent="text-emerald-500"
+      tint="bg-emerald-500/10"
+    />
+  )
+}
+
 export function KpiSkeleton({ count = 4 }: { count?: number }) {
   return (
     <>
@@ -199,6 +242,47 @@ export function EmptyState({ text = 'No data for this period', className }: { te
     </div>
   )
 }
+
+/**
+ * A failed request. Never render a failure as zeros or "no data": that reads as a real (and wrong) number.
+ * `onRetry` adds a retry button (pass the query's `refetch`).
+ */
+export function ErrorState({ text = 'Could not load this data.', onRetry, className }: { text?: string; onRetry?: () => void; className?: string }) {
+  return (
+    <div role="alert" className={cn('flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-destructive', className)}>
+      <AlertTriangle className="h-5 w-5 opacity-70" />
+      <span>{text}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Retry
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Class for a widget whose query is still showing the previous window's data (react-query placeholder) or refetching:
+ * dimmed so a number from the old window is never read as belonging to the new one.
+ */
+export const dimWhen = (stale: boolean | undefined): string =>
+  stale ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'
+
+/** Minimal shape of a react-query result this module reads (keeps ui.tsx free of a react-query import). */
+export interface QueryState {
+  isPending?: boolean
+  isError?: boolean
+  isPlaceholderData?: boolean
+  isFetching?: boolean
+  refetch?: () => unknown
+}
+
+/** True while the widget shows data that may not belong to the selected window (placeholder or in-flight refetch). */
+export const isStale = (q: QueryState | undefined): boolean => Boolean(q?.isPlaceholderData || (q?.isFetching && !q?.isPending))
 
 // ───────────────────────── Ranked list with proportional bars ─────────────────────────
 

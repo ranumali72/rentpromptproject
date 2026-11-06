@@ -13,6 +13,46 @@ interface FinancePieChartProps {
   isLoading: boolean
 }
 
+/**
+ * Display label for an income / expense pie key. Income keys come from the dashboard's
+ * incomeSourceKey() (prompt_sales, asset_sales, apps_run, ...), expense keys are raw debit
+ * categories; both families are listed so no slice falls back to a raw key.
+ */
+const SOURCE_LABELS: Record<string, string> = {
+  // income (dashboard incomeSourceKey)
+  prompt_sales: 'Prompts',
+  asset_sales: 'Assets',
+  apps_run: 'App Runs',
+  content_sales: 'Content Sales',
+  referrals: 'Referrals',
+  battles: 'Battles',
+  remixes: 'Remixes',
+  reveal_rewards: 'Reveal Rewards',
+  bounties: 'Bounties',
+  ai_games: 'AI Games',
+  // legacy income keys
+  ai_apps: 'AI Apps',
+  rapps: 'AI Apps',
+  prompt_asset: 'Prompts',
+  course_sales: 'Courses',
+  // expense (debit categories)
+  app_run: 'App Run',
+  app_run_cost: 'App Run',
+  gen_cost: 'AI Gen',
+  ai_generation: 'AI Gen',
+  usage_cost: 'App Usage',
+  prompt_purchase: 'Prompts',
+  asset_purchase: 'Assets',
+  course_purchase: 'Courses',
+  workshop_purchase: 'Workshops',
+  storage_purchase: 'Storage',
+  bounty_reward: 'Bounties',
+  bounty_fee: 'Bounties',
+  other: 'Other',
+}
+
+const sourceLabel = (source: string): string => SOURCE_LABELS[source] ?? String(source || 'other').replace(/_/g, ' ')
+
 const COLORS_INCOME = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#6366f1']
 const COLORS_EXPENSE = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#d946ef', '#f43f5e']
 
@@ -67,19 +107,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
 
   // Determine what to show in center (ONLY ON HOVER)
   const centerLabel = activeIndex !== undefined && data[activeIndex] 
-    ? (data[activeIndex].source === 'rapps' || data[activeIndex].source === 'ai_apps' ? 'AI Apps' : 
-       data[activeIndex].source === 'ai_games' ? 'AI Games' :
-       data[activeIndex].source === 'app_run' || data[activeIndex].source === 'app_run_cost' ? 'App Run' :
-       data[activeIndex].source === 'gen_cost' || data[activeIndex].source === 'ai_generation' ? 'AI Gen' : 
-       data[activeIndex].source === 'usage_cost' ? 'App Usage' : 
-       data[activeIndex].source === 'prompt_asset' || data[activeIndex].source === 'prompt_purchase' ? 'Prompts' :
-       data[activeIndex].source === 'asset_purchase' ? 'Assets' :
-       data[activeIndex].source === 'course_purchase' ? 'Courses' :
-       data[activeIndex].source === 'workshop_purchase' ? 'Workshops' :
-       data[activeIndex].source === 'storage_purchase' ? 'Storage' :
-       data[activeIndex].source === 'bounty_reward' || data[activeIndex].source === 'bounty_fee' ? 'Bounties' :
-       data[activeIndex].source === 'other' ? 'Other' :
-       data[activeIndex].source.replace('_', ' '))
+    ? sourceLabel(data[activeIndex].source)
     : null; // Empty when not hovering
 
   const centerValue = activeIndex !== undefined && data[activeIndex]
@@ -121,19 +149,7 @@ export const FinancePieChart = ({ incomeData, expenseData, isLoading }: FinanceP
         
         {/* Text Group (Category Label) */}
         <text x={x + xOffset} y={y - 12} textAnchor={textAnchor} fill="#888" fontSize={11} className="font-medium uppercase tracking-wider">
-             {payload.source === 'rapps' || payload.source === 'ai_apps' ? 'AI Apps' : 
-              payload.source === 'ai_games' ? 'AI Games' :
-              payload.source === 'app_run' || payload.source === 'app_run_cost' ? 'App Run' :
-              payload.source === 'gen_cost' || payload.source === 'ai_generation' ? 'AI Gen' : 
-              payload.source === 'usage_cost' ? 'App Usage' :
-              payload.source === 'prompt_asset' || payload.source === 'prompt_purchase' ? 'Prompts' :
-              payload.source === 'asset_purchase' ? 'Assets' :
-              payload.source === 'course_purchase' ? 'Courses' :
-              payload.source === 'workshop_purchase' ? 'Workshops' :
-              payload.source === 'storage_purchase' ? 'Storage' :
-              payload.source === 'bounty_reward' || payload.source === 'bounty_fee' ? 'Bounties' :
-              payload.source === 'other' ? 'Other' :
-              payload.source.replace('_', ' ')}
+             {sourceLabel(payload.source)}
         </text>
 
         {/* Value Row: Value + Icon + Percentage */}

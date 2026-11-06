@@ -224,13 +224,13 @@ export const RANK_CONFIG: Record<RankCategory, RankConfig> = {
     defaultSort: '-remixes',
     columns: [
       { sort: 'name', field: 'name', label: 'Creation', kind: 'name' },
-      { sort: 'remixes', field: 'remixes', label: 'Remixes', kind: 'int', align: 'right' },
+      { sort: 'remixes', field: 'remixes', label: 'Rewarded remixes', kind: 'int', align: 'right' },
       { sort: 'likes', field: 'likes', label: 'Likes', kind: 'int', align: 'right' },
       { sort: 'earnings', field: 'earnings', label: 'Earnings', kind: 'joules', align: 'right' },
     ],
     kpis: [
       { key: 'items', label: 'Entries', kind: 'int' },
-      { key: 'remixes', label: 'Remixes', kind: 'int' },
+      { key: 'remixes', label: 'Rewarded remixes', kind: 'int' },
       { key: 'earnings', label: 'Earnings', kind: 'joules' },
     ],
     link: () => null,
@@ -301,8 +301,31 @@ export function rankingParams(cat: RankCategory, o: { search?: string; sort?: st
 
 const numFmt = (n: number, digits = 0) => n.toLocaleString('en-US', { maximumFractionDigits: digits })
 
-/** Display text for one cell; missing values are an em dash, never "0" or "NaN". */
-export function formatCell(kind: CellKind, value: unknown, tz = 'UTC'): string {
+/**
+ * Currency of a money value. Uses the backend's tag when it sends one (`<field>Currency`, else `currency`; an array or
+ * 'mixed' means several currencies were summed together), otherwise INR: orders are charged in rupees.
+ */
+export function moneyCurrency(src: unknown, field?: string): string {
+  const o = (src ?? {}) as Record<string, unknown>
+  const tag = (field ? o[`${field}Currency`] : undefined) ?? o.currency
+  const list = Array.isArray(tag) ? tag.filter((c): c is string => typeof c === 'string') : typeof tag === 'string' ? [tag] : []
+  const uniq = Array.from(new Set(list.map((c) => c.toUpperCase())))
+  if (uniq.length > 1 || uniq[0] === 'MIXED') return 'MIXED'
+  return uniq[0] && /^[A-Z]{3}$/.test(uniq[0]) ? uniq[0] : 'INR'
+}
+
+const fmtMoney = (n: number, currency: string): string => {
+  const digits = { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }
+  if (currency === 'MIXED') return `${n.toLocaleString('en-US', digits)} (mixed currencies)`
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency, ...digits }).format(n)
+  } catch {
+    return `${n.toLocaleString('en-US', digits)} ${currency}`
+  }
+}
+
+/** Display text for one cell; missing values are an em dash, never "0" or "NaN". Money carries its currency. */
+export function formatCell(kind: CellKind, value: unknown, tz = 'UTC', currency = 'INR'): string {
   if (value === null || value === undefined || value === '') return '—'
   if (kind === 'date') {
     const d = new Date(String(value))
@@ -317,12 +340,12 @@ export function formatCell(kind: CellKind, value: unknown, tz = 'UTC'): string {
   const n = Number(value)
   if (!Number.isFinite(n)) return '—'
   if (kind === 'int') return numFmt(n)
-  if (kind === 'money') return n.toLocaleString('en-US', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })
+  if (kind === 'money') return fmtMoney(n, currency)
   return fmtJoules(n)
 }
 
-export function formatKpi(kind: RankKpi['kind'], value: unknown): string {
-  return formatCell(kind === 'int' ? 'int' : kind, value)
+export function formatKpi(kind: RankKpi['kind'], value: unknown, currency = 'INR'): string {
+  return formatCell(kind === 'int' ? 'int' : kind, value, 'UTC', currency)
 }
 
 export const humanizeCategory = (c: unknown): string => {

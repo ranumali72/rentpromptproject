@@ -5,7 +5,7 @@ import { DonutChart, TrendChart } from '../charts'
 import { USERS_SECTION_ID, UsersSection } from '../users/UsersSection'
 import { useAdminUsers } from '@/app/hooks/use-admin-users'
 import { defaultUsersState, toUsersUrlState, withValidSort, type UsersState, type VerifiedFilter } from '../users/usersTable'
-import { fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, pct, RankList, userLink, type AdminTabProps } from '../ui'
+import { dimWhen, ErrorState, fmtFull, isStale, KpiCard, KpiSkeleton, Panel, PanelSkeleton, pct, RankList, userLink, type AdminTabProps } from '../ui'
 
 export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTabProps) {
   const trends = useAdminTrends()
@@ -17,8 +17,9 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
   const verified = o?.verifiedUsers ?? 0
   // Server's unverified count when it sends one; otherwise the plain difference (never clamped, so a data mismatch stays visible).
   const unverified = o?.onboarded?.unverified ?? o?.unverifiedUsers ?? total - verified
-  // Server total (same window + zone as the chart); never re-sum points client-side.
-  const newSignups = trends.data?.totals?.signups ?? 0
+  // Server total (same window + zone as the chart); never re-sum points client-side. Unknown (loading / failed) is
+  // never shown as "0 new accounts".
+  const newSignups: number | null = trends.isError ? null : (trends.data?.totals?.signups ?? null)
 
   // The cards open the list of the people they count: same window, newest first, filtered by verification.
   const { setParams } = useUrlParams()
@@ -54,8 +55,12 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
           <>
             <KpiCard title={range === 'all' ? 'Total users' : 'New users'} value={fmtFull(total, 0)} sub={range === 'all' ? 'All registered accounts' : `Signed up · ${windowLabel}`} icon={Users} accent="text-indigo-500" tint="bg-indigo-500/10" onClick={() => showUsers('all')} actionLabel={`List ${listLabel}`} hint="Click to list them" />
             <KpiCard title="Verified" value={fmtFull(verified, 0)} sub={`${pct(verified, total)} of users · ${fmtFull(unverified, 0)} unverified`} icon={ShieldCheck} accent="text-emerald-500" tint="bg-emerald-500/10" onClick={() => showUsers('yes')} actionLabel={`List the verified ones among ${listLabel}`} hint="Click to list them" />
-            <KpiCard title="Active users" value={usersCount.label} sub={`Seen on the site · ${windowLabel} · no staff`} hint={trackedHint} icon={Activity} accent="text-sky-500" tint="bg-sky-500/10" onClick={() => showList(activeUsersState)} actionLabel={`List active users · ${windowLabel}`} />
-            <KpiCard title="Guest visitors" value={guestsCount.label} sub={`Not signed in · ${windowLabel}`} hint={`${trackedHint}. Counts visitors who allowed analytics cookies.`} icon={Globe} accent="text-violet-500" tint="bg-violet-500/10" onClick={() => showList(activeGuestsState)} actionLabel={`List guest visitors · ${windowLabel}`} />
+            <div className={dimWhen(isStale(activeUsers))}>
+              <KpiCard title="Active customers" value={usersCount.label} sub={`Signed in and seen on the site · ${windowLabel} · no staff`} hint={`${trackedHint}. Signed-in customer accounts (staff excluded) seen on the site in the window. Differs from "Active accounts" on Overview, which counts logins and coin transactions.`} icon={Activity} accent="text-sky-500" tint="bg-sky-500/10" onClick={() => showList(activeUsersState)} actionLabel={`List active users · ${windowLabel}`} />
+            </div>
+            <div className={dimWhen(isStale(activeGuests))}>
+              <KpiCard title="Guest visitors" value={guestsCount.label} sub={`Not signed in · ${windowLabel}`} hint={`${trackedHint}. Counts visitors who allowed analytics cookies.`} icon={Globe} accent="text-violet-500" tint="bg-violet-500/10" onClick={() => showList(activeGuestsState)} actionLabel={`List guest visitors · ${windowLabel}`} />
+            </div>
           </>
         )}
       </div>
@@ -64,14 +69,16 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
         <Panel
           className="lg:col-span-2"
           title="Signups over time"
-          description={`${windowLabel} · ${fmtFull(newSignups, 0)} new accounts`}
+          description={newSignups === null ? windowLabel : `${windowLabel} · ${fmtFull(newSignups, 0)} new accounts`}
           icon={LineChart}
           iconClass="text-indigo-500"
         >
           {trends.isPending ? (
             <div className="h-[330px] animate-pulse rounded-lg bg-muted/50" />
+          ) : trends.isError ? (
+            <ErrorState text="Could not load signups." onRetry={() => trends.refetch()} className="h-[330px]" />
           ) : (
-            <TrendChart points={trends.data?.points} granularity={trends.data?.granularity ?? 'day'} from={trends.data?.window?.from} to={trends.data?.window?.to} dim={trends.isPlaceholderData} series={[{ key: 'signups', label: 'New signups', color: '#6366f1' }]} height={330} />
+            <TrendChart points={trends.data?.points} granularity={trends.data?.granularity ?? 'day'} from={trends.data?.window?.from} to={trends.data?.window?.to} dim={isStale(trends)} series={[{ key: 'signups', label: 'New signups', color: '#6366f1' }]} height={330} />
           )}
         </Panel>
 
@@ -102,9 +109,12 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
             )}
           </Panel>
           <Panel title="Active audience" description={windowLabel} icon={UserPlus} iconClass="text-sky-500">
-            {usersCount.n === null || guestsCount.n === null ? (
+            {activeUsers.isError || activeGuests.isError ? (
+              <ErrorState text="Could not load active visitors." onRetry={() => { activeUsers.refetch(); activeGuests.refetch() }} className="h-[140px] py-0" />
+            ) : usersCount.n === null || guestsCount.n === null ? (
               <div className="h-[140px] animate-pulse rounded-lg bg-muted/50" />
             ) : (
+              <div className={dimWhen(isStale(activeUsers) || isStale(activeGuests))}>
               <DonutChart
                 height={140}
                 centerValue={fmtFull(usersCount.n + guestsCount.n, 0)}
@@ -114,6 +124,7 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
                   { name: 'Guests', value: guestsCount.n, color: '#a855f7' },
                 ]}
               />
+              </div>
             )}
           </Panel>
         </div>
@@ -150,7 +161,7 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
       <Panel
         title="Referral offers"
         description={
-          os
+          os && !offers.isError
             ? `${windowLabel} · ${os.liveOffers} live · ${fmtFull(os.newUsers, 0)} new users · ${fmtFull(os.totalJoules, 0)} Joules given · ${fmtFull(os.purchasers, 0)} became buyers (₹${(os.revenueInr || 0).toLocaleString()})`
             : `Extra benefits on partner referral codes · ${windowLabel}`
         }
@@ -161,7 +172,10 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
       >
         {offers.isPending ? (
           <div className="h-32 animate-pulse bg-muted/40" />
+        ) : offers.isError ? (
+          <ErrorState text="Could not load referral offers." onRetry={() => offers.refetch()} />
         ) : (
+          <div className={dimWhen(isStale(offers))}>
           <RankList
             items={offers.data?.offers.map((x) => ({
               id: x.id,
@@ -173,6 +187,7 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
             format={(v) => `${fmtFull(v, 0)} J given`}
             emptyText="No referral offers yet. Create one in the admin panel under Referral Offers."
           />
+          </div>
         )}
       </Panel>
 

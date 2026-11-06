@@ -11,7 +11,7 @@ import { DataNotes, ErrorState, Pager, ServerCsvButton, SortTh } from '../tableP
 import { Coin, EmptyState, KpiCard, KpiSkeleton } from '../ui'
 import { useDebouncedInput } from '../useDebouncedInput'
 import { apiErrorMessage } from '../models/useAdminModels'
-import { formatCell, formatKpi, humanizeCategory, RANK_CONFIG, rankingParams, validRankSort, type RankCategory, type RankColumn } from './rankingConfig'
+import { formatCell, formatKpi, humanizeCategory, moneyCurrency, RANK_CONFIG, rankingParams, validRankSort, type RankCategory, type RankColumn } from './rankingConfig'
 import { useAdminRankings } from './useAdminRankings'
 
 /** URL keys owned by this view. */
@@ -73,7 +73,7 @@ export function RankingTable({ category }: { category: RankCategory }) {
                     '—'
                   ) : (
                     <>
-                      {formatKpi(k.kind, v)} {k.kind === 'joules' && <Coin className="h-4 w-4" />}
+                      {formatKpi(k.kind, v, moneyCurrency(data, k.key))} {k.kind === 'joules' && <Coin className="h-4 w-4" />}
                     </>
                   )
                 }
@@ -248,7 +248,7 @@ function Cell({ col, row, href, category, tz }: { col: RankColumn; row: Record<s
     )
   }
   const raw = row[col.field]
-  const text = col.field === 'topCategory' ? humanizeCategory(raw) : formatCell(col.kind, raw, tz)
+  const text = col.field === 'topCategory' ? humanizeCategory(raw) : formatCell(col.kind, raw, tz, moneyCurrency(row, col.field))
   return (
     <td
       title={col.kind === 'text' && text !== '—' ? text : undefined}

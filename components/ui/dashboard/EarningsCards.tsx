@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import axios from 'axios'
+import { browserTz } from '@/app/hooks/use-analytics'
 
 interface EarningsCardData {
     title: string
@@ -22,7 +23,8 @@ export default function EarningsCards({ user }: { user: any }) {
                 // Single API call that returns all stats
                 const response = await axios.get(
                     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/quick-stats`,
-                    { withCredentials: true }
+                    // 7d / 28d are whole calendar days in the viewer's zone (the server defaults to UTC).
+                    { params: { tz: browserTz() }, withCredentials: true }
                 )
 
                 setEarnings7d(response.data.earnings7d || 0)

@@ -25,13 +25,15 @@ import { useAdminTrends } from '@/app/hooks/use-analytics'
 import { ColumnChart, StatusStackedBars, TrendChart, type StatusRow } from '../charts'
 import {
   Coin,
-  EmptyState,
+  ErrorState,
   fmtCompact,
   fmtFull,
   KpiCard,
   KpiSkeleton,
   Panel,
   PanelSkeleton,
+  isStale,
+  JoulesIssuedKpi,
   pct,
   RankList,
   userLink,
@@ -64,7 +66,8 @@ export const inventoryRows = (inventory: any): StatusRow[] =>
   })
 
 const METRICS = [
-  { id: 'gmv', label: 'Coins purchased', color: '#22c55e', digits: 2 },
+  // Trend `gmv` = Joules credited by completed coin orders, bonus/coupon Joules included (not money).
+  { id: 'gmv', label: 'Joules credited', color: '#22c55e', digits: 2 },
   { id: 'signups', label: 'New signups', color: '#6366f1', digits: 0 },
   { id: 'spend', label: 'Coins spent', color: '#f59e0b', digits: 2 },
   { id: 'orders', label: 'Orders', color: '#06b6d4', digits: 0 },
@@ -78,7 +81,6 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
   const m = METRICS.find((x) => x.id === metric)!
   const guestsApprox = Boolean(o?.activeBreakdown?.guestsNote)
   // Server-named fields first; the *30d names are what older backends still send.
-  const gmv = o?.gmv ?? o?.gmv30d
   const activeUsers = o?.activeUsers ?? o?.activeUsers30d
 
   // Everything waiting on a moderator. Prefer the backend's all-time backlog (`attention`): the
@@ -123,29 +125,24 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
               title={range === 'all' ? 'Total users' : 'New users'}
               value={fmtFull(o?.totalUsers, 0)}
               sub={`${pct(o?.verifiedUsers ?? 0, o?.totalUsers ?? 0)} verified · ${fmtFull(o?.verifiedUsers, 0)}`}
-              hint={range === 'all' ? 'All registered accounts' : `Accounts created in the window: ${windowLabel}`}
+              hint={`${range === 'all' ? 'All registered accounts' : `Accounts created in the window: ${windowLabel}`} (${o?.staffExcluded ? 'staff accounts excluded' : 'staff included'}).`}
               icon={Users}
               accent="text-indigo-500"
               tint="bg-indigo-500/10"
             />
+            {/* Registered accounts only: guests are reported beside the number, never inside it. Not the same
+                definition as "Active customers" under Users & growth (first-party site visits). Staff wording follows
+                the backend's `staffExcluded` flag (older backends included staff and send no flag). */}
             <KpiCard
-              title="Active users"
+              title="Active accounts"
               value={fmtFull(activeUsers, 0)}
-              sub={`${fmtFull(o?.activeBreakdown?.registered, 0)} registered · ${fmtFull(o?.activeBreakdown?.guests, 0)} guests${guestsApprox ? ' (approx.)' : ''}`}
+              sub={`Registered · +${fmtFull(o?.activeBreakdown?.guests, 0)} guest visitors${guestsApprox ? ' (approx.)' : ''} not included`}
               icon={Activity}
               accent="text-sky-500"
               tint="bg-sky-500/10"
-              hint={`${windowLabel}. Users who logged in or transacted, plus unique anonymous visitors${guestsApprox ? ` (approx.: ${o.activeBreakdown.guestsNote})` : ''}`}
+              hint={`${windowLabel}. Registered accounts (${o?.staffExcluded ? 'staff excluded' : 'staff included'}) that logged in or had a coin transaction in the window. Guest visitors (unique anonymous view fingerprints) are shown separately and are not part of this number${guestsApprox ? ` (approx.: ${o.activeBreakdown.guestsNote})` : ''}.`}
             />
-            <KpiCard
-              title="Coins purchased"
-              value={<><span title={fmtFull(gmv, 2)}>{fmtCompact(gmv)}</span><Coin className="h-4 w-4" /></>}
-              sub="Coins bought · completed orders"
-              hint={windowLabel}
-              icon={Wallet}
-              accent="text-emerald-500"
-              tint="bg-emerald-500/10"
-            />
+            <JoulesIssuedKpi overview={o} windowLabel={windowLabel} />
             <KpiCard
               title="Creator payouts"
               value={<><span title={fmtFull(o?.totalWithdrawn, 2)}>{fmtCompact(o?.totalWithdrawn)}</span><Coin className="h-4 w-4" /></>}
@@ -167,7 +164,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
             />
             <KpiCard
               title="Platform actions"
-              value={fmtCompact(o?.platformActions)}
+              value={<span title={fmtFull(o?.platformActions, 0)}>{fmtCompact(o?.platformActions)}</span>}
               sub="Generations + purchases"
               hint={windowLabel}
               icon={Zap}
@@ -205,7 +202,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
           {trends.isPending ? (
             <div className="h-[340px] animate-pulse rounded-lg bg-muted/50" />
           ) : trends.isError ? (
-            <EmptyState text="Could not load the trend. Try refreshing." className="h-[260px]" />
+            <ErrorState text="Could not load the trend." onRetry={() => trends.refetch()} className="h-[260px]" />
           ) : (
             <TrendChart
               points={trends.data?.points}
@@ -213,7 +210,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
               series={[{ key: m.id, label: m.label, color: m.color, digits: m.digits }]}
               from={trends.data?.window?.from}
               to={trends.data?.window?.to}
-              dim={trends.isPlaceholderData}
+              dim={isStale(trends)}
               height={340}
             />
           )}
@@ -287,7 +284,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
             <Panel title="Top creators" description={`Coins earned · ${windowLabel}`} icon={Trophy} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
-            <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
+            <Panel title="Top purchasers" description={`Joules credited by coin orders (incl. bonus) · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top apps" description={`By runs · ${windowLabel}`} icon={Zap} iconClass="text-blue-500" action={{ href: `/dashboard/analytics/admin/view/top-apps?${query}` }} bodyClassName="p-0">
@@ -297,7 +294,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
                   name: a.name,
                   value: a.value,
                   thumbnail: a.thumbnail,
-                  meta: `${fmtFull(a.views, 0)} views · ${fmtFull(a.earnings, 0)} earned`,
+                  meta: `${fmtFull(a.views, 0)} views · ${fmtFull(a.earnings, 0)} J earned`,
                 }))}
                 accent="#3b82f6"
                 format={(v) => `${fmtFull(v, 0)} runs`}

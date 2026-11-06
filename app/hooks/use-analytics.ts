@@ -5,13 +5,18 @@ import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
-export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean }) => {
+export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean; tz?: string; from?: string; to?: string }) => {
+  // Creator windows are bucketed in the viewer's zone (UTC on the server when no tz is sent).
+  const tz = options?.tz || browserTz()
+  const custom = range === 'custom' && options?.from && options?.to ? { from: options.from, to: options.to } : {}
   return useQuery({
-    queryKey: ['analytics-stats', range, options?.statsOnly],
+    queryKey: ['analytics-stats', range, tz, custom, options?.statsOnly],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
           params: {
               range,
+              tz,
+              ...custom,
               statsOnly: options?.statsOnly
           },
           withCredentials: true
@@ -29,16 +34,30 @@ export const useAnalyticsList = (
   options?: {
     enabled?: boolean,
     mode?: 'admin' | 'creator',
-    range?: string,  // Creator mode only: '7d', '30d', '90d', '365d', 'all'. Admin mode follows the shared filter.
+    range?: string,  // Creator mode only: '7d', '30d', '90d', '365d', 'all', 'custom'. Admin mode follows the shared filter.
     sort?: string    // Sort key (e.g. 'views', 'earnings', 'runs')
+    dir?: 'asc' | 'desc' // Creator mode: sort direction (the server sorts the FULL list, not just loaded rows)
+    search?: string  // Creator mode: title search over the full list, server side
+    tz?: string      // Creator mode: viewer zone (defaults to the browser's)
+    from?: string    // Creator mode, range 'custom' only
+    to?: string
   }
 ) => {
   const filter = useAnalyticsFilter()
   const isAdmin = options?.mode === 'admin'
-  // Admin lists follow the shared filter (range/from/to/tz); creator lists keep their own preset.
-  const windowQ = isAdmin ? windowParams(filter) : { range: options?.range || 'all' }
+  // Admin lists follow the shared filter (range/from/to/tz); creator lists keep their own preset,
+  // always with the viewer's zone so day boundaries match the overview.
+  const creatorRange = options?.range || 'all'
+  const windowQ = isAdmin
+    ? windowParams(filter)
+    : {
+        range: creatorRange,
+        tz: options?.tz || filter.tz,
+        ...(creatorRange === 'custom' && options?.from && options?.to ? { from: options.from, to: options.to } : {}),
+      }
+  const extraQ = isAdmin ? {} : { dir: options?.dir, search: options?.search || undefined }
   return useInfiniteQuery({
-    queryKey: ['analytics-list', type, options?.mode, windowQ, options?.sort], // Include window + sort in cache key
+    queryKey: ['analytics-list', type, options?.mode, windowQ, options?.sort, extraQ], // Include window + sort in cache key
     queryFn: async ({ pageParam }) => {
       const endpoint = isAdmin ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
@@ -47,6 +66,7 @@ export const useAnalyticsList = (
             page: pageParam,
             limit,
             ...windowQ,
+            ...extraQ,
             sort: options?.sort // Pass sort to backend
         },
         withCredentials: true

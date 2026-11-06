@@ -38,6 +38,7 @@ import { AdminReferralTable } from './AdminReferralTable'
 import { ModelsAnalytics } from './admin/models/ModelsAnalytics'
 import { RankingTable } from './admin/rankings/RankingTable'
 import { EXPORT_SLOT_ID } from './admin/tableParts'
+import { ErrorState } from './admin/ui'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
 import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
 import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
@@ -453,6 +454,9 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
   const [listingsPage, setListingsPage] = useState(1) // For bounty listings
   
   const [loading, setLoading] = useState(true)
+  // A failed request is an error, never "No records found" (M16).
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const LIMIT = 20
 
@@ -506,8 +510,9 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
       url.searchParams.set('skipGlobal', '1')
     }
 
+    setLoadError(false)
     fetch(url.toString(), { credentials: 'include' })
-      .then(r => r.ok ? r.json() : {})
+      .then(r => { if (!r.ok) throw new Error(`bounty analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (!cancelled) {
           // skipGlobal responses only carry bountyListings — preserve existing summary
@@ -548,12 +553,12 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setLoadError(true) })
       .finally(() => { if (!cancelled) setLoading(false) })
       
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, listingsPage, wq, subTab])
+  }, [page, listingsPage, wq, subTab, retryKey])
 
   // Active tab derived data
   const currentTotalPages = subTab === 'listings' ? (rawSummary?.bountyListings?.totalPages ?? 1) :
@@ -566,11 +571,11 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
 
   // Trigger infinite scroll
   useEffect(() => {
-    if (inView && hasMore && !loading) {
+    if (inView && hasMore && !loading && !loadError) {
       if (subTab === 'listings') setListingsPage(p => p + 1)
       else if (subTab === 'guests' || subTab === 'logged-in') setPage(p => p + 1)
     }
-  }, [inView, hasMore, loading, subTab])
+  }, [inView, hasMore, loading, loadError, subTab])
 
   // ── Listings column sort ─────────────────────────────────────────────────────
   type ListingSortKey = 'applicantCount' | 'price' | 'status' | 'completionDate' | 'createdAt' | 'agentCreated'
@@ -695,7 +700,8 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                 placeholder="Search records..."
+                 placeholder={hasMore ? 'Search loaded rows…' : 'Search records…'}
+                 title="Filters only the rows already loaded; scroll to load more."
                  value={searchTerm}
                  onChange={e => setSearchTerm(e.target.value)}
                  className="pl-9 h-9 text-sm"
@@ -716,13 +722,21 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
                 </div>
               ))}
             </div>
+) : loadError && isCurrentEmpty ? (
+            <ErrorState text="Could not load bounty analytics." onRetry={() => setRetryKey(k => k + 1)} className="py-20" />
           ) : isCurrentEmpty ? (
             <div className="py-20 text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
               <Box className="w-8 h-8 opacity-20" />
-              <p className="font-medium">No records found for this period</p>
+              <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No records found for this period'}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
+              {loadError && (
+                <p role="alert" className="flex items-center gap-2 border-b bg-destructive/5 px-4 py-2 text-xs text-destructive">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Could not load more rows.
+                  <button type="button" className="underline" onClick={() => setRetryKey(k => k + 1)}>Retry</button>
+                </p>
+              )}
               
               {/* LISTINGS TAB */}
               {subTab === 'listings' && (
@@ -1191,6 +1205,8 @@ function CouponAnalyticsInlineView() {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   // Reset when the date range changes
@@ -1203,18 +1219,19 @@ function CouponAnalyticsInlineView() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setLoadError(false)
     fetch(`${BACKEND_URL}/api/analytics/coupons?${wq}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+      .then(r => { if (!r.ok) throw new Error(`coupon analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
         setTotalPages(d?.totalPages ?? 1)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [wq, page])
+  }, [wq, page, retryKey])
 
   const toggle = (id: string) => {
     setExpanded(prev => {
@@ -1237,12 +1254,14 @@ function CouponAnalyticsInlineView() {
   const hasMore = page < totalPages
   const discountLabel = (c: any) => (c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`)
 
+  // Unknown (failed load) is an em dash, never 0.
+  const sv = (n: unknown) => (summary ? (Number(n) || 0) : '—')
   const summaryCards = [
-    { icon: Ticket, label: 'Total Coupons', value: summary?.totalCoupons ?? 0, color: 'text-pink-500' },
-    { icon: CheckCircle2, label: 'Active Now', value: summary?.activeCoupons ?? 0, color: 'text-emerald-600' },
-    { icon: TrendingUp, label: 'Redemptions', value: summary?.totalRedemptions ?? 0, color: 'text-blue-500' },
-    { icon: DollarSign, label: 'Discount Given', value: `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}`, color: 'text-green-600' },
-    { icon: Users, label: 'Unique Users', value: summary?.uniqueUsers ?? 0, color: 'text-purple-500' },
+    { icon: Ticket, label: 'Total Coupons (all time)', value: sv(summary?.totalCoupons), color: 'text-pink-500' },
+    { icon: CheckCircle2, label: 'Live Now (all time)', value: sv(summary?.activeCoupons), color: 'text-emerald-600' },
+    { icon: TrendingUp, label: 'Redemptions', value: sv(summary?.totalRedemptions), color: 'text-blue-500' },
+    { icon: DollarSign, label: 'Discount Given', value: summary ? `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}` : '—', color: 'text-green-600' },
+    { icon: Users, label: 'Unique Users', value: sv(summary?.uniqueUsers), color: 'text-purple-500' },
   ]
 
   return (
@@ -1272,7 +1291,8 @@ function CouponAnalyticsInlineView() {
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search code / category…"
+            placeholder={hasMore ? 'Search loaded coupons…' : 'Search code / category…'}
+            title="Filters only the coupons already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -1304,12 +1324,18 @@ function CouponAnalyticsInlineView() {
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={8}>
+                  <ErrorState text="Could not load coupons." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Ticket className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No coupons found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded coupons' : 'No coupons found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -1423,15 +1449,21 @@ function CouponAnalyticsInlineView() {
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }
@@ -1507,6 +1539,8 @@ function ConsentAnalyticsInlineView({
   // so "Showing X of Y" is accurate when a filter is active.
   const [listTotal, setListTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   useEffect(() => {
@@ -1518,8 +1552,9 @@ function ConsentAnalyticsInlineView({
     let cancelled = false
     setLoading(true)
     const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+    setLoadError(false)
     fetch(`${BACKEND_URL}/api/analytics/consent/list?${wq}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+      .then(r => { if (!r.ok) throw new Error(`consent list failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
@@ -1527,10 +1562,10 @@ function ConsentAnalyticsInlineView({
         setListTotal(d?.totalDocs ?? 0)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [wq, actionFilter, page])
+  }, [wq, actionFilter, page, retryKey])
 
   /**
    * Logged-in visitor: username links out to their public profile (new tab)
@@ -1583,10 +1618,10 @@ function ConsentAnalyticsInlineView({
   const hasMore = page < totalPages
 
   const summaryCards = [
-    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500', filterValue: 'all' },
-    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600', filterValue: 'accept_all' },
-    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500', filterValue: 'reject_all' },
-    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500', filterValue: 'custom' },
+    { icon: Cookie, label: 'Total Decisions', value: summary?.total, color: 'text-amber-500', filterValue: 'all' },
+    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll, color: 'text-emerald-600', filterValue: 'accept_all' },
+    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll, color: 'text-red-500', filterValue: 'reject_all' },
+    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom, color: 'text-blue-500', filterValue: 'custom' },
   ]
 
   return (
@@ -1607,7 +1642,8 @@ function ConsentAnalyticsInlineView({
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon className={`w-4 h-4 ${color}`} /> {label}
               </div>
-              <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
+              {/* Unknown (failed load) is an em dash, never 0. */}
+              <div className={`mt-2 text-xl font-bold ${color}`}>{summary ? (Number(value) || 0).toLocaleString() : '—'}</div>
             </button>
           )
         })}
@@ -1629,7 +1665,8 @@ function ConsentAnalyticsInlineView({
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search page / visitor / id…"
+            placeholder={hasMore ? 'Search loaded rows…' : 'Search page / visitor / id…'}
+            title="Filters only the decisions already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -1659,12 +1696,18 @@ function ConsentAnalyticsInlineView({
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={6}>
+                  <ErrorState text="Could not load consent decisions." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Cookie className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No consent decisions found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No consent decisions found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -1694,15 +1737,21 @@ function ConsentAnalyticsInlineView({
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }

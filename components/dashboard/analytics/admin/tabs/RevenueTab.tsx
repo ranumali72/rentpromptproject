@@ -6,7 +6,7 @@ import { useAdminCoupons, useAdminTrends } from '@/app/hooks/use-analytics'
 import { AdminOrdersTable } from '../../AdminOrdersTable'
 import { AdminPayoutsTable } from '../../AdminPayoutsTable'
 import { DonutChart, HBarChart, TrendChart } from '../charts'
-import { Coin, EmptyState, fmtCompact, fmtFull, KpiCard, KpiSkeleton, Panel, PanelSkeleton, RankList, userLink, type AdminTabProps } from '../ui'
+import { Coin, dimWhen, EmptyState, ErrorState, fmtCompact, fmtFull, isStale, JoulesIssuedKpi, KpiCard, KpiSkeleton, Panel, PanelSkeleton, RankList, userLink, type AdminTabProps } from '../ui'
 
 const humanize = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
@@ -24,14 +24,15 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
   const categorySpend = feature.reduce((a, f) => a + f.amount, 0)
   // Headline = the server's window total (same one the trend chart uses); category sum only as a fallback.
   const totalSpend = trends.data?.totals?.spend ?? categorySpend
-  const gmv = o?.gmv ?? o?.gmv30d
+  // The spend headline comes from the trends query: dim it while that query still shows another window.
+  const trendsStale = isStale(trends)
   const top = feature.slice(0, 7)
   const rest = feature.slice(7).reduce((a, f) => a + f.amount, 0)
   const spendSlices = [...top.map((f) => ({ name: humanize(f.category), value: f.amount })), ...(rest > 0 ? [{ name: 'Other', value: rest }] : [])]
 
   const coinKpi = (n?: number) => (
     <>
-      <span title={fmtFull(n, 2)}>{fmtCompact(n)}</span>
+      <span title={`${fmtFull(n, 2)} J`}>{fmtCompact(n)}</span>
       <Coin className="h-4 w-4" />
     </>
   )
@@ -49,8 +50,10 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
           <KpiSkeleton count={4} />
         ) : (
           <>
-            <KpiCard title="Coins purchased" value={coinKpi(gmv)} sub="Coins bought · completed orders" hint={windowLabel} icon={ArrowDownToLine} accent="text-emerald-500" tint="bg-emerald-500/10" />
-            <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
+            <JoulesIssuedKpi overview={o} windowLabel={windowLabel} />
+            <div className={dimWhen(trendsStale)}>
+              <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
+            </div>
             <KpiCard title="Creator payouts" value={coinKpi(o?.totalWithdrawn)} sub="Coins paid out · completed requests" hint={windowLabel} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
             <KpiCard title="Wallet liability" value={coinKpi(o?.systemLiability)} sub="Held in user wallets right now (not window-based)" icon={Wallet} accent="text-rose-500" tint="bg-rose-500/10" />
           </>
@@ -89,17 +92,19 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
         >
           {trends.isPending ? (
             <div className="h-[260px] animate-pulse rounded-lg bg-muted/50" />
+          ) : trends.isError ? (
+            <ErrorState text="Could not load the money flow." onRetry={() => trends.refetch()} className="h-[260px]" />
           ) : (
             <TrendChart
               points={trends.data?.points}
               granularity={trends.data?.granularity ?? 'day'}
               from={trends.data?.window?.from}
               to={trends.data?.window?.to}
-              dim={trends.isPlaceholderData}
+              dim={trendsStale}
               series={
                 view === 'flow'
                   ? [
-                      { key: 'gmv', label: 'Coins purchased', color: '#22c55e', digits: 2 },
+                      { key: 'gmv', label: 'Joules credited (incl. bonus)', color: '#22c55e', digits: 2 },
                       { key: 'spend', label: 'Coins spent', color: '#f59e0b', digits: 2 },
                     ]
                   : [
@@ -112,7 +117,7 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
         </Panel>
 
         <Panel title="Where coins are spent" description={`Share of coins spent · ${windowLabel}`} icon={PieChart} iconClass="text-amber-500">
-          {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <DonutChart data={spendSlices} centerValue={fmtCompact(categorySpend)} centerLabel="coins spent" height={180} stacked />}
+          {loading ? <div className="h-[220px] animate-pulse rounded-lg bg-muted/50" /> : <DonutChart data={spendSlices} centerValue={fmtCompact(categorySpend)} centerTitle={`${fmtFull(categorySpend, 2)} J`} centerLabel="coins spent" height={180} stacked />}
         </Panel>
       </div>
 
@@ -130,7 +135,7 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
           </>
         ) : (
           <>
-            <Panel title="Top purchasers" description={`Coins purchased · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
+            <Panel title="Top purchasers" description={`Joules credited by coin orders (incl. bonus) · ${windowLabel}`} icon={Wallet} iconClass="text-emerald-500" action={{ href: `/dashboard/analytics/admin/view/top-purchasers?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topPurchasers} accent="#22c55e" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
             <Panel title="Top spenders" description={`Coins spent · ${windowLabel}`} icon={TrendingUp} iconClass="text-red-500" action={{ href: `/dashboard/analytics/admin/view/top-spenders?${query}` }} bodyClassName="p-0">
@@ -149,8 +154,8 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
       <Panel
         title="Coupons & discounts"
         description={
-          summary
-            ? `${windowLabel} · ${summary.activeCoupons} active · ${summary.totalRedemptions} redemptions · ₹${(summary.totalDiscountGiven || 0).toLocaleString()} (INR) discount given`
+          summary && !coupons.isError
+            ? `${windowLabel}: ${fmtFull(summary.totalRedemptions, 0)} redemptions · ₹${fmtFull(summary.totalDiscountGiven, 2)} (INR) discount given · ${fmtFull(summary.activeCoupons, 0)} coupons live now (all time, not window-based)`
             : `Recent coupons and their usage · ${windowLabel}`
         }
         icon={Ticket}
@@ -160,10 +165,12 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
       >
         {coupons.isPending ? (
           <div className="h-32 animate-pulse bg-muted/40" />
+        ) : coupons.isError ? (
+          <ErrorState text="Could not load coupons." onRetry={() => coupons.refetch()} />
         ) : couponRows.length === 0 ? (
           <EmptyState text="No coupons created yet." />
         ) : (
-          <table className="w-full min-w-[640px] text-sm">
+          <table className={`w-full min-w-[640px] text-sm ${dimWhen(isStale(coupons))}`}>
             <thead className="bg-muted/40 text-[10px] uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-4 py-2 text-left font-medium">Code</th>

@@ -22,8 +22,15 @@ interface PerformanceItem {
     earnings: number
     salesCount: number
     views?: number
-    conversionRate?: number
+    uniqueViewers?: number
+    uniqueBuyers?: number
+    /** Unique buyers (apps: unique runners) ÷ unique viewers, capped at 100; null without viewers. */
+    conversionRate?: number | null
+    runsPerViewer?: number | null
     price?: number // Added
+    unlisted?: boolean // earned in the window but no longer approved / listed
+    private?: boolean  // private app
+    deleted?: boolean  // earned in the window, item since deleted
     type: string
     slug?: string
     thumbnail?: string | null
@@ -70,6 +77,9 @@ interface CreatorGameStats {
     bestScoreEasy: number
     bestScoreMedium: number
     bestScoreHard: number
+    earningsEasy?: number
+    earningsMedium?: number
+    earningsHard?: number
     dailyChallengePlays?: number
     dailyChallengeBestScore?: number
     currentStreak: number
@@ -78,12 +88,31 @@ interface CreatorGameStats {
     lastPlayedAt: string | null
 }
 
-export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stats?: CreatorStats, inventory?: InventoryCounts, isLoading: boolean, user?: any }) => {
+/** Conversion cell text: "—" when there were no viewers to convert. */
+export const formatConversion = (rate?: number | null) => (rate == null ? '—' : `${rate}%`)
+
+export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%; "—" means no views were recorded.'
+
+/** Small status tags for rows that are not live listings. */
+export const ItemFlags = ({ item }: { item: { unlisted?: boolean; private?: boolean; deleted?: boolean } }) => (
+    <>
+        {item.deleted ? (
+            <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-red-500/10 text-red-500">Deleted</span>
+        ) : item.unlisted ? (
+            <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/10 text-amber-600" title="Earned in this period but no longer approved or listed">Unlisted</span>
+        ) : null}
+        {item.private && <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-slate-500/10 text-slate-500">Private</span>}
+    </>
+)
+
+export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRange = 'all', tz }: { stats?: CreatorStats, inventory?: InventoryCounts, isLoading: boolean, user?: any, dateRange?: string, tz?: string }) => {
     const [activeTab, setActiveTab] = useState('apps')
+    // "See All" pages show the SAME window (range + zone) as this overview.
+    const windowQuery = `?${new URLSearchParams({ range: dateRange, ...(tz ? { tz } : {}) }).toString()}`
     const [gameStats, setGameStats] = useState<CreatorGameStats | null>(null)
     const [gameStatsLoading, setGameStatsLoading] = useState(false)
     const [pdStats, setPdStats] = useState<{ unlockedLevel: number; totalCoins: number } | null>(null)
-    const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}`
+    const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}${windowQuery}`
 
     useEffect(() => {
         let cancelled = false
@@ -179,7 +208,6 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
     // InventoryCard component is now imported from @/components/ui/dashboard/InventoryCard
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => {
-        // TEMPORARY: Use dummy data if no real data
         const displayData = data || [];
         
         return (
@@ -202,7 +230,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                             <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
-                                                    <TooltipContent>Views recorded since Jan 17, 2026</TooltipContent>
+                                                    <TooltipContent>Views recorded since Jan 17, 2026 in the selected period (your own views excluded)</TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
                                         </div>
@@ -218,7 +246,21 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                         <th className="p-4 font-medium text-right">Remixes</th>
                                     </>
                                 )}
-                                {type !== 'blog' && type !== 'battle' && <th className="p-4 font-medium text-right">{type === 'battle' ? 'Wins' : type === 'prompt' ? 'Sales' : 'Conv.'}</th>}
+                                {type !== 'blog' && type !== 'battle' && (
+                                    <th className="p-4 font-medium text-right">
+                                        {type === 'prompt' ? 'Sales' : (
+                                            <div className="flex items-center justify-end gap-1">
+                                                Conv.
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                                                        <TooltipContent className="max-w-xs">{CONVERSION_HELP}</TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            </div>
+                                        )}
+                                    </th>
+                                )}
                                 
                                 {type !== 'blog' && type !== 'battle' && type !== 'prompt' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
                                 
@@ -245,6 +287,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                                 </>
                                             )}
                                             <span className="truncate text-sm min-w-0" title={item.title}>{item.title}</span>
+                                            <ItemFlags item={item} />
                                         </div>
                                     </td>
                                     {type !== 'battle' && type !== 'prompt' && (
@@ -274,8 +317,8 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                         </>
                                     )}
                                     {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
-                                        <td className="p-4 text-right text-muted-foreground">
-                                            {item.conversionRate}%
+                                        <td className="p-4 text-right text-muted-foreground" title={type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : undefined}>
+                                            {formatConversion(item.conversionRate)}
                                         </td>
                                     )}
                                     {type === 'prompt' && (
@@ -305,7 +348,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
              {displayData && displayData.length > 5 && (
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
-                        href={`/dashboard/analytics/view/my-${type}s`} 
+                        href={`/dashboard/analytics/view/my-${type}s${windowQuery}`} 
                         className="text-xs font-medium text-primary hover:underline flex items-center justify-center gap-1"
                     >
                         See All {type === 'app' ? 'Apps' : type === 'prompt' ? 'Prompts' : type === 'asset' ? 'Assets' : 'Items'} <ArrowRight className="w-3 h-3" />

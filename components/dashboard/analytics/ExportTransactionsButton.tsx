@@ -60,10 +60,12 @@ export const ExportTransactionsButton = ({ dateRange = 'all', userId, isAdminExp
                     }
                 }
             } else if (dateRange !== 'all') {
-                 startDate = new Date()
+                 // Same window as the creator dashboard: N whole calendar days incl. today, in the viewer's zone.
                  const days = parseInt(dateRange.replace('d', ''))
                  if (!isNaN(days)) {
-                     startDate.setDate(now.getDate() - days)
+                     const today = dayInTz(now, w.tz)
+                     const first = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)) - (days - 1)))
+                     startDate = dayStartInTz(first.toISOString().slice(0, 10), w.tz)
                  }
             }
             // 'all' = null start date

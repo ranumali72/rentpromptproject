@@ -8,6 +8,7 @@ import { FinancePieChart } from './FinancePieChart'
 import { TransactionsTable } from './TransactionsTable'
 import { ExportTransactionsButton } from './ExportTransactionsButton'
 import { CreatorPerformance } from './CreatorPerformance'
+import { EarningsReconciliation } from './EarningsReconciliation'
 import { useAnalyticsFilter, useAnalyticsStats } from '@/app/hooks/use-analytics'
 import TopHeader from "@/components/ui/topheader"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -62,7 +63,7 @@ export default function AnalyticsView({ user }: { user: any }) {
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
   
-  const { data: stats, isPending: isLoading } = useAnalyticsStats(dateRange, { enabled: activeTab === 'overview' })
+  const { data: stats, isPending: isLoading } = useAnalyticsStats(dateRange, { enabled: activeTab === 'overview', tz: filter.tz })
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -160,9 +161,12 @@ export default function AnalyticsView({ user }: { user: any }) {
                     </div>
                 </div>
 
+                {/* 2.5 Where Total Earnings came from: item tables + other earnings (Joules), course sales (₹) */}
+                <EarningsReconciliation stats={stats} isLoading={isLoading} />
+
                 {/* 3. Creator Performance Section */}
                 <div className="rounded-xl bg-muted/10 p-1">
-                     <CreatorPerformance stats={stats?.creatorStats} inventory={stats?.inventory} isLoading={isLoading} user={user} />
+                     <CreatorPerformance stats={stats?.creatorStats} inventory={stats?.inventory} isLoading={isLoading} user={user} dateRange={dateRange} tz={filter.tz} />
                 </div>
 
                 {/* 4. Transaction History */}

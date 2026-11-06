@@ -200,12 +200,15 @@ export interface Slice {
 export function DonutChart({
   data,
   centerValue,
+  centerTitle,
   centerLabel,
   height = 220,
   stacked = false,
 }: {
   data: Slice[]
   centerValue?: string
+  /** Exact value shown on hover of the (compact) centre number. */
+  centerTitle?: string
   centerLabel?: string
   height?: number
   /** Legend below the ring instead of beside it, for narrow panels where beside would truncate the names. */
@@ -243,7 +246,7 @@ export function DonutChart({
         </ResponsiveContainer>
         {(centerValue || centerLabel) && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold tabular-nums">{centerValue}</span>
+            <span className={cn('text-xl font-bold tabular-nums', centerTitle && 'pointer-events-auto cursor-default')} title={centerTitle}>{centerValue}</span>
             <span className="text-[11px] text-muted-foreground">{centerLabel}</span>
           </div>
         )}

@@ -39,7 +39,17 @@ interface AdminStats {
     topRemixes?: PerformanceItem[]
 }
 
-export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
+export const AdminContentPerformance = ({
+    stats,
+    windowLabel,
+    modelsWindowed = false,
+}: {
+    stats?: AdminStats
+    /** Selected window, shown on the Top Models table (its counts' window differs by backend version). */
+    windowLabel?: string
+    /** True when the server's topModels counts runs inside the selected window; false = lifetime usageCount. */
+    modelsWindowed?: boolean
+}) => {
     const [activeTab, setActiveTab] = useState('assets')
     // Carry range/from/to/tz into the 'See Full List' detail views.
     const windowQuery = new URLSearchParams(useWindowParams() as Record<string, string>).toString()
@@ -226,8 +236,14 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                 <TabsContent value="blogs" className="animate-in fade-in-50 mt-0">
                     <PerformanceTable data={stats?.topBlogs || []} type="blogs" />
                 </TabsContent>
-                <TabsContent value="models" className="animate-in fade-in-50 mt-0">
-                    <PerformanceTable data={stats?.topModels || []} type="models" />
+                <TabsContent value="models" className="animate-in fade-in-50 mt-0 space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                        {modelsWindowed
+                            ? `Runs in the selected window${windowLabel ? ` · ${windowLabel}` : ''}`
+                            : 'Lifetime runs (all time, not window-based). "See Full List" shows runs in the selected window.'}
+                    </p>
+                    {/* The server once padded an empty list with a placeholder { id: 'debug' } row: never show it. */}
+                    <PerformanceTable data={(stats?.topModels || []).filter((m) => m?.id !== 'debug')} type="models" />
                 </TabsContent>
                 <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
                     <AiGamesAnalytics />
