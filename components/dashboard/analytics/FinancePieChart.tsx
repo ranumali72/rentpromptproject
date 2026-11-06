@@ -15,8 +15,10 @@ interface FinancePieChartProps {
 
 /**
  * Display label for an income / expense pie key. Income keys come from the dashboard's
- * incomeSourceKey() (prompt_sales, asset_sales, apps_run, ...), expense keys are raw debit
- * categories; both families are listed so no slice falls back to a raw key.
+ * incomeSourceKey() (prompt_sales, asset_sales, apps_run, ...), expense keys from the dashboard's
+ * expenseSourceKey() (debit categories, with same-label categories merged server side into ONE slice:
+ * bounty escrow / reward / commission -> bounties, app_run_cost -> app_run, gen_cost -> ai_generation,
+ * ai_game_purchase -> ai_games); legacy raw keys stay listed so no slice falls back to a raw key.
  */
 const SOURCE_LABELS: Record<string, string> = {
   // income (dashboard incomeSourceKey)
@@ -48,6 +50,8 @@ const SOURCE_LABELS: Record<string, string> = {
   storage_purchase: 'Storage',
   bounty_reward: 'Bounties',
   bounty_fee: 'Bounties',
+  bounty_commission: 'Bounties',
+  ai_game_purchase: 'AI Games',
   other: 'Other',
 }
 

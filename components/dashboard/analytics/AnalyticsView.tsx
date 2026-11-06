@@ -63,7 +63,7 @@ export default function AnalyticsView({ user }: { user: any }) {
       router.replace(`${pathname}?${params.toString()}`, { scroll: false })
   }
   
-  const { data: stats, isPending: isLoading } = useAnalyticsStats(dateRange, { enabled: activeTab === 'overview', tz: filter.tz })
+  const { data: stats, isPending: isLoading, isError, refetch, isFetching } = useAnalyticsStats(dateRange, { enabled: activeTab === 'overview', tz: filter.tz })
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -140,7 +140,22 @@ export default function AnalyticsView({ user }: { user: any }) {
 
             {/* UNIFIED OVERVIEW CONTENT */}
             <TabsContent value="overview" className="space-y-8 outline-none animate-in fade-in-50 duration-500">
-                
+                {isError && !stats ? (
+                <div className="rounded-xl border bg-card p-8 flex flex-col items-center justify-center gap-3 text-center">
+                    <p className="font-semibold">Could not load your analytics</p>
+                    <p className="text-sm text-muted-foreground max-w-sm">
+                        Your numbers are not zero: the request failed. Try again in a moment.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => refetch()}
+                        disabled={isFetching}
+                        className="px-4 py-2 rounded-md border text-sm font-medium hover:bg-muted disabled:opacity-50"
+                    >
+                        {isFetching ? 'Retrying…' : 'Retry'}
+                    </button>
+                </div>
+                ) : (<>
                 {/* 1. Key Financial Stats */}
                 <StatsCards stats={stats} isLoading={isLoading} variant="all" dateRange={dateRange} />
 
@@ -177,6 +192,7 @@ export default function AnalyticsView({ user }: { user: any }) {
 
                 {/* 5. Order History-> commented out for users*/}
 {/* <OrderHistoryTable isWidget={true} /> */}
+                </>)}
 
             </TabsContent>
 

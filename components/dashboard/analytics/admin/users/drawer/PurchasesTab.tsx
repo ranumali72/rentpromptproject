@@ -43,7 +43,7 @@ export function PurchasesTab({ userRef }: { userRef: string }) {
       {(p) => (
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <MiniStat label="Paid orders" value={fmtFull(p.totals.paidOrders, 0)} />
+            <MiniStat label="Paid orders (lifetime)" value={fmtFull(p.totals.paidOrders, 0)} />
             <MiniStat label="Lifetime paid" value={p.totals.lifetimeInr > 0 ? `₹${fmtFull(p.totals.lifetimeInr, 0)}` : '—'} />
             <MiniStat label="Balance" value={p.wallet.balance === null ? '—' : <JouleAmount value={p.wallet.balance} />} />
             <MiniStat label="Not withdrawable" value={p.wallet.nonWithdrawable === null ? '—' : <JouleAmount value={p.wallet.nonWithdrawable} />} />
@@ -85,7 +85,7 @@ export function PurchasesTab({ userRef }: { userRef: string }) {
             )}
           </Panel>
 
-          <Panel title="Wallet movement" description="Last 90 days, by category" icon={Wallet} iconClass="text-green-600">
+          <Panel title="Wallet movement" description="Last 90 days, by transaction category · course sales and staff corrections left out" icon={Wallet} iconClass="text-green-600">
             {p.wallet.byCategory.length === 0 ? <EmptyState text="No wallet movement" className="py-6" /> : <CategoryBars rows={p.wallet.byCategory} />}
           </Panel>
         </div>

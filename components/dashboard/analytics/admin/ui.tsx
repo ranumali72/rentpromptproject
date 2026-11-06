@@ -266,8 +266,9 @@ export function ErrorState({ text = 'Could not load this data.', onRetry, classN
 }
 
 /**
- * Class for a widget whose query is still showing the previous window's data (react-query placeholder) or refetching:
- * dimmed so a number from the old window is never read as belonging to the new one.
+ * Class for a widget whose query is still showing ANOTHER query's data (react-query placeholder after the window /
+ * filter changed): dimmed so a number from the old window is never read as belonging to the new one. Pass
+ * `isStale(query)` — a background refetch of the same data is not stale and must never dim or block clicks.
  */
 export const dimWhen = (stale: boolean | undefined): string =>
   stale ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'
@@ -281,8 +282,11 @@ export interface QueryState {
   refetch?: () => unknown
 }
 
-/** True while the widget shows data that may not belong to the selected window (placeholder or in-flight refetch). */
-export const isStale = (q: QueryState | undefined): boolean => Boolean(q?.isPlaceholderData || (q?.isFetching && !q?.isPending))
+/**
+ * True only while the widget shows data of a DIFFERENT query key than the one requested (react-query placeholder data).
+ * A background refetch of the same key (refresh, window focus, interval) keeps showing that key's own data: not stale.
+ */
+export const isStale = (q: QueryState | undefined): boolean => Boolean(q?.isPlaceholderData)
 
 // ───────────────────────── Ranked list with proportional bars ─────────────────────────
 

@@ -30,6 +30,19 @@ export const OTHER_EARNING_LABELS: Record<string, string> = {
 }
 
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 })
+/** Rounds to the 2 decimals `fmt` shows. */
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100
+
+/**
+ * The displayed parts must add up to the displayed total: each table part is rounded as shown, and "Other" is the
+ * displayed total minus the sum of the displayed parts (absorbing the rounding), never below 0. Exported for tests.
+ */
+export function displayedParts(total: number, parts: number[]): { parts: number[]; other: number; total: number } {
+  const t = round2(total)
+  const shown = parts.map(round2)
+  const sum = shown.reduce((s, v) => s + v, 0)
+  return { parts: shown, other: Math.max(0, round2(t - sum)), total: t }
+}
 
 const Coin = () => (
   <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
@@ -44,13 +57,15 @@ export const EarningsReconciliation = ({ stats, isLoading }: { stats?: Reconcili
   if (isLoading) return <Skeleton className="h-20 w-full rounded-xl bg-slate-200 dark:bg-slate-700" />
   const b = stats?.earningsBreakdown
   if (!b) return null
-  const other = stats?.unattributedEarnings ?? b.other.total
-  const parts = [
+  const raw = [
     { label: 'Apps', value: b.byTable.app },
     { label: 'Prompts', value: b.byTable.prompt },
     { label: 'Assets', value: b.byTable.asset },
     { label: 'Battles & remixes', value: b.byTable.battle },
   ]
+  const shown = displayedParts(b.total, raw.map((p) => p.value))
+  const parts = raw.map((p, i) => ({ label: p.label, value: shown.parts[i] }))
+  const other = shown.other
   const courses = stats?.courseSales
 
   return (
@@ -93,7 +108,7 @@ export const EarningsReconciliation = ({ stats, isLoading }: { stats?: Reconcili
         </span>
         <span className="flex items-center gap-1 ml-auto">
           <span className="text-muted-foreground">= Total</span>
-          <span className="font-bold text-green-600">{fmt(b.total)}</span>
+          <span className="font-bold text-green-600">{fmt(shown.total)}</span>
           <Coin />
         </span>
       </div>

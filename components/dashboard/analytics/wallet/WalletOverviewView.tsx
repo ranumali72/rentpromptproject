@@ -170,8 +170,8 @@ export function WalletOverviewView({ range, tz, onOpenChecks }: { range: RangeSt
                 <li key={h.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm max-sm:flex-col max-sm:items-stretch max-sm:gap-0.5 sm:px-5">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="w-5 shrink-0 text-xs tabular-nums text-muted-foreground">{i + 1}</span>
-                    <span className="min-w-0 truncate" title={h.email}>
-                      {h.name || h.email}
+                    <span className="min-w-0 truncate" title={h.email ?? undefined}>
+                      {h.name || h.email || h.id}
                     </span>
                   </span>
                   <Amount value={h.balance} className="max-sm:ml-7" />

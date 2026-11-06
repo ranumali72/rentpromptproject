@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import {
     Table,
     TableBody,
@@ -24,6 +25,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAdminOrders, useWindowParams } from '@/app/hooks/use-analytics'
 import { cn } from "@/lib/utils"
 import { motion } from 'framer-motion'
+import { ExportOrdersButton } from './ExportOrdersButton'
+import { EXPORT_SLOT_ID } from './admin/tableParts'
+import { useDebouncedInput } from './admin/useDebouncedInput'
 
 interface AdminOrdersTableProps {
     isWidget?: boolean
@@ -35,8 +39,14 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
     const windowQ = useWindowParams()
     const analyticsTz = windowQ.tz // dates are shown in the selected analytics timezone
     const [status, setStatus] = useState('all')
+    // `search` is the committed (debounced, 300ms) value the query uses; the box types into searchBox.text.
     const [search, setSearch] = useState('')
+    const searchBox = useDebouncedInput(search, setSearch, 300)
     const [internalDateRange, setInternalDateRange] = useState('7d')
+    // Detail view: the export lives in the page header slot and uses THIS table's filters.
+    const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    useEffect(() => { if (!isWidget) setExportSlot(document.getElementById(EXPORT_SLOT_ID)) }, [isWidget])
     
     // Use external dateRange if provided (for detail view), otherwise use internal
     const dateRange = externalDateRange || internalDateRange
@@ -118,12 +128,13 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
 
     return (
         <div className="space-y-4">
+            {exportSlot && createPortal(<ExportOrdersButton isAdmin={true} filters={{ status, search }} label="Export CSV" className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors" />, exportSlot)}
             {/* Header / Filter Toolbar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex items-center justify-between gap-4">
                     <h3 className="text-lg font-semibold flex items-center gap-2">
                         <ShoppingCart className="w-5 h-5 text-green-500" />
-                        {isWidget ? "Recent Orders" : "All Platform Orders"}
+                        {isWidget ? "Recent Joule Orders" : "Joule Top-up Orders"}
                     </h3>
                     {isWidget && totalOrders !== undefined && (
                         <span className="text-xs text-muted-foreground">
@@ -162,8 +173,8 @@ export const AdminOrdersTable = ({ isWidget = false, dateRange: externalDateRang
                         <Input 
                             placeholder="Search by email..." 
                             className="pl-9 h-9 text-sm"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            value={searchBox.text}
+                            onChange={(e) => searchBox.setText(e.target.value)}
                         />
                     </div>
 

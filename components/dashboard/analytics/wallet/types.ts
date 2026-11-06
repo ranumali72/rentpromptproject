@@ -36,7 +36,8 @@ export interface WalletOverview {
     promoLocked: number
   }
   issuanceCap: { enabled: boolean; cap: number; issuedToDate: number; utilizationPct: number | null }
-  topHolders: { id: string; email: string; name: string | null; balance: number }[]
+  /** `email` is masked by the server (jo•••@gm•••.com); the raw address is only revealed from the user drawer. */
+  topHolders: { id: string; email: string | null; name: string | null; balance: number }[]
   movement: {
     issued: number
     issuedCashFunded: number
@@ -103,7 +104,8 @@ export interface EntryDto {
   idempotencyKey: string
   actorType: string
   actorUser: Person | null
-  actorIp: string | null
+  /** 8 hex characters of the keyed hash of the actor's address (never the address); null when none was recorded. */
+  actorIpHash: string | null
   reason: string | null
   note: string | null
   metadata: Record<string, unknown> | null

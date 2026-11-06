@@ -77,6 +77,9 @@ export const useAnalyticsList = (
     getNextPageParam: (lastPage) => {
       return lastPage.hasNextPage ? lastPage.nextPage : undefined
     },
+    // A new search / sort keeps showing the rows already loaded until the new list arrives (no empty flash). Each list
+    // has its own hook instance, so a placeholder never comes from another tab's list.
+    placeholderData: keepPreviousData,
     retry: false,
     refetchOnWindowFocus: false,
     enabled: options?.enabled !== undefined ? options.enabled : true

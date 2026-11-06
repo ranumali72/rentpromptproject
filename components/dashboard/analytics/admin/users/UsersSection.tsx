@@ -28,7 +28,7 @@ import {
   toUsersUrlState,
   visibleColumns,
   withValidSort,
-  sortOptionsFor,
+  sortChoicesFor,
   type ActorView,
   type ColumnId,
   type CursorStack,
@@ -75,7 +75,7 @@ export function UsersSection({ windowLabel }: { windowLabel?: string }) {
   const rows = data?.rows ?? []
   const page = pageNumber(stack)
   const dimmed = isPlaceholderData && isFetching
-  const filtered = activeFilterCount(state) > 0 || state.q.length > 0
+  const filtered = activeFilterCount(state, windowed) > 0 || state.q.length > 0
 
   // A period change can make the current ordering meaningless (see sortOptionsFor): fall back to a supported one.
   const update = (changes: Partial<UsersState>) => setParams(toUsersUrlState(withValidSort({ ...state, ...changes }), windowed))
@@ -89,7 +89,7 @@ export function UsersSection({ windowLabel }: { windowLabel?: string }) {
   const summary = total ? `${rangeSummary(page, PAGE_SIZE, total.value, total.capped)}${total.estimated ? ' (estimated)' : ''}` : `Page ${page}`
   const signups = state.actor === 'users' && state.scope === 'signedUp'
   const period = windowLabel ?? 'the selected period'
-  const emptyText = signups && !state.q && activeFilterCount(state) === 1
+  const emptyText = signups && !state.q && activeFilterCount(state, windowed) === 1
     ? `No one signed up in ${period.toLowerCase()}.`
     : filtered
       ? 'No one matches these filters.'
@@ -121,7 +121,7 @@ export function UsersSection({ windowLabel }: { windowLabel?: string }) {
   const description = signups
     ? withHint([period, countText], 'how they signed up and whether they verified')
     : active
-      ? withHint([period, people], 'seen on the site')
+      ? withHint([period, people], 'any tracked activity in the period')
       : since
         ? `Every account and anonymous visitor · activity tracked since ${since}`
         : 'Every account and anonymous visitor'
@@ -147,7 +147,7 @@ export function UsersSection({ windowLabel }: { windowLabel?: string }) {
         <div className="px-3 pt-3 sm:hidden">
           <ActorToggle value={state.actor} onChange={switchActor} />
         </div>
-        <UsersToolbar state={state} onChange={update} columns={columnIds} onColumns={changeColumns} />
+        <UsersToolbar state={state} onChange={update} columns={columnIds} onColumns={changeColumns} windowed={windowed} />
         {error && !data ? (
           <ErrorState message={apiErrorMessage(error)} onRetry={() => refetch()} />
         ) : (
@@ -167,7 +167,7 @@ export function UsersSection({ windowLabel }: { windowLabel?: string }) {
                 onOpen={open}
                 onPrefetch={prefetch}
                 emptyText={emptyText}
-                allowedSorts={sortOptionsFor(state.actor, state.scope).map((o) => o.value)}
+                allowedSorts={sortChoicesFor(state.actor, state.scope).map((o) => o.value)}
               />
             </div>
             {error && data && <p role="alert" className="border-t px-4 py-2 text-xs text-red-600 dark:text-red-400">Refresh failed: {apiErrorMessage(error)} Showing the last loaded data.</p>}

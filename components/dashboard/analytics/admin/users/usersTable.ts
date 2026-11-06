@@ -40,7 +40,7 @@ export const SORT_OPTIONS: Record<ActorView, ReadonlyArray<{ value: AdminUserSor
     { value: 'lastSeen', label: 'Recently active' },
     { value: 'mostActive', label: 'Most active' },
     { value: 'mostRuns', label: 'Most runs' },
-    { value: 'topSpend', label: 'Top spenders' },
+    { value: 'topSpend', label: 'Top spenders (₹, lifetime)' },
     { value: 'balance', label: 'Highest balance' },
     { value: 'lastLogin', label: 'Latest login' },
   ],
@@ -48,9 +48,16 @@ export const SORT_OPTIONS: Record<ActorView, ReadonlyArray<{ value: AdminUserSor
     { value: 'lastSeen', label: 'Recently active' },
     { value: 'mostActive', label: 'Most active' },
     { value: 'mostRuns', label: 'Most runs' },
-    { value: 'topSpend', label: 'Top spenders' },
+    { value: 'topSpend', label: 'Top spenders (₹, lifetime)' },
   ],
 }
+
+/**
+ * Lifetime Joule spend: offered next to the rupee ordering wherever activity orderings are (rupees and Joules are never
+ * converted, so "top spender" exists in each unit). Kept out of SORT_OPTIONS / sortOptionsFor so their documented lists
+ * stay as they are; `sortChoicesFor` is what the UI, the URL parser and withValidSort use.
+ */
+const JOULE_SPEND_SORT = { value: 'topSpendJoules', label: 'Top spenders (Joules, lifetime)' } as const
 
 export const defaultSort = (actor: ActorView): AdminUserSort => (actor === 'guests' ? 'lastSeen' : 'newest')
 
@@ -66,9 +73,15 @@ export function sortOptionsFor(actor: ActorView, scope: ScopeFilter): ReadonlyAr
   return all.filter((o) => (scope === 'signedUp' ? ACCOUNT_SORTS.includes(o.value) : !ACCOUNT_SORTS.includes(o.value)))
 }
 
+/** Every ordering the menu offers for a view and period: {@link sortOptionsFor} plus the Joule-spend ordering. */
+export function sortChoicesFor(actor: ActorView, scope: ScopeFilter): ReadonlyArray<{ value: AdminUserSort; label: string }> {
+  const options = sortOptionsFor(actor, scope)
+  return options.some((o) => o.value === 'topSpend') ? [...options, JOULE_SPEND_SORT] : options
+}
+
 /** The state with a sort its scope supports (the first supported one when the current sort no longer fits). */
 export function withValidSort(s: UsersState): UsersState {
-  const options = sortOptionsFor(s.actor, s.scope)
+  const options = sortChoicesFor(s.actor, s.scope)
   return options.some((o) => o.value === s.sort) ? s : { ...s, sort: options[0].value }
 }
 
@@ -79,20 +92,33 @@ export function withValidSort(s: UsersState): UsersState {
  */
 export const defaultScope = (actor: ActorView, windowed = false): ScopeFilter => (actor === 'users' && windowed ? 'signedUp' : 'all')
 
+/**
+ * Default role filter. When the list defaults to "signed up in this window" it also leaves staff (role admin) out, as
+ * the "New users" card does (metricDefinitions STAFF_ROLES), so the heading count equals the card. "Any role" stays one
+ * click away (and is kept in the URL as urole=all).
+ */
+/** Staff are hidden by default only on the "signed up in this window" list, which must equal the New users card (staff
+ *  excluded). Any other period (all time, active) lists every account unless the admin picks a role. */
+export const defaultRole = (actor: ActorView, windowed = false, scope: ScopeFilter = defaultScope(actor, windowed)): RoleFilter =>
+  actor === 'users' && scope === 'signedUp' ? 'customers' : 'all'
+
 export const defaultUsersState = (actor: ActorView = 'users', windowed = false): UsersState => ({
   actor,
   q: '',
   provider: 'all',
   status: 'all',
   verified: 'all',
-  role: 'all',
+  role: defaultRole(actor, windowed),
   scope: defaultScope(actor, windowed),
   sort: defaultSort(actor),
 })
 
-/** Number of filters that narrow the list (search, sort and the Users/Guests view are not counted). */
-export function activeFilterCount(s: UsersState): number {
-  return [s.provider !== 'all', s.status !== 'all', s.verified !== 'all', s.role !== 'all', s.scope !== 'all'].filter(Boolean).length
+/**
+ * Number of filters that narrow the list (search, sort and the Users/Guests view are not counted). The default role of
+ * the view (staff left out of a windowed signup list) is not counted: it is what the stat cards count too.
+ */
+export function activeFilterCount(s: UsersState, windowed = false): number {
+  return [s.provider !== 'all', s.status !== 'all', s.verified !== 'all', s.role !== defaultRole(s.actor, windowed, s.scope), s.scope !== 'all'].filter(Boolean).length
 }
 
 /** Search text as the backend accepts it: control characters removed, at most 80 chars, at least 2 (else no search). */
@@ -147,7 +173,8 @@ export const COLUMNS: readonly ColumnDef[] = [
   { id: 'lastSeen', label: 'Last seen', defaultVisible: true, actors: BOTH, sort: { desc: 'lastSeen' } },
   { id: 'activity', label: 'Activity', defaultVisible: false, actors: BOTH, sort: { desc: 'mostActive' } },
   { id: 'runs', label: 'Runs', defaultVisible: false, actors: BOTH, align: 'right', sort: { desc: 'mostRuns' } },
-  { id: 'spend', label: 'Spend', defaultVisible: false, actors: BOTH, align: 'right', sort: { desc: 'topSpend' } },
+  // Lifetime totals, whatever the date range: the label says so.
+  { id: 'spend', label: 'Spend (lifetime)', defaultVisible: false, actors: BOTH, align: 'right', sort: { desc: 'topSpend' } },
   { id: 'balance', label: 'Balance', defaultVisible: false, actors: USERS_ONLY, align: 'right', sort: { desc: 'balance' } },
   { id: 'lastLogin', label: 'Last login', defaultVisible: false, actors: USERS_ONLY, sort: { desc: 'lastLogin' } },
   { id: 'logins', label: 'Logins', defaultVisible: false, actors: USERS_ONLY, align: 'right' },
@@ -222,7 +249,7 @@ export function parseUsersUrlState(params: Getter, windowed = false): UsersState
   const actor: ActorView = get('uactor') === 'guests' ? 'guests' : 'users'
   const base = defaultUsersState(actor, windowed)
   const scope = pick(get('uscope'), SCOPES[actor], base.scope)
-  const options = sortOptionsFor(actor, scope).map((o) => o.value)
+  const options = sortChoicesFor(actor, scope).map((o) => o.value)
   const sort = pick(get('usort'), options, options.includes(base.sort) ? base.sort : options[0])
   if (actor === 'guests') return { ...base, scope, sort }
   return {
@@ -231,7 +258,7 @@ export function parseUsersUrlState(params: Getter, windowed = false): UsersState
     provider: pick(get('uprov'), PROVIDERS, 'all'),
     status: pick(get('ustatus'), STATUSES, 'all'),
     verified: pick(get('uverified'), VERIFIED, 'all'),
-    role: pick(get('urole'), ROLES, 'all'),
+    role: pick<RoleFilter>(get('urole'), ['all', ...ROLES], base.role),
     scope,
     sort,
   }

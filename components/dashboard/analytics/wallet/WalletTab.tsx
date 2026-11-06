@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { HeartPulse, LayoutDashboard, Loader2, ReceiptText, ShieldCheck, UserSearch } from 'lucide-react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { useAnalyticsFilter } from '@/app/hooks/use-analytics'
-import { MAX_CUSTOM_DAYS, RANGE_PRESETS, todayInZone, type PresetId, type RangeState } from '@/lib/wallet/filters'
+import { MAX_CUSTOM_DAYS, todayInZone, type RangeState } from '@/lib/wallet/filters'
 import { GlossaryDialog, TabSubtitle } from './WalletGuide'
 import { WalletGovernanceView } from './WalletGovernanceView'
 import { WalletIntegrityView } from './WalletIntegrityView'
@@ -40,19 +40,28 @@ const ymdAdd = (ymd: string, days: number): string => {
   const [y, m, d] = ymd.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
 }
-const isWalletPreset = (r: string): r is PresetId => RANGE_PRESETS.some((p) => p.id === r)
 
-/** The page-wide range as the wallet understands it: its own presets pass through; 60d / 180d and over-long custom ranges become whole-day custom ranges (the wallet reads at most 366 days). */
+const spanDays = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
+
+/** True when the page's custom range is longer than the wallet can read, so the wallet shows only its last 366 days. */
+export const isCutCustomRange = (range: string, from: string | undefined | null, to: string | undefined | null): boolean =>
+  range === 'custom' && !!from && !!to && spanDays(from, to) > MAX_CUSTOM_DAYS
+
+/**
+ * The page-wide range as the wallet understands it, cut the SAME way as every other admin tab: an `Nd` preset (7d, 30d,
+ * 60d, 90d, 180d, 365d) is N whole calendar days in the admin's time zone including today, sent as from/to (the wallet's
+ * own presets would be rolling N×24 h windows and disagree with the other tabs at the edges). 24h stays rolling and
+ * "all" stays open; a custom range longer than the wallet reads (366 days) keeps its last 366 days.
+ */
 function toWalletRange(range: string, from: string | undefined | null, to: string | undefined | null, tz: string): RangeState {
   if (range === 'custom' && from && to) {
-    const span = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
-    return { kind: 'custom', from: span > MAX_CUSTOM_DAYS ? ymdAdd(to, -(MAX_CUSTOM_DAYS - 1)) : from, to }
+    return { kind: 'custom', from: isCutCustomRange(range, from, to) ? ymdAdd(to, -(MAX_CUSTOM_DAYS - 1)) : from, to }
   }
-  if (isWalletPreset(range)) return { kind: 'preset', preset: range }
+  if (range === '24h' || range === 'all') return { kind: 'preset', preset: range }
   const days = parseInt(range, 10)
   if (Number.isFinite(days) && days > 0) {
     const today = todayInZone(tz)
-    return { kind: 'custom', from: ymdAdd(today, -(days - 1)), to: today }
+    return { kind: 'custom', from: ymdAdd(today, -(Math.min(days, MAX_CUSTOM_DAYS) - 1)), to: today }
   }
   return { kind: 'preset', preset: '30d' }
 }
@@ -64,6 +73,7 @@ export function WalletTab() {
   // One date range for the whole admin page: the control at the top decides, the wallet just follows it.
   const global = useAnalyticsFilter()
   const range = useMemo(() => toWalletRange(global.range, global.from, global.to, tz), [global.range, global.from, global.to, tz])
+  const cut = isCutCustomRange(global.range, global.from, global.to)
   const queryClient = useQueryClient()
 
   // First loads of a new key only (data === undefined): ignores the 60/90 s background polls, so the bar means "your change is loading".
@@ -99,6 +109,11 @@ export function WalletTab() {
       <div className="!space-y-2">
         <WalletTabs<ViewId> label="Wallet sections" value={view} options={OPTIONS} onChange={setView} />
         <TabSubtitle view={view} />
+        {cut && range.kind === 'custom' && (
+          <p role="note" className="text-xs text-amber-700 dark:text-amber-400">
+            The wallet reads at most {MAX_CUSTOM_DAYS} days: showing {range.from} to {range.to}, the last {MAX_CUSTOM_DAYS} days of the selected range.
+          </p>
+        )}
       </div>
 
       <div role="tabpanel" id="wallet-panel" aria-labelledby={`wallet-tab-${view}`} className="min-w-0 !space-y-3 sm:!space-y-6">

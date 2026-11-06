@@ -28,7 +28,8 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
     setParams({ ...toUsersUrlState(withValidSort(state), windowed), user: null, utab: null })
     document.getElementById(USERS_SECTION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-  const showUsers = (verified: VerifiedFilter) => showList({ ...defaultUsersState('users', windowed), verified })
+  // Customers only: the Total / New users card excludes staff, so the list it opens must too.
+  const showUsers = (verified: VerifiedFilter) => showList({ ...defaultUsersState('users', windowed), verified, role: 'customers' })
 
   // Active people come from the SAME source as the list they open (first-party activity, staff excluded), so the
   // number on the card is the number of rows behind it.

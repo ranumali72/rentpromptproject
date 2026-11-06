@@ -16,9 +16,14 @@ export default function EarningsCards({ user }: { user: any }) {
     const [earnings28d, setEarnings28d] = useState<number | null>(null)
     const [earningsTotal, setEarningsTotal] = useState<number | null>(null)
     const [isLoading, setIsLoading] = useState(true)
+    // A failed request must not read as "0 earned": show an error with Retry instead.
+    const [loadError, setLoadError] = useState(false)
+    const [reloadKey, setReloadKey] = useState(0)
 
     useEffect(() => {
         const fetchEarnings = async () => {
+            setIsLoading(true)
+            setLoadError(false)
             try {
                 // Single API call that returns all stats
                 const response = await axios.get(
@@ -32,16 +37,17 @@ export default function EarningsCards({ user }: { user: any }) {
                 setEarningsTotal(response.data.earningsTotal || 0)
             } catch (error) {
                 console.error('Failed to fetch earnings:', error)
-                setEarnings7d(0)
-                setEarnings28d(0)
-                setEarningsTotal(0)
+                setEarnings7d(null)
+                setEarnings28d(null)
+                setEarningsTotal(null)
+                setLoadError(true)
             } finally {
                 setIsLoading(false)
             }
         }
 
         fetchEarnings()
-    }, [])
+    }, [reloadKey])
 
     const formatValue = (val: number | null) => {
         if (val === null) return '...'
@@ -67,7 +73,8 @@ export default function EarningsCards({ user }: { user: any }) {
         {
             title: 'Total Earnings',
             value: formatValue(earningsTotal),
-            tooltipMessage: 'Total earnings from Jan 17, 2026'
+            // quick-stats sums every earning on record (all time), not from a tracking start date.
+            tooltipMessage: 'All-time earnings'
         }
     ]
 
@@ -139,6 +146,17 @@ export default function EarningsCards({ user }: { user: any }) {
                     <SkeletonCard title="Last 28 Days" />
                     <SkeletonCard title="Total Earnings" />
                 </>
+            ) : loadError ? (
+                <div className="md:col-span-1 lg:col-span-3 rounded-lg p-4 border border-[hsl(var(--border))] bg-[hsl(var(--card))] flex items-center justify-between gap-3">
+                    <span className="text-sm text-[hsl(var(--muted-foreground))]">Could not load your earnings.</span>
+                    <button
+                        type="button"
+                        onClick={() => setReloadKey((k) => k + 1)}
+                        className="text-sm font-medium text-primary hover:underline"
+                    >
+                        Retry
+                    </button>
+                </div>
             ) : (
                 <>
                     <EarningsCard title="Last 7 Days" value={formatValue(earnings7d)} />

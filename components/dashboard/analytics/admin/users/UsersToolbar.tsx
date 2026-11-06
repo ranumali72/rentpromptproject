@@ -12,11 +12,12 @@ import {
   activeFilterCount,
   COLUMNS,
   DEFAULT_VISIBLE,
+  defaultRole,
   defaultUsersState,
   PROVIDERS,
   ROLES,
   ROLE_LABEL,
-  sortOptionsFor,
+  sortChoicesFor,
   STATUSES,
   VERIFIED,
   type ActorView,
@@ -28,7 +29,9 @@ const SEARCH_DEBOUNCE_MS = 350
 const trigger = 'inline-flex h-9 items-center gap-2 rounded-md border bg-card px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const SCOPE_LABEL = { all: 'All time', signedUp: 'Signed up in the date range', active: 'Active in the date range' } as const
-const CLEAR_FILTERS: Partial<UsersState> = { provider: 'all', status: 'all', verified: 'all', role: 'all', scope: 'all' }
+/** "Clear all" goes back to the view's defaults for the filters (a windowed signup list keeps staff out by default). */
+const clearFilters = (actor: ActorView, windowed: boolean): Partial<UsersState> => ({ provider: 'all', status: 'all', verified: 'all', role: defaultRole(actor, windowed, 'all'), scope: 'all' })
+const roleLabel = (role: UsersState['role']) => (role === 'all' ? 'Any role (staff included)' : ROLE_LABEL[role])
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Users / Guests switch (radio semantics: exactly one is selected). */
@@ -76,8 +79,8 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
 
 const all = (label: string) => ({ value: 'all', label })
 
-function FiltersPopover({ state, onChange }: { state: UsersState; onChange: (c: Partial<UsersState>) => void }) {
-  const count = activeFilterCount(state)
+function FiltersPopover({ state, onChange, windowed }: { state: UsersState; onChange: (c: Partial<UsersState>) => void; windowed: boolean }) {
+  const count = activeFilterCount(state, windowed)
   const users = state.actor === 'users'
   const scopes = users ? (['all', 'signedUp', 'active'] as const) : (['all', 'active'] as const)
   return (
@@ -96,18 +99,23 @@ function FiltersPopover({ state, onChange }: { state: UsersState; onChange: (c: 
               <FilterSelect label="Sign-in method" value={state.provider} onChange={(v) => onChange({ provider: v as UsersState['provider'] })} options={[all('Any method'), ...PROVIDERS.map((p) => ({ value: p, label: PROVIDER_META[p].label }))]} />
               <FilterSelect label="Account status" value={state.status} onChange={(v) => onChange({ status: v as UsersState['status'] })} options={[all('Any status'), ...STATUSES.map((s) => ({ value: s, label: cap(s) }))]} />
               <FilterSelect label="Email" value={state.verified} onChange={(v) => onChange({ verified: v as UsersState['verified'] })} options={[all('Any'), ...VERIFIED.map((v) => ({ value: v, label: v === 'yes' ? 'Verified' : 'Not verified' }))]} />
-              <FilterSelect label="Role" value={state.role} onChange={(v) => onChange({ role: v as UsersState['role'] })} options={[all('Any role'), ...ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))]} />
+              <FilterSelect label="Role" value={state.role} onChange={(v) => onChange({ role: v as UsersState['role'] })} options={[all('Any role (staff included)'), ...ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))]} />
             </>
           )}
           <div className="col-span-2">
-            <FilterSelect label="Period" value={state.scope} onChange={(v) => onChange({ scope: v as UsersState['scope'] })} options={scopes.map((s) => ({ value: s, label: SCOPE_LABEL[s] }))} />
+            <FilterSelect label="Period" value={state.scope} onChange={(v) => {
+              const scope = v as UsersState['scope']
+              // A role the admin did not pick follows the period's default (staff hidden only on "signed up").
+              const roleIsDefault = state.role === defaultRole(state.actor, windowed, state.scope)
+              onChange({ scope, ...(roleIsDefault ? { role: defaultRole(state.actor, windowed, scope) } : {}) })
+            }} options={scopes.map((s) => ({ value: s, label: SCOPE_LABEL[s] }))} />
             <p className="mt-1 text-[11px] text-muted-foreground">Uses the date range at the top of the page.</p>
           </div>
         </div>
         {count > 0 && (
           <button
             type="button"
-            onClick={() => onChange(CLEAR_FILTERS)}
+            onClick={() => onChange(clearFilters(state.actor, windowed))}
             className="mt-3 text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Reset filters
@@ -148,19 +156,22 @@ export function UsersToolbar({
   onChange,
   columns,
   onColumns,
+  windowed = false,
 }: {
   state: UsersState
   onChange: (changes: Partial<UsersState>) => void
   columns: readonly ColumnId[]
   onColumns: (ids: ColumnId[]) => void
+  /** The page has a date range other than "All time" (changes the default period and role, see defaultUsersState). */
+  windowed?: boolean
 }) {
   const box = useDebouncedInput(state.q, (q) => onChange({ q }), SEARCH_DEBOUNCE_MS)
-  const base = defaultUsersState(state.actor)
+  const base = defaultUsersState(state.actor, windowed)
   const chips: Array<{ key: string; label: string; reset: Partial<UsersState> } | false> = [
     state.provider !== 'all' && { key: 'provider', label: `Method: ${PROVIDER_META[state.provider].label}`, reset: { provider: base.provider } },
     state.status !== 'all' && { key: 'status', label: `Status: ${cap(state.status)}`, reset: { status: base.status } },
     state.verified !== 'all' && { key: 'verified', label: state.verified === 'yes' ? 'Email verified' : 'Email not verified', reset: { verified: base.verified } },
-    state.role !== 'all' && { key: 'role', label: ROLE_LABEL[state.role], reset: { role: base.role } },
+    state.role !== base.role && { key: 'role', label: roleLabel(state.role), reset: { role: base.role } },
     state.scope !== 'all' && { key: 'scope', label: SCOPE_LABEL[state.scope], reset: { scope: 'all' } },
   ]
   const activeChips = chips.filter((c) => c !== false)
@@ -171,14 +182,14 @@ export function UsersToolbar({
         {state.actor === 'users' && (
           <SearchBox value={box.text} onChange={box.setText} label="Search users by name, email, phone or id" placeholder="Search name, email, phone or id…" className="w-full sm:w-80" />
         )}
-        <FiltersPopover state={state} onChange={onChange} />
+        <FiltersPopover state={state} onChange={onChange} windowed={windowed} />
         <div className="ml-auto flex items-center gap-2">
           <Select value={state.sort} onValueChange={(v) => onChange({ sort: v as AdminUserSort })}>
             <SelectTrigger className="h-9 w-[150px] text-sm sm:w-[170px]" aria-label="Sort by">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
-              {sortOptionsFor(state.actor, state.scope).map((o) => (
+              {sortChoicesFor(state.actor, state.scope).map((o) => (
                 <SelectItem key={o.value} value={o.value}>
                   {o.label}
                 </SelectItem>
@@ -196,7 +207,7 @@ export function UsersToolbar({
           {activeChips.map((c) => (
             <ActiveChip key={c.key} label={c.label} onRemove={() => onChange(c.reset)} />
           ))}
-          <button type="button" onClick={() => onChange(CLEAR_FILTERS)} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <button type="button" onClick={() => onChange(clearFilters(state.actor, windowed))} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <X className="h-3 w-3" aria-hidden /> Clear all
           </button>
         </div>

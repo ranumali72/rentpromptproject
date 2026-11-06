@@ -96,7 +96,7 @@ export function TransactionsTab({ tz }: AdminTabProps) {
           }
         />
         <div className="flex flex-wrap items-center gap-2">
-          <SearchBox value={searchBox.text} onChange={searchBox.setText} label="Search by user name, email, transaction id or description" placeholder="Search user, id, description…" className="w-full sm:w-72" />
+          <SearchBox value={searchBox.text} onChange={searchBox.setText} label="Search by user name, exact email, transaction id or description" placeholder="User name, exact email or id…" className="w-full sm:w-72" />
           <CategoryMultiSelect options={filters.categories} group={group} selected={cats} onChange={(next) => setFilter({ [K.cats]: next.join(',') || null })} />
           <TypeStatusSelects type={type} status={status} statuses={filters.statuses} onType={(v) => setFilter({ [K.type]: v === 'all' ? null : v })} onStatus={(v) => setFilter({ [K.status]: v === 'all' ? null : v })} />
           <AmountRange min={minBox.text} max={maxBox.text} onMin={minBox.setText} onMax={maxBox.setText} invalid={rangeInvalid} />

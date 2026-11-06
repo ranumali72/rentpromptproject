@@ -145,9 +145,8 @@ export const RANK_CONFIG: Record<RankCategory, RankConfig> = {
       { sort: 'sales', field: 'sales', label: 'Sales', kind: 'int', align: 'right' },
       { sort: 'users', field: 'users', label: 'Buyers', kind: 'int', align: 'right' },
       { sort: 'card', field: 'card', label: 'Card orders', kind: 'int', align: 'right' },
-      { sort: 'joule', field: 'joule', label: 'Joule buys', kind: 'int', align: 'right' },
+      // Courses are paid in rupees only: no Joule columns (the backend keeps joule / paid as null keys for older clients).
       { sort: 'cardRevenue', field: 'cardRevenue', label: 'Card revenue', kind: 'money', align: 'right', title: 'Order base amount excluding gateway fee, in the order currency' },
-      { sort: 'paid', field: 'paid', label: 'Paid in Joules', kind: 'joules', align: 'right' },
       { sort: 'views', field: 'views', label: 'Views', kind: 'int', align: 'right' },
       { sort: 'price', field: 'price', label: 'Price', kind: 'money', align: 'right' },
     ],
@@ -156,7 +155,6 @@ export const RANK_CONFIG: Record<RankCategory, RankConfig> = {
       { key: 'sales', label: 'Sales', kind: 'int' },
       { key: 'users', label: 'Buyers', kind: 'int', sub: 'Distinct users' },
       { key: 'cardRevenue', label: 'Card revenue', kind: 'money' },
-      { key: 'paid', label: 'Paid in Joules', kind: 'joules' },
       { key: 'views', label: 'Views', kind: 'int' },
     ],
     link: slugLink('/ai-academy/course'),

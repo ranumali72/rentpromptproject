@@ -6,7 +6,8 @@ export type ActivityCategory = 'auth'|'identity'|'explore'|'search'|'engage'|'ru
 export type Severity = 'minor'|'standard'|'major'
 export type Stage = 'visitor'|'signed_up'|'verified'|'activated'|'paying'|'repeat'
 export type Engagement = 'new'|'active'|'cooling'|'dormant'|'churned'
-export type AdminUserSort = 'newest'|'oldest'|'balance'|'lastLogin'|'lastSeen'|'mostActive'|'mostRuns'|'topSpend'
+/** `topSpend` = lifetime rupee spend, `topSpendJoules` = lifetime Joule spend (the units are never converted). */
+export type AdminUserSort = 'newest'|'oldest'|'balance'|'lastLogin'|'lastSeen'|'mostActive'|'mostRuns'|'topSpend'|'topSpendJoules'
 export type DropOffReason = 'unverified_email'|'no_activation'|'hit_paywall'|'payment_failed'|'checkout_abandoned'|'run_errors'|'guest_limit'|'short_sessions'|'blocked_or_suspended'|'no_return_after_first_session'
 
 export interface AdminUserTotals { events: number; sessions: number; pageViews: number; runs: number; runFails: number; purchases: number; spendInr: number; spendJoules: number; earnJoules: number; creations: number; games: number }
@@ -89,6 +90,6 @@ export interface AdminLiveFeedItem {
 }
 export interface AdminLiveFeedResponse {
   items: AdminLiveFeedItem[]; filter: LiveFeedFilter; includesStaff: boolean; hasMore: boolean
-  summary: { liveNow: number; visitsLastHour: number; signupsToday: number; purchasesToday: number; paidInrToday: number; paidJoulesToday: number }
+  summary: { liveNow: number; visitsLastHour: number; signupsToday: number; purchasesToday: number; paidInrToday: number; paidJoulesToday: number; /** Joule top-ups today, kept out of purchasesToday (newer servers). */ topUpsToday?: number; topUpInrToday?: number }
   tz: string; generatedAt: string
 }

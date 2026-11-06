@@ -54,7 +54,7 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
             <div className={dimWhen(trendsStale)}>
               <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
             </div>
-            <KpiCard title="Creator payouts" value={coinKpi(o?.totalWithdrawn)} sub="Coins paid out · completed requests" hint={windowLabel} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
+            <KpiCard title="Creator payouts (Joules)" value={coinKpi(o?.totalWithdrawn)} sub="Joules paid out · completed requests" hint={`${windowLabel}. Payouts are withdrawn from the Joule balance, so the amount is in Joules (not rupees).`} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
             <KpiCard title="Wallet liability" value={coinKpi(o?.systemLiability)} sub="Held in user wallets right now (not window-based)" icon={Wallet} accent="text-rose-500" tint="bg-rose-500/10" />
           </>
         )}
@@ -144,7 +144,7 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
             <Panel title="Top creators" description={`Coins earned from content sales · ${windowLabel}`} icon={Award} iconClass="text-purple-500" action={{ href: `/dashboard/analytics/admin/view/top-creators?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topCreators} accent="#a855f7" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
-            <Panel title="Top payees" description={`Most coins withdrawn · ${windowLabel}`} icon={Landmark} iconClass="text-orange-500" bodyClassName="p-0">
+            <Panel title="Top payees" description={`Most Joules withdrawn · ${windowLabel}`} icon={Landmark} iconClass="text-orange-500" bodyClassName="p-0">
               <RankList items={lb?.topPayees} accent="#f97316" coin linkFor={userLink} openUser />
             </Panel>
           </>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { ArrowLeft, Search, Filter, Download, ChevronDown, ArrowUpDown, Zap, FileText, Image, BarChart3, Trophy, History, DollarSign, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -85,6 +86,8 @@ const PerformanceList = ({
     onSortChange,
     searchTerm,
     onSearchChange,
+    isError,
+    onRetry,
 }: {
     data: any[],
     type: string,
@@ -98,6 +101,9 @@ const PerformanceList = ({
     onSortChange: (next: SortConfig) => void
     searchTerm: string
     onSearchChange: (v: string) => void
+    // A failed request must not look like an empty list.
+    isError?: boolean
+    onRetry?: () => void
 }) => {
     
     // Refs
@@ -190,19 +196,19 @@ const PerformanceList = ({
                                 <>
                                     <TableHead className="text-right">
                                         <Button variant="ghost" onClick={() => handleSort('battles')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                            Battles 
+                                            Battles (lifetime)
                                             {sortConfig.key === 'battles' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
                                     <TableHead className="text-right">
                                         <Button variant="ghost" onClick={() => handleSort('wins')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                            Wins 
+                                            Wins (lifetime)
                                             {sortConfig.key === 'wins' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
                                     <TableHead className="text-right">
                                         <Button variant="ghost" onClick={() => handleSort('remixes')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                            Remixes 
+                                            Remixes (lifetime)
                                             {sortConfig.key === 'remixes' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                         </Button>
                                     </TableHead>
@@ -309,6 +315,15 @@ const PerformanceList = ({
                                     )}
                                 </TableRow>
                             ))
+                        ) : isError && (!filteredData || filteredData.length === 0) ? (
+                            <TableRow>
+                                <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
+                                    <div className="flex flex-col items-center gap-2">
+                                        <p>Could not load this list.</p>
+                                        {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+                                    </div>
+                                </TableCell>
+                            </TableRow>
                         ) : (!filteredData || filteredData.length === 0) ? (
                             <TableRow>
                                 <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
@@ -419,16 +434,26 @@ const PerformanceList = ({
     )
 }
 
-import { useAnalyticsList } from '@/app/hooks/use-analytics'
+import { useAnalyticsList, useAnalyticsFilter, fetchAllPages } from '@/app/hooks/use-analytics'
+import axios from 'axios'
+import { downloadCsv, toCsv, type CsvValue } from '@/lib/csv'
+
+/** Server list type for each creator tab with a performance list. */
+const LIST_TYPE: Partial<Record<TabKey, string>> = { apps: 'apps', prompts: 'prompts', assets: 'assets', blogs: 'blogs', battles: 'battles', referrers: 'referrers' }
 
 export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initialTz, initialFrom, initialTo }: { viewId: string; user?: any, initialRange?: string, initialTz?: string, initialFrom?: string, initialTo?: string }) => {
     const router = useRouter()
+    const filter = useAnalyticsFilter()
 
     // Default Tab Logic
     const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'apps') as TabKey
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
-    const [bountyDateRange, setBountyDateRange] = useState<'7d' | '30d' | '90d' | '365d' | 'all'>('all')
+    // Starts on the window the overview linked here with (when it is one of this select's presets).
+    type BountyRange = '7d' | '30d' | '90d' | '365d' | 'all'
+    const [bountyDateRange, setBountyDateRange] = useState<BountyRange>(() =>
+        ((['7d', '30d', '90d', '365d', 'all'] as string[]).includes(initialRange) ? initialRange : 'all') as BountyRange)
     const [bountyExportFn, setBountyExportFn] = useState<(() => void) | null>(null)
+    const [isExporting, setIsExporting] = useState(false)
 
     // Sort + search are applied by the server over the FULL list (not just the loaded pages).
     const defaultSort = (tab: TabKey): SortConfig => ({ key: tab === 'blogs' ? 'views' : 'earnings', direction: 'desc' })
@@ -439,32 +464,46 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
     const setSortConfig = (next: SortConfig) => setSortByTab((m) => ({ ...m, [activeTab]: next }))
     const searchTerm = searchByTab[activeTab] ?? ''
     const setSearchTerm = (v: string) => setSearchByTab((m) => ({ ...m, [activeTab]: v }))
-    const [debouncedSearch, setDebouncedSearch] = useState('')
+    // Debounced PER TAB: a term typed on one tab is never sent (not even for 300ms) with another tab's list.
+    const [debouncedByTab, setDebouncedByTab] = useState<Partial<Record<TabKey, string>>>({})
     useEffect(() => {
-        const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300)
+        const tab = activeTab
+        const term = searchTerm.trim()
+        const t = setTimeout(() => setDebouncedByTab((m) => ((m[tab] ?? '') === term ? m : { ...m, [tab]: term })), 300)
         return () => clearTimeout(t)
-    }, [searchTerm])
+    }, [searchTerm, activeTab])
 
     // Same window as the overview that linked here (range + zone, from/to for custom ranges).
-    const listOpts = (tab: TabKey) => ({
-        enabled: activeTab === tab,
-        range: initialRange,
-        tz: initialTz,
-        from: initialFrom,
-        to: initialTo,
-        sort: sortConfig.key,
-        dir: sortConfig.direction,
-        search: debouncedSearch,
-    })
+    const tz = initialTz || filter.tz
+    const listOpts = (tab: TabKey) => {
+        const sort = sortByTab[tab] ?? defaultSort(tab)
+        return {
+            enabled: activeTab === tab,
+            range: initialRange,
+            tz,
+            from: initialFrom,
+            to: initialTo,
+            sort: sort.key,
+            dir: sort.direction,
+            search: debouncedByTab[tab] ?? '',
+        }
+    }
 
     // Separate Data Fetching for Tabs (Optimized)
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isPending: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 10, listOpts('apps'))
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isPending: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 10, listOpts('prompts'))
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isPending: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 10, listOpts('assets'))
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isPending: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 10, listOpts('blogs'))
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isPending: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 10, listOpts('battles'))
-    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isPending: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 10, listOpts('referrers'))
+    const appsQ = useAnalyticsList('apps', 10, listOpts('apps'))
+    const promptsQ = useAnalyticsList('prompts', 10, listOpts('prompts'))
+    const assetsQ = useAnalyticsList('assets', 10, listOpts('assets'))
+    const blogsQ = useAnalyticsList('blogs', 10, listOpts('blogs'))
+    const battlesQ = useAnalyticsList('battles', 10, listOpts('battles'))
+    const referrersQ = useAnalyticsList('referrers', 10, listOpts('referrers'))
+    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isPending: appsLoading, isFetchingNextPage: isFetchingAppsNext } = appsQ
+    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isPending: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = promptsQ
+    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isPending: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = assetsQ
+    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isPending: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = blogsQ
+    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isPending: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = battlesQ
+    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isPending: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = referrersQ
     const listProps = { sortConfig, onSortChange: setSortConfig, searchTerm, onSearchChange: setSearchTerm }
+    const errorProps = (q: { isError: boolean; refetch: () => unknown }) => ({ isError: q.isError, onRetry: () => { q.refetch() } })
 
     useEffect(() => {
         if (VIEW_ID_TO_TAB[viewId]) {
@@ -482,6 +521,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'apps': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(appsQ)}
                     data={appsData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="app" 
                     onLoadMore={fetchApps} 
@@ -492,6 +532,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'prompts': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(promptsQ)}
                     data={promptsData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="prompt" 
                     onLoadMore={fetchPrompts} 
@@ -502,6 +543,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'assets': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(assetsQ)}
                     data={assetsData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="asset" 
                     onLoadMore={fetchAssets} 
@@ -512,6 +554,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'blogs': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(blogsQ)}
                     data={blogsData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="blog" 
                     onLoadMore={fetchBlogs} 
@@ -522,6 +565,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'battles': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(battlesQ)}
                     data={battlesData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="battle" 
                     onLoadMore={fetchBattles} 
@@ -532,6 +576,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             case 'referrers': 
                 return <PerformanceList 
                     {...listProps}
+                    {...errorProps(referrersQ)}
                     data={referrersData?.pages.flatMap(p => p?.docs ?? []) || []} 
                     type="referrer" 
                     onLoadMore={fetchReferrers} 
@@ -539,7 +584,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
                     isLoading={referrersLoading}
                     isFetchingNextPage={isFetchingReferrersNext}
                 />
-            case 'bounties': return <BountyPerformanceTable userId={user?.id} isDetailView dateRange={bountyDateRange} onExportReady={(fn) => setBountyExportFn(() => fn)} />
+            case 'bounties': return <BountyPerformanceTable userId={user?.id} isDetailView dateRange={bountyDateRange} tz={tz} onExportReady={(fn) => setBountyExportFn(() => fn)} />
             case 'history': return <TransactionsTable />
             case 'purchases':
                 return <OrderHistoryTable />
@@ -563,46 +608,62 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
     }
 
 
+    // Export Report: EVERY row of the list (paged from the server, 100 per page, until hasNextPage is false), in the
+    // order and search currently applied, through the CSV formula-injection guard. Window + zone go in the filename.
     const handleExportStats = async () => {
-        const { data, filename } = getActiveData()
-        if (!data || data.length === 0) return
+        const { filename } = getActiveData()
+        const listType = LIST_TYPE[activeTab]
+        if (!listType || !filename) return
+        setIsExporting(true)
+        try {
+            const sort = sortByTab[activeTab] ?? defaultSort(activeTab)
+            const params = {
+                type: listType,
+                limit: 100,
+                range: initialRange,
+                tz,
+                ...(initialRange === 'custom' && initialFrom && initialTo ? { from: initialFrom, to: initialTo } : {}),
+                sort: sort.key,
+                dir: sort.direction,
+                search: debouncedByTab[activeTab] || undefined,
+            }
+            const all = await fetchAllPages(
+                async (page) => (await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/dashboard`, { params: { ...params, page }, withCredentials: true })).data,
+                (res) => res?.docs,
+                (res) => !!res?.hasNextPage,
+            )
+            const data = all.docs
+            if (!data.length) {
+                toast.info('Nothing to export for this window.')
+                return
+            }
+            if (all.capped) toast.warning('The export hit its page limit: the file does not contain every row.')
 
-        const fileSaver: any = await import('file-saver')
-        const saveAsFn = fileSaver.saveAs || fileSaver.default?.saveAs || (typeof fileSaver.default === 'function' ? fileSaver.default : null)
-        
-        if (!saveAsFn) {
-            console.error('saveAs function not found in file-saver')
-            return
+            const isBlog = activeTab === 'blogs'
+            const isReferrer = activeTab === 'referrers'
+            const isBattle = activeTab === 'battles'
+            const headers = isBlog
+                ? ['Name', 'Views', 'Unique viewers']
+                : isReferrer
+                    ? ['Name', 'Rewards', 'Earnings']
+                    : isBattle
+                        ? ['Name', 'Rewards', 'Earnings', 'Battles (lifetime)', 'Wins (lifetime)', 'Remixes (lifetime)']
+                        : ['Name', 'Views', 'Unique viewers', 'Sales/Runs', 'Unique buyers', 'Earnings', 'Conversion Rate (%)']
+            const rows: CsvValue[][] = data.map((item: any) => {
+                const name = item?.title || 'Untitled'
+                if (isBlog) return [name, item.views || 0, item.uniqueViewers || 0]
+                if (isReferrer) return [name, item.referredCount || 0, item.earnings || 0]
+                if (isBattle) return [name, item.salesCount || 0, item.earnings || 0, item.battleMetrics?.battles || 0, item.battleMetrics?.wins || 0, item.battleMetrics?.remixes || 0]
+                return [name, item.views || 0, item.uniqueViewers || 0, item.salesCount || 0, item.uniqueBuyers ?? '', item.earnings || 0, item.conversionRate == null ? '' : item.conversionRate]
+            })
+            const windowTag = initialRange === 'custom' && initialFrom && initialTo ? `${initialFrom}_to_${initialTo}` : initialRange
+            downloadCsv(`${filename}_${windowTag}_${String(tz).replace(/\//g, '-')}.csv`, toCsv(headers, rows))
+        } catch (error) {
+            console.error('Export failed', error)
+            toast.error('Export failed. Please try again.')
+        } finally {
+            setIsExporting(false)
         }
-        // Blogs only have Name and Views
-        const isBlog = activeTab === 'blogs'
-        const isReferrer = activeTab === 'referrers'
-        let csv = isBlog
-            ? "Name,Views\n"
-            : isReferrer
-                ? "Name,Rewards,Earnings\n"
-                : "Name,Views,Sales/Runs,Earnings,Conversion Rate\n"
-        
-        data.forEach((item: any) => {
-             const name = `"${(item.title || 'Untitled').replace(/"/g, '""')}"`
-             const views = item.views || 0
-             
-             if (isBlog) {
-                 csv += `${name},${views}\n`
-             } else if (isReferrer) {
-                 const referredCount = item.referredCount || 0
-                 const earnings = item.earnings || 0
-                 csv += `${name},${referredCount},${earnings}\n`
-             } else {
-                 const sales = item.salesCount || 0
-                 const earnings = item.earnings || 0
-                 const conv = item.conversionRate == null ? '' : `${item.conversionRate}%`
-                 csv += `${name},${views},${sales},${earnings},${conv}\n`
-             }
-        })
-
-        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" })
-        saveAsFn(blob, `${filename}-${new Date().toISOString().split('T')[0]}.csv`)
     }
 
     // Import ExportTransactionsButton dynamically or expecting it imported at top
@@ -652,7 +713,7 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
                                 </Button>
                             </div>
                         ) : (
-                            <Button variant="outline" onClick={handleExportStats} disabled={!hasData}>
+                            <Button variant="outline" onClick={handleExportStats} disabled={!hasData || isExporting}>
                                 <Download className="w-4 h-4 mr-2" />
                                 Export Report
                             </Button>

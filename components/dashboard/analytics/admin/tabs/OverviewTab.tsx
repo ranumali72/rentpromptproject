@@ -144,10 +144,10 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
             />
             <JoulesIssuedKpi overview={o} windowLabel={windowLabel} />
             <KpiCard
-              title="Creator payouts"
-              value={<><span title={fmtFull(o?.totalWithdrawn, 2)}>{fmtCompact(o?.totalWithdrawn)}</span><Coin className="h-4 w-4" /></>}
-              sub="Coins paid out · completed requests"
-              hint={windowLabel}
+              title="Creator payouts (Joules)"
+              value={<><span title={`${fmtFull(o?.totalWithdrawn, 2)} J`}>{fmtCompact(o?.totalWithdrawn)}</span><Coin className="h-4 w-4" /></>}
+              sub="Joules paid out · completed requests"
+              hint={`${windowLabel}. Payouts are withdrawn from the Joule balance, so the amount is in Joules (not rupees).`}
               icon={Landmark}
               accent="text-orange-500"
               tint="bg-orange-500/10"

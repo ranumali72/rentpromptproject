@@ -5,11 +5,13 @@ import { Download, Loader2 } from 'lucide-react'
 import axios from 'axios'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { useWindowParams, dayInTz, fetchAllPages } from '@/app/hooks/use-analytics'
+import { useWindowParams, dayInTz, dateTimeInTz, fetchAllPages } from '@/app/hooks/use-analytics'
 import { downloadCsv, toCsv, type CsvValue } from '@/lib/csv'
 
 interface ExportAnalyticsButtonProps {
     type: string
+    /** On-screen filters (e.g. payouts status / search) the export must apply, so the file matches the table. */
+    params?: Record<string, string | undefined>
 }
 
 const API = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -29,10 +31,12 @@ const COLUMNS: Record<string, [string, (i: any, tz: string) => CsvValue][]> = {
         ['ID', (i) => i.id], ['User Name', (i) => i.userName || 'Anonymous'], ['Email', (i) => i.email || ''],
         ['Query', (i) => i.query || ''], ['Date', (i, tz) => dayInTz(i.createdAt, tz)],
     ],
+    // The Payout Requests table's columns. Payouts are withdrawn from the Joule balance: the amount is in Joules.
     payouts: [
-        ['ID', (i) => i.id], ['Account Holder', (i) => i.accountHolderName || i.name || ''], ['Method', (i) => i.method || 'Unknown'],
-        ['Details', (i) => i.methodDetails || ''], ['Amount', (i) => i.amount || 0], ['Status', (i) => i.status || 'pending'],
-        ['Date', (i, tz) => dayInTz(i.createdAt, tz)],
+        ['Date', (i, tz) => (i.createdAt ? dateTimeInTz(i.createdAt, tz) : '')], ['ID', (i) => i.id],
+        ['Username', (i) => i.user?.user_name || ''], ['Email', (i) => i.user?.email || ''],
+        ['Account Holder', (i) => i.accountHolderName || i.name || ''], ['Method', (i) => i.method || 'Unknown'],
+        ['Details', (i) => i.methodDetails || ''], ['Amount (Joules)', (i) => i.amount || 0], ['Status', (i) => i.status || 'pending'],
     ],
 }
 
@@ -43,9 +47,10 @@ const COLUMN_SET: Record<string, string> = {
     referrers: 'referrers', contact_queries: 'contact_queries', payouts: 'payouts',
 }
 
-const REFERRAL_HEADERS = ['Referrer Name', 'Email', 'Referral Code', 'Period Refs', 'Period Earned', 'Referee Name', 'Referee Email', 'Joined Date', 'Verified', 'Purchased']
+// Referral Details normally exports from its own button (AdminReferralTable); this branch is kept in step with it.
+const REFERRAL_HEADERS = ['Referrer Name', 'Email', 'Referral Code', 'Referred Users', 'Earned (Joules)', 'Referee Name', 'Referee Email', 'Joined Date', 'Verified', 'Purchased', 'Admin Rewards (Joules)']
 
-export const ExportAnalyticsButton = ({ type }: ExportAnalyticsButtonProps) => {
+export const ExportAnalyticsButton = ({ type, params }: ExportAnalyticsButtonProps) => {
     const w = useWindowParams()
     const [isExporting, setIsExporting] = useState(false)
 
@@ -55,12 +60,12 @@ export const ExportAnalyticsButton = ({ type }: ExportAnalyticsButtonProps) => {
             // The endpoints cap the page size (100 / 500), so page through everything in the window.
             const all = type === 'referral_details'
                 ? await fetchAllPages(
-                    async (page) => (await axios.get(`${API}/api/users/admin-referrals`, { params: { page, limit: 100, ...w }, withCredentials: true })).data,
+                    async (page) => (await axios.get(`${API}/api/users/admin-referrals`, { params: { page, limit: 100, all: 1, ...w }, withCredentials: true })).data,
                     (res) => (res?.success ? res.data?.docs : []),
                     (res) => !!res?.data?.hasNextPage,
                 )
                 : await fetchAllPages(
-                    async (page) => (await axios.get(`${API}/api/analytics/admin`, { params: { type, page, limit: 500, ...w }, withCredentials: true })).data,
+                    async (page) => (await axios.get(`${API}/api/analytics/admin`, { params: { ...params, type, page, limit: 500, ...w }, withCredentials: true })).data,
                     (res) => res?.docs,
                     (res) => !!res?.hasNextPage,
                 )
@@ -74,14 +79,17 @@ export const ExportAnalyticsButton = ({ type }: ExportAnalyticsButtonProps) => {
             const rows: CsvValue[][] = []
             if (type === 'referral_details') {
                 headers = REFERRAL_HEADERS
+                let partial = 0
                 for (const item of data) {
                     const head: CsvValue[] = [item.name || '', item.email || '', item.referralCode || '', item.referralCounts || 0, item.referralTotalEarned || 0]
+                    if (item.refereesTruncated) partial++
                     if (item.referees?.length) {
-                        for (const r of item.referees) rows.push([...head, r.name || '', r.email || '', dayInTz(r.joinedAt, w.tz), r.isVerified ? 'Yes' : 'No', r.hasPurchased ? 'Yes' : 'No'])
+                        for (const r of item.referees) rows.push([...head, r.name || '', r.email || '', dayInTz(r.joinedAt, w.tz), r.isVerified ? 'Yes' : 'No', r.hasPurchased ? 'Yes' : 'No', r.adminBonusTotal || 0])
                     } else {
-                        rows.push([...head, '', '', '', '', ''])
+                        rows.push([...head, '', '', '', '', '', ''])
                     }
                 }
+                if (partial) rows.push([`REFEREES TRUNCATED: ${partial} referrer(s) have more referees than the export cap; their referee rows are partial.`])
             } else {
                 const cols = COLUMNS[COLUMN_SET[type] ?? 'blogs']
                 headers = cols.map(([h]) => h)
@@ -89,7 +97,8 @@ export const ExportAnalyticsButton = ({ type }: ExportAnalyticsButtonProps) => {
             }
 
             const windowTag = w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : w.range
-            downloadCsv(`analytics_${type}_${windowTag}_${dayInTz(new Date(), w.tz)}.csv`, toCsv(headers, rows))
+            const filtered = params && Object.values(params).some((v) => v && v !== 'all') ? '_filtered' : ''
+            downloadCsv(`analytics_${type}_${windowTag}${filtered}_${dayInTz(new Date(), w.tz)}.csv`, toCsv(headers, rows))
             if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
             else toast.success(`Exported ${rows.length.toLocaleString()} row${rows.length === 1 ? '' : 's'}`)
         } catch (error) {

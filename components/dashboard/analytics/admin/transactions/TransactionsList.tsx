@@ -40,7 +40,11 @@ export function TransactionsList({
   const [open, setOpen] = useState<string | null>(null)
   return (
     <table className="w-full min-w-[960px] text-sm">
-      <caption className="sr-only">Platform transactions, newest first unless sorted otherwise</caption>
+      {/* Unlike the overview, drill-downs and Rankings (staff excluded by default), this list is the raw ledger. */}
+      <caption className="caption-top px-3 py-1.5 text-left text-[11px] text-muted-foreground">
+        <span className="sr-only">Platform transactions, newest first unless sorted otherwise. </span>
+        Raw ledger, staff included · e-mails masked (reveal from the user drawer)
+      </caption>
       <thead className="border-b bg-muted/40">
         <tr>
           <SortTh label="Date" sort={txnAriaSort(sort, 'date')} onSort={onSortDate} className="w-[148px]" />

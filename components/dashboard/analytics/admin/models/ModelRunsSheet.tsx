@@ -15,7 +15,15 @@ import { EmptyState, fmtFull } from '../ui'
 import { useDebouncedInput } from '../useDebouncedInput'
 import { apiErrorMessage, useAdminModelRuns } from './useAdminModels'
 
-const STATUSES = ['completed', 'failed'] as const
+/**
+ * The server lists ONE kind of row at a time: billed runs (the default, one row per billed transaction) or failed
+ * provider calls (never charged). There is no "all statuses" union, so the menu does not offer one; the CSV export
+ * follows the same choice.
+ */
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'Billed runs' },
+  { value: 'failed', label: 'Failed calls (not billed)' },
+] as const
 const MODEL_ID_RE = /^[a-f0-9]{24}$/i
 
 export function ModelRunsSheet({ model, onClose }: { model: { id: string; name: string } | null; onClose: () => void }) {
@@ -68,8 +76,8 @@ function RunsBody({ model }: { model: { id: string; name: string } }) {
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
             <Input
               type="search"
-              aria-label="Search runs by user name or email"
-              placeholder="Search user…"
+              aria-label="Search runs by user name or exact email"
+              placeholder="User name or exact email…"
               value={box.text}
               onChange={(e) => box.setText(e.target.value)}
               maxLength={100}
@@ -83,14 +91,13 @@ function RunsBody({ model }: { model: { id: string; name: string } }) {
               setPage(1)
             }}
           >
-            <SelectTrigger className="h-9 w-[140px] text-sm" aria-label="Run status">
+            <SelectTrigger className="h-9 w-[200px] text-sm" aria-label="Which runs">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {humanize(s)}
+              {STATUS_OPTIONS.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -108,7 +115,9 @@ function RunsBody({ model }: { model: { id: string; name: string } }) {
         {/* Totals for the whole filtered set (not just this page): what users paid vs what the provider billed. */}
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Totals for the filtered runs">
           {[
-            { label: 'Runs', node: totals?.runs ?? data?.totalDocs, plain: true },
+            status === 'failed'
+              ? { label: 'Failed calls', node: data?.totalDocs, plain: true }
+              : { label: 'Runs', node: totals?.runs ?? data?.totalDocs, plain: true },
             { label: 'Deducted from users', node: totals?.chargedJoules, joules: true },
             { label: 'Compute / commission', split: totals && totals.computeJoules !== null ? [totals.computeJoules, totals.commissionJoules ?? 0] : null },
             { label: 'Provider spent', cost: totals ? fmtCostBreakdown(totals.providerCostBreakdown) : null, title: providerCostTitle(totals?.providerCostUnit) },

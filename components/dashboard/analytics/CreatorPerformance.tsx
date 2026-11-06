@@ -34,11 +34,15 @@ interface PerformanceItem {
     type: string
     slug?: string
     thumbnail?: string | null
+    /** Battle rows: the generation's LIFETIME battle / win / remix counters (not windowed). */
     battleMetrics?: {
         battles: number
         wins: number
         remixes: number
+        lifetime?: boolean
     }
+    /** Credits whose buyer is unknown (legacy): unique buyers is a lower bound, so conversion is "—". */
+    unknownBuyerCredits?: number
 }
 
 interface CreatorStats {
@@ -47,6 +51,8 @@ interface CreatorStats {
     assetPerformance: PerformanceItem[]
     blogPerformance: PerformanceItem[]
     battlePerformance: PerformanceItem[]
+    /** Full row count per table (the overview response carries only the top rows). */
+    totals?: Partial<Record<'prompt' | 'asset' | 'app' | 'blog' | 'battle', number>>
 }
 
 interface CountDetail {
@@ -91,7 +97,7 @@ interface CreatorGameStats {
 /** Conversion cell text: "—" when there were no viewers to convert. */
 export const formatConversion = (rate?: number | null) => (rate == null ? '—' : `${rate}%`)
 
-export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%; "—" means no views were recorded.'
+export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%; "—" means no views were recorded, or some sales have no recorded buyer (legacy rows), so unique buyers is not exact.'
 
 /** Small status tags for rows that are not live listings. */
 export const ItemFlags = ({ item }: { item: { unlisted?: boolean; private?: boolean; deleted?: boolean } }) => (
@@ -112,6 +118,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
     const [gameStats, setGameStats] = useState<CreatorGameStats | null>(null)
     const [gameStatsLoading, setGameStatsLoading] = useState(false)
     const [pdStats, setPdStats] = useState<{ unlockedLevel: number; totalCoins: number } | null>(null)
+    // AI Games has no windowed list: its "See Full List" opens the (all-time) transaction history, labelled as such.
     const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}${windowQuery}`
 
     useEffect(() => {
@@ -209,6 +216,8 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => {
         const displayData = data || [];
+        // The server sends only the top rows; `totals` says how many the full list has.
+        const totalRows = stats?.totals?.[type] ?? displayData.length
         
         return (
         <div className="rounded-xl border overflow-hidden px-3 md:px-0">
@@ -241,9 +250,9 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                                 )}
                                 {type === 'battle' && (
                                     <>
-                                        <th className="p-4 font-medium text-right">Battles</th>
-                                        <th className="p-4 font-medium text-right">Wins</th>
-                                        <th className="p-4 font-medium text-right">Remixes</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Battles (lifetime)</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Wins (lifetime)</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Remixes (lifetime)</th>
                                     </>
                                 )}
                                 {type !== 'blog' && type !== 'battle' && (
@@ -345,7 +354,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                     </table>
                 </div>
             )}
-             {displayData && displayData.length > 5 && (
+             {totalRows > 5 && (
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
                         href={`/dashboard/analytics/view/my-${type}s${windowQuery}`} 
@@ -393,6 +402,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                         </div>
                     ) : (
                         <div className="overflow-x-auto scrollbar-hide">
+                            <p className="px-4 pt-3 text-xs text-muted-foreground">All-time totals (not limited to the selected period).</p>
                             <table className="w-full text-sm text-left align-middle">
                                 <thead className="text-xs uppercase text-muted-foreground">
                                     <tr>
@@ -520,7 +530,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                     <h2 className="text-lg font-semibold tracking-tight">Performance Analytics</h2>
                      <Link href={activeTabHref}>
                         <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center cursor-pointer">
-                            See Full List <ArrowRight className="w-3 h-3 ml-1" />
+                            {activeTab === 'ai-games' ? 'See Full History (all time)' : 'See Full List'} <ArrowRight className="w-3 h-3 ml-1" />
                         </div>
                     </Link>
                 </div>
@@ -554,7 +564,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                         <AiGamesSummaryTable />
                     </TabsContent>
                     <TabsContent value="bounties" className="animate-in fade-in-50">
-                        <BountyPerformanceTable userId={user?.id} />
+                        <BountyPerformanceTable userId={user?.id} dateRange={dateRange} tz={tz} />
                     </TabsContent>
                 </Tabs>
             </div>

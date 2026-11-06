@@ -144,7 +144,13 @@ export function LiveFeed({ tz }: { tz: string }) {
         <Stat
           label="Purchases"
           value={s ? fmtFull(s.purchasesToday, 0) : '—'}
-          sub={s ? `today · ₹${fmtFull(s.paidInrToday, 2)} · ${fmtFull(s.paidJoulesToday, 2)} J` : 'today'}
+          sub={
+            s
+              ? `today · ₹${fmtFull(s.paidInrToday, 2)} · ${fmtFull(s.paidJoulesToday, 2)} J${
+                  typeof s.topUpsToday === 'number' ? ` · Joule top-ups counted apart: ${fmtFull(s.topUpsToday, 0)} (₹${fmtFull(s.topUpInrToday ?? 0, 2)})` : ''
+                }`
+              : 'today'
+          }
           icon={<ShoppingBag className="h-4 w-4 text-emerald-500" />}
         />
       </div>
