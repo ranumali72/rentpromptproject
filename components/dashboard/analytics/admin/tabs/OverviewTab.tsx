@@ -160,7 +160,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
               icon={Wallet}
               accent="text-rose-500"
               tint="bg-rose-500/10"
-              hint="Sum of all positive user coin balances (outstanding obligation)"
+              hint="Sum of positive coin balances of customer accounts (admin and enterprise-admin wallets and negative balances left out) — what the platform owes users. The Wallet tab's 'circulation' counts every account, so the two differ by design."
             />
             <KpiCard
               title="Platform actions"

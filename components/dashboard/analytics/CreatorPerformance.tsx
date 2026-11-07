@@ -26,6 +26,8 @@ interface PerformanceItem {
     uniqueBuyers?: number
     /** Unique buyers (apps: unique runners) ÷ unique viewers, capped at 100; null without viewers. */
     conversionRate?: number | null
+    /** The rate counts known buyers only (some sales have no recorded buyer): show it as a minimum. */
+    conversionIsMinimum?: boolean
     runsPerViewer?: number | null
     price?: number // Added
     unlisted?: boolean // earned in the window but no longer approved / listed
@@ -95,9 +97,10 @@ interface CreatorGameStats {
 }
 
 /** Conversion cell text: "—" when there were no viewers to convert. */
-export const formatConversion = (rate?: number | null) => (rate == null ? '—' : `${rate}%`)
+/** "≥ x%" when the rate is a floor (some sales have no recorded buyer, so there may be more distinct buyers). */
+export const formatConversion = (rate?: number | null, isMinimum?: boolean) => (rate == null ? '—' : `${isMinimum ? '≥ ' : ''}${rate}%`)
 
-export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%; "—" means no views were recorded, or some sales have no recorded buyer (legacy rows), so unique buyers is not exact.'
+export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%. "—" means no views were recorded. "≥" means some older sales have no recorded buyer, so the real rate is at least this.'
 
 /** Small status tags for rows that are not live listings. */
 export const ItemFlags = ({ item }: { item: { unlisted?: boolean; private?: boolean; deleted?: boolean } }) => (
@@ -271,7 +274,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                                     </th>
                                 )}
                                 
-                                {type !== 'blog' && type !== 'battle' && type !== 'prompt' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
+                                {type !== 'blog' && type !== 'battle' && type !== 'prompt' && <th className="p-4 font-medium text-right" title={type === 'app' ? 'Runs that paid you an app fee (free runs and runs without a creator fee are not counted)' : undefined}>{type === 'app' ? 'Paid runs' : 'Sales'}</th>}
                                 
                                 {type !== 'blog' && <th className="p-4 font-medium text-right">Earnings</th>}
                             </tr>
@@ -327,7 +330,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRang
                                     )}
                                     {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
                                         <td className="p-4 text-right text-muted-foreground" title={type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : undefined}>
-                                            {formatConversion(item.conversionRate)}
+                                            {formatConversion(item.conversionRate, item.conversionIsMinimum)}
                                         </td>
                                     )}
                                     {type === 'prompt' && (

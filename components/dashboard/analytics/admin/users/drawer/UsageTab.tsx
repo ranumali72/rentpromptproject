@@ -26,7 +26,8 @@ export function UsageTab({ userRef }: { userRef: string }) {
           <div className="space-y-4">
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <MiniStat label="Runs" value={fmtFull(runs, 0)} />
-              <MiniStat label="Failed" value={runs ? `${fmtFull(fails, 0)} (${fmtFull((fails / runs) * 100, 1)}%)` : '—'} title="Share of runs that failed" />
+              {/* `runs` counts successful runs only, so the share is fails / (runs + fails): the server's failRate. */}
+              <MiniStat label="Failed" value={runs + fails ? `${fmtFull(fails, 0)} (${fmtFull((u.failRate ?? fails / (runs + fails)) * 100, 1)}%)` : '—'} title="Share of attempted runs that failed" />
               <MiniStat label="Joules spent" value={fmtFull(joules, 0)} title={u.freeTierRuns ? `${fmtFull(u.freeTierRuns, 0)} runs used the free tier` : undefined} />
               <MiniStat label="Tokens" value={`${fmtCompact(u.tokens.input)} in / ${fmtCompact(u.tokens.output)} out`} />
             </dl>

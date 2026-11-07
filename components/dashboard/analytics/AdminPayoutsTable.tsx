@@ -141,6 +141,11 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                         <Wallet className="w-5 h-5 text-orange-500" />
                         {isWidget ? "Recent Payouts" : "Payout Requests"}
                     </h3>
+                    {!isWidget && (
+                        <span className="text-xs text-muted-foreground" title="Payout totals on the Overview / Revenue tabs are dated by COMPLETION and leave staff out; this list is every request, dated by when it was requested.">
+                            Listed by request date · every request (staff included)
+                        </span>
+                    )}
                     {isWidget && totalPayouts !== undefined && (
                         <span className="text-xs text-muted-foreground">
                             Showing {Math.min(5, totalPayouts)} of {totalPayouts.toLocaleString()} in this window

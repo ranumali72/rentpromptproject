@@ -26,7 +26,7 @@ import {
   UserX,
   XCircle,
 } from "lucide-react";
-import { dayInTz, formatDay, tzAbbr, useAnalyticsFilter, useUrlParams, windowText } from "@/app/hooks/use-analytics";
+import { dayInTz, formatDay, tzAbbr, useAnalyticsFilter, useUrlParams } from "@/app/hooks/use-analytics";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,6 +39,7 @@ import { cn } from "@/lib/utils";
 import {
   BACKEND_URL,
   STATUS_BADGE,
+  announcementWindowText,
   fmt,
   fmtPct,
   useAnnouncementAnalytics,
@@ -156,29 +157,52 @@ function Breakdown({ m }: { m: AnnouncementMetrics }) {
   );
 }
 
-function KpiTiles({ report }: { report: AnnouncementReport }) {
+function KpiTiles({ report, filtered }: { report: AnnouncementReport; filtered: boolean }) {
   const filter = useAnalyticsFilter();
   const t = report.totals;
   const people = "Recognised people only: signed-in users, and visitors who accepted analytics cookies.";
+  // The value next to the conversion % is the same cohort's clickers (older reports only have uniqueClickers).
+  const converted = t.cohortClickers ?? t.uniqueClickers;
+  const totalAnnouncements = t.total ?? t.announcements;
   const tiles = [
     { label: "Views", value: fmt(t.impressions), info: "Showings, counted once per visitor per day (every page and tab that day is one view). Bots are excluded.", icon: Eye, color: "bg-blue-500/10 text-blue-500" },
     { label: "Unique reach", value: fmt(t.uniqueViewers), info: `People seeing an announcement for the first time ever, summed per announcement (one person who saw two counts twice). ${people} Visitors who declined analytics cookies get a new id each day, so they are counted in Views but cannot be counted as people.`, icon: UserCheck, color: "bg-emerald-500/10 text-emerald-500" },
     { label: `Clicks · ${fmtPct(t.ctr)} CTR`, value: fmt(t.clicks), info: "Primary button and secondary link clicks, once per person per day. CTR = clicks per 100 views.", icon: MousePointerClick, color: "bg-violet-500/10 text-violet-500" },
-    { label: `Converted · ${fmtPct(t.conversionRate)}`, value: fmt(t.uniqueClickers), info: `People who clicked a button or link, or copied the coupon, for the first time in this range. The % is: of the people first reached in this range, how many did so. ${people}`, icon: UserCheck, color: "bg-indigo-500/10 text-indigo-500" },
+    {
+      label: `Converted · ${fmtPct(t.conversionRate)}`,
+      value: fmt(converted),
+      info:
+        t.cohortClickers !== undefined
+          ? `Of the ${fmt(t.cohortViewers ?? 0)} people first reached in this range, how many clicked a button or link, or copied the coupon (the number), and what share that is (the %). ${fmt(t.uniqueClickers)} people clicked for the first time in this range in all, including people first reached earlier. ${people}`
+          : `People who clicked a button or link, or copied the coupon, for the first time in this range. The % is: of the people first reached in this range, how many did so. ${people}`,
+      icon: UserCheck,
+      color: "bg-indigo-500/10 text-indigo-500",
+    },
     { label: `Dismissals · ${fmtPct(t.dismissRate)}`, value: fmt(t.dismissals), info: "Times the close button was used, once per person per day, per 100 views.", icon: XCircle, color: "bg-red-500/10 text-red-500" },
     { label: "People who dismissed", value: fmt(t.uniqueDismissers), info: `People who closed an announcement for the first time in this range. ${people}`, icon: UserX, color: "bg-rose-500/10 text-rose-500" },
     { label: "Coupon copies", value: fmt(t.couponCopies), info: "Discount codes copied with the copy button, once per person per day.", icon: Ticket, color: "bg-teal-500/10 text-teal-500" },
-    { label: "Live now", value: `${t.live} / ${t.announcements}`, info: "Announcements live right now / all announcements.", icon: Megaphone, color: "bg-primary/10 text-primary" },
+    {
+      label: "Live now",
+      value: `${t.live} / ${totalAnnouncements}`,
+      info: `Announcements live right now / all announcements.${t.total !== undefined ? ` ${fmt(t.announcements)} had activity in this period.` : ""}`,
+      icon: Megaphone,
+      color: "bg-primary/10 text-primary",
+    },
   ];
   return (
     <div className="space-y-2">
+      {filtered ? (
+        <p className="text-xs font-medium text-muted-foreground" data-testid="announcement-kpi-scope">
+          All announcements: these totals ignore the table filters below (the table and its CSV export use them).
+        </p>
+      ) : null}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map((k) => (
           <KpiTile key={k.label} label={k.label} value={k.value} icon={k.icon} color={k.color} info={k.info} />
         ))}
       </div>
       <p className="text-[11px] text-muted-foreground" data-testid="announcement-report-window" suppressHydrationWarning>
-        {windowText(filter, report.window)}. People counts cover {fmt(t.impressionsIdentified)} of {fmt(t.impressions)} views; the rest
+        {announcementWindowText(filter, report.window)}. People counts cover {fmt(t.impressionsIdentified)} of {fmt(t.impressions)} views; the rest
         came from visitors who declined analytics cookies.
       </p>
     </div>
@@ -243,7 +267,10 @@ export function toCsv(rows: AnnouncementRow[]): string {
     ["Primary clicks", (r) => r.primaryClicks],
     ["Secondary clicks", (r) => r.secondaryClicks],
     ["CTR %", (r) => r.ctr],
-    ["People who converted (click or coupon copy)", (r) => r.uniqueClickers],
+    ["People who clicked for the first time in the range (click or coupon copy)", (r) => r.uniqueClickers],
+    ["People first reached in the range", (r) => r.cohortViewers ?? ""],
+    ["Of those, people who converted", (r) => r.cohortClickers ?? ""],
+    ["Conversion rate %", (r) => r.conversionRate],
     ["Coupon copies", (r) => r.couponCopies],
     ["Dismissals", (r) => r.dismissals],
     ["Dismiss rate %", (r) => r.dismissRate],
@@ -448,12 +475,12 @@ export function AnnouncementAnalyticsView() {
 
   return (
     <div className="space-y-6" data-testid="announcement-analytics">
-      <KpiTiles report={data} />
+      <KpiTiles report={data} filtered={filtered} />
 
       <Card className={cn("p-5 transition-opacity", isPlaceholderData && "opacity-60")}>
         <h3 className="mb-1 text-base font-semibold">Daily activity</h3>
         <p className="mb-4 text-xs text-muted-foreground" suppressHydrationWarning>
-          All announcements · {windowText(filter, data.window)}. {data.window?.bucketing === "utc-day" ? "Days are UTC days." : `Days in ${data.window?.tz ?? filter.tz}.`}
+          All announcements · {announcementWindowText(filter, data.window)}. {data.window?.bucketing === "utc-day" ? "Days are UTC days." : `Days in ${data.window?.tz ?? filter.tz}.`}
         </p>
         <TrendChart trend={data.trend} />
       </Card>

@@ -157,6 +157,13 @@ export function EmailCampaignTable({ rows, totalCampaigns, onOpen }: { rows: Cam
 
 /* ---------------- Drawer ---------------- */
 
+/** "UTC days" / "days in Asia/Kolkata" for GET /:id/stats (its `tz` / `bucketing` are newer than api.ts's type). */
+function drawerDayLabel(stats: CampaignDetailStats): string {
+  const s = stats as CampaignDetailStats & { tz?: string; bucketing?: string };
+  const tz = s.tz || "UTC";
+  return s.bucketing === "utc-day" || tz === "UTC" ? "UTC days" : `days in ${tz}`;
+}
+
 function DrawerBody({ stats, row }: { stats: CampaignDetailStats; row: CampaignRowData }) {
   const c = stats.counts;
   const r = stats.rates;
@@ -187,6 +194,8 @@ function DrawerBody({ stats, row }: { stats: CampaignDetailStats; row: CampaignR
             <h3 id="drawer-trend" className="text-base font-semibold">
               Activity by day
             </h3>
+            {/* The backend says which days it used (`tz`, default UTC); older responses without it are UTC. */}
+            <p className="text-xs text-muted-foreground">Counted on the day each email was sent ({drawerDayLabel(stats)}).</p>
             <EmailTrendChart trend={stats.daily} />
           </section>
         </>

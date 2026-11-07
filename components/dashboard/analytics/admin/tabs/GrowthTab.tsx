@@ -152,7 +152,7 @@ export function GrowthTab({ stats, range, loading, windowLabel, query }: AdminTa
             <Panel title="Heaviest app users" description={`Most generations · ${windowLabel}`} icon={Cpu} iconClass="text-blue-500" bodyClassName="p-0">
               <RankList items={lb?.topAppRunners} accent="#3b82f6" format={(v) => `${fmtFull(v, 0)} runs`} linkFor={userLink} openUser />
             </Panel>
-            <Panel title="Top gamers" description={`Game reward coins · ${windowLabel}`} icon={Gamepad2} iconClass="text-pink-500" action={{ href: `/dashboard/analytics/admin/view/top-gamers?${query}` }} bodyClassName="p-0">
+            <Panel title="Top gamers" description={`Joules credited from game rewards · ${windowLabel}`} icon={Gamepad2} iconClass="text-pink-500" action={{ href: `/dashboard/analytics/admin/view/top-gamers?${query}` }} bodyClassName="p-0">
               <RankList items={lb?.topGamers} accent="#ec4899" prefix="+" coin linkFor={userLink} openUser />
             </Panel>
           </>

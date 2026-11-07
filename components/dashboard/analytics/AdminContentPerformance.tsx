@@ -21,6 +21,8 @@ interface PerformanceItem {
     slug?: string // For clickable links
     value: number // Sales, Runs, or Views
     earnings?: number
+    /** Courses / workshops: card revenue currency (INR, or a workshop's own). Absent = Joules. */
+    earningsCurrency?: string
     views?: number
     price?: number
     thumbnail?: string
@@ -174,10 +176,18 @@ export const AdminContentPerformance = ({
                                     </td>
                                     {type !== 'models' && type !== 'blogs' && (
                                         <td className="p-4 text-right text-green-600 font-bold">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                            </div>
+                                            {/* Courses / workshops are card revenue in rupees (or a workshop's own currency), never Joules. */}
+                                            {type === 'courses' || type === 'workshops' || item.earningsCurrency ? (
+                                                <div className="flex items-center justify-end gap-1" title={`Card revenue (${item.earningsCurrency || 'INR'})`}>
+                                                    {(item.earningsCurrency || 'INR') === 'INR' ? '₹' : `${item.earningsCurrency} `}
+                                                    {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            )}
                                         </td>
                                     )}
                                 </tr>

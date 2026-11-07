@@ -28,7 +28,10 @@ export interface WalletOverview {
     outstanding: number
     escrow: number
     accounted: number
+    /** Gap after in-flight outbox movements (the health check's figure). */
     unaccounted: number
+    /** Gap before in-flight movements are taken out. */
+    rawGap?: number
     holders: number
     escrowedMilestones: number
     legacyEscrow: number

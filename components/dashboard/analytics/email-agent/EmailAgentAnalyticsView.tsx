@@ -29,13 +29,32 @@ import {
   reportWindow,
   type BadgeVariant,
 } from "@/components/dashboard/email-campaigns/lib/display";
+import { csvCell } from "@/lib/csv";
 import { cn } from "@/lib/utils";
 
 /**
  * Admin analytics, Email Agent: when it ran, what each run cost (tokens, ₹), what it proposed, what became of each proposal
  * (draft, launch, rejection, expiry), how its campaigns did against manual ones, and a checklist that answers
- * "is the agent working the way we want?". The window is the page's shared filter (range / from / to), counted in UTC days.
+ * "is the agent working the way we want?". The window is the page's shared filter (range / from / to / tz); the backend counts
+ * the trend in calendar days of the viewer's zone and says which in `filters.tz` / `filters.bucketing`.
  */
+
+/** Fields newer backends add to the report (not yet in api.ts): the run list can be shorter than the runs counted. */
+type RunListInfo = { runListTruncated?: boolean; runListLimit?: number; agentCampaignsTruncated?: boolean };
+
+/** "UTC days" / "days in Asia/Kolkata" from the response, never assumed. */
+const dayBucketLabel = (filters: { tz?: string; bucketing?: string } | null | undefined): string => {
+  const tz = filters?.tz || "UTC";
+  return filters?.bucketing === "utc-day" || tz === "UTC" ? "UTC days" : `days in ${tz}`;
+};
+
+/** The runs CSV; when the list is shorter than the runs counted, a last line says so (a silent cut reads as complete). */
+export function agentRunsCsvWithFooter(data: Pick<AgentAnalytics, "runList" | "runs"> & RunListInfo): string {
+  const csv = agentRunsToCsv(data.runList);
+  if (!data.runListTruncated) return csv;
+  const note = `EXPORT INCOMPLETE: the newest ${data.runList.length} of ${data.runs.total} runs in this period are listed (the report lists at most ${data.runListLimit ?? data.runList.length}). Totals on screen cover all ${data.runs.total}. Pick a shorter range for a complete file.`;
+  return `${csv}\r\n${csvCell(note)}\r\n`;
+}
 
 const RUN_BADGE: Record<string, BadgeVariant> = { completed: "success", failed: "failed", skipped: "secondary", running: "processing" };
 const RUN_LABEL: Record<string, string> = { completed: "Completed", failed: "Failed", skipped: "Skipped (overlap)", running: "Running" };
@@ -244,6 +263,9 @@ export function EmailAgentAnalyticsView() {
 
       {!data.enabled ? <Notice tone="info" title="The agent is switched off">It does not run until an admin turns it on in Email campaigns → Agent. Past runs are still shown.</Notice> : null}
       {data.truncated ? <Notice tone="warn">More runs than one report holds: totals cover the newest 1,000. Pick a shorter range.</Notice> : null}
+      {(data as AgentAnalytics & RunListInfo).agentCampaignsTruncated ? (
+        <Notice tone="warn">More than 1,000 agent campaigns could have sent in this period: the agent vs manual comparison covers the newest 1,000.</Notice>
+      ) : null}
 
       <HealthPanel data={data} />
 
@@ -258,11 +280,17 @@ export function EmailAgentAnalyticsView() {
         <Stat label="Emails from agent campaigns" value={formatCompact(data.results.agent.sent)} sub={`Opened ${formatPct(data.results.agent.rates.openRate)} · clicked ${formatPct(data.results.agent.rates.clickRate)}`} title={formatExact(data.results.agent.sent)} />
       </div>
 
-      <Panel title="Runs and cost per day" description="Bars: runs. Line: AI cost in rupees (UTC days).">
+      <Panel title="Runs and cost per day" description={`Bars: runs. Line: AI cost in rupees (${dayBucketLabel(data.filters)}).`}>
         <AgentTrendChart trend={data.trend} />
       </Panel>
 
       <Panel title="Every run" description="When it ran, what it cost, and what it decided. Open a run to see each decision and the drafts it led to.">
+        {(data as AgentAnalytics & RunListInfo).runListTruncated ? (
+          <Notice tone="warn">
+            Listing the newest {formatExact(data.runList.length)} of {formatExact(r.total)} runs. The totals above cover all of them; this list and the CSV export do not.
+            Pick a shorter range to see every run.
+          </Notice>
+        ) : null}
         {data.runList.length === 0 ? (
           <p className="text-sm text-muted-foreground">No runs in this period.</p>
         ) : (
@@ -372,9 +400,9 @@ export function EmailAgentAnalyticsView() {
   );
 }
 
-/** Toolbar button: one line per run in the selected window, as CSV. */
+/** Toolbar button: one line per run in the selected window, as CSV (with an EXPORT INCOMPLETE line when it is cut). */
 export function EmailAgentExportButton() {
   const { data } = useEmailAgentReport();
   const rows = data?.runList ?? [];
-  return <ExportCsvButton name="email_agent_runs" disabled={!rows.length} csv={() => agentRunsToCsv(rows)} />;
+  return <ExportCsvButton name="email_agent_runs" disabled={!data || !rows.length} csv={() => (data ? agentRunsCsvWithFooter(data) : "")} />;
 }

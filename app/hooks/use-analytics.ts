@@ -361,7 +361,7 @@ export function windowText(filter: AnalyticsFilter, window?: ServerWindow | null
   const utc = window?.bucketing === 'utc-day'
   const zone = utc ? 'UTC days' : tz
   const z = utc || opts.zone !== false ? ` · ${zone}` : ''
-  if (range === '24h') return utc ? `Last 2 UTC days · ${zone}` : `Last 24 hours${opts.zone === false ? '' : ` · ${tz}`}`
+  if (range === '24h') return utc ? `Today (UTC) · ${zone}` : `Last 24 hours${opts.zone === false ? '' : ` · ${tz}`}`
   if (from && to) {
     // Presets (7d, 30d, ...) end at "now", only a custom range covers whole days up to 24:00.
     const tail = range === 'custom' ? (utc ? '(00:00–24:00 UTC)' : '(00:00–24:00)') : '(today until now)'

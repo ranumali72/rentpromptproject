@@ -270,7 +270,7 @@ const PerformanceList = ({
                                             )}
                                             <TableHead className="text-right">
                                                 <Button variant="ghost" onClick={() => handleSort('salesCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                                    {type === 'app' ? 'Runs' : 'Sales'} 
+                                                    {type === 'app' ? 'Paid runs' : 'Sales'} 
                                                     {sortConfig.key === 'salesCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
                                                 </Button>
                                             </TableHead>
@@ -396,7 +396,7 @@ const PerformanceList = ({
                                                     </TableCell>
                                                 )}
 
-                                                {type !== 'blog' && type !== 'prompt' && <TableCell className="text-right text-muted-foreground font-mono text-xs" title={type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : undefined}>{formatConversion(item.conversionRate)}</TableCell>}
+                                                {type !== 'blog' && type !== 'prompt' && <TableCell className="text-right text-muted-foreground font-mono text-xs" title={type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : undefined}>{formatConversion(item.conversionRate, item.conversionIsMinimum)}</TableCell>}
 
                                                 {type !== 'blog' && <TableCell className="text-right font-mono text-sm">{item.salesCount}</TableCell>}
 
@@ -648,13 +648,13 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
                     ? ['Name', 'Rewards', 'Earnings']
                     : isBattle
                         ? ['Name', 'Rewards', 'Earnings', 'Battles (lifetime)', 'Wins (lifetime)', 'Remixes (lifetime)']
-                        : ['Name', 'Views', 'Unique viewers', 'Sales/Runs', 'Unique buyers', 'Earnings', 'Conversion Rate (%)']
+                        : ['Name', 'Views', 'Unique viewers', 'Sales/Paid runs', 'Unique buyers', 'Earnings', 'Conversion Rate (%)']
             const rows: CsvValue[][] = data.map((item: any) => {
                 const name = item?.title || 'Untitled'
                 if (isBlog) return [name, item.views || 0, item.uniqueViewers || 0]
                 if (isReferrer) return [name, item.referredCount || 0, item.earnings || 0]
                 if (isBattle) return [name, item.salesCount || 0, item.earnings || 0, item.battleMetrics?.battles || 0, item.battleMetrics?.wins || 0, item.battleMetrics?.remixes || 0]
-                return [name, item.views || 0, item.uniqueViewers || 0, item.salesCount || 0, item.uniqueBuyers ?? '', item.earnings || 0, item.conversionRate == null ? '' : item.conversionRate]
+                return [name, item.views || 0, item.uniqueViewers || 0, item.salesCount || 0, item.uniqueBuyers ?? '', item.earnings || 0, item.conversionRate == null ? '' : `${item.conversionIsMinimum ? '>=' : ''}${item.conversionRate}`]
             })
             const windowTag = initialRange === 'custom' && initialFrom && initialTo ? `${initialFrom}_to_${initialTo}` : initialRange
             downloadCsv(`${filename}_${windowTag}_${String(tz).replace(/\//g, '-')}.csv`, toCsv(headers, rows))

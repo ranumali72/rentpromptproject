@@ -6,8 +6,8 @@ import { ArrowRight, Eye, Megaphone, MousePointerClick, UserCheck, XCircle } fro
 import { Skeleton } from "@/components/ui/skeleton";
 import { KpiTile, KpiTileSkeleton } from "../health/KpiTile";
 import { Badge } from "@/components/ui/badge";
-import { windowParams, useAnalyticsFilter, windowText } from "@/app/hooks/use-analytics";
-import { fmt, fmtPct, STATUS_BADGE, useAnnouncementAnalytics } from "./useAnnouncementAnalytics";
+import { windowParams, useAnalyticsFilter } from "@/app/hooks/use-analytics";
+import { announcementWindowText, fmt, fmtPct, STATUS_BADGE, useAnnouncementAnalytics } from "./useAnnouncementAnalytics";
 
 /** Admin dashboard summary of site announcements — links to the full Announcements tab. */
 export function AnnouncementStatsCard() {
@@ -48,12 +48,12 @@ export function AnnouncementStatsCard() {
         </h3>
         {totals && (
           <span className="text-xs text-muted-foreground">
-            {totals.live} live · {totals.announcements} total
+            {totals.live} live · {totals.total ?? totals.announcements} total
           </span>
         )}
       </div>
       <div className="mb-4 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <p className="min-w-0 text-xs text-muted-foreground">Top bars and pop-ups: reach, clicks and dismissals · <span suppressHydrationWarning>{windowText(filter, data?.window, { zone: false })}</span></p>
+        <p className="min-w-0 text-xs text-muted-foreground">Top bars and pop-ups: reach, clicks and dismissals · <span suppressHydrationWarning>{announcementWindowText(filter, data?.window, { zone: false })}</span></p>
         <Link
           href={`/dashboard/analytics/admin/view/announcements?${query}`}
           className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-primary"

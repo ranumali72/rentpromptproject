@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableHead } from "@/components/ui/table";
+import { downloadCsv } from "@/lib/csv";
 import { cn } from "@/lib/utils";
 import type { CampaignCounts, PeriodComparison, Rates } from "./api";
 import { useEngineStatus } from "./hooks";
@@ -242,7 +243,11 @@ export function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** "Export CSV" for the admin analytics toolbar: `csv()` saved as `<name>_<window>_<today>.csv`. */
+/**
+ * "Export CSV" for the admin analytics toolbar: `csv()` saved as `<name>_<window>_<today>.csv` through the shared lib/csv writer,
+ * which adds the UTF-8 BOM (Excel then reads ₹, emoji and non-Latin campaign names correctly). `csv()` keeps its own
+ * formula-injection guard.
+ */
 export function ExportCsvButton({ name, disabled, csv }: { name: string; disabled: boolean; csv: () => string }) {
   const { range, from, to, tz } = useAnalyticsFilter();
   return (
@@ -250,12 +255,7 @@ export function ExportCsvButton({ name, disabled, csv }: { name: string; disable
       variant="outline"
       className="h-12 gap-2"
       disabled={disabled}
-      onClick={() =>
-        downloadBlob(
-          new Blob([csv()], { type: "text/csv;charset=utf-8" }),
-          `${name}_${range === "custom" && from && to ? `${from}_to_${to}` : range}_${dayInTz(new Date(), tz)}.csv`,
-        )
-      }
+      onClick={() => downloadCsv(`${name}_${range === "custom" && from && to ? `${from}_to_${to}` : range}_${dayInTz(new Date(), tz)}.csv`, csv())}
     >
       <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
     </Button>

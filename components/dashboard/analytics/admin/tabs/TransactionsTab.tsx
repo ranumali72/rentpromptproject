@@ -5,7 +5,7 @@ import { useUrlParams, useWindowParams } from '@/app/hooks/use-analytics'
 import { cn } from '@/lib/utils'
 import { isTxnSort, nextTxnSort, PAGE_SIZE, parseAmount, parseCsvList, parsePage, type TxnSortValue } from '../adminTable'
 import { apiErrorMessage } from '../models/useAdminModels'
-import { ErrorState, Pager, ServerCsvButton } from '../tableParts'
+import { DataNotes, ErrorState, JouleAmount, Pager, ServerCsvButton } from '../tableParts'
 import { normaliseTxnFilters, pruneCategories } from '../txnFilters'
 import { ActiveChip, AmountRange, CategoryMultiSelect, GroupChips, SearchBox, TypeStatusSelects } from '../transactions/TransactionFilters'
 import { TransactionsList } from '../transactions/TransactionsList'
@@ -129,6 +129,15 @@ export function TransactionsTab({ tz }: AdminTabProps) {
             <span className="font-semibold tabular-nums text-foreground">{fmtFull(data?.totalDocs ?? 0, 0)}</span>{' '}
             {(data?.totalDocs ?? 0) === 1 ? 'transaction' : 'transactions'}
             {activeCount ? ' match the filters' : ' in this period'}
+            {/* The server's exact totals over the whole filtered set (not the page); rupee-only rows are kept out of them. */}
+            {data?.summary && (
+              <span className="ml-2 inline-flex flex-wrap items-center gap-x-3 gap-y-1 align-middle">
+                <span className="inline-flex items-center gap-1">Credits <JouleAmount value={data.summary.credits} sign="+" tone="credit" /></span>
+                <span className="inline-flex items-center gap-1">Debits <JouleAmount value={data.summary.debits} sign="−" tone="debit" /></span>
+                <span className="inline-flex items-center gap-1">Net <JouleAmount value={data.summary.net} bold /></span>
+              </span>
+            )}
+            <DataNotes notes={data?.dataNotes} className="ml-2 align-middle" />
           </>
         )}
       </p>

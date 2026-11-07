@@ -332,6 +332,9 @@ export interface AnalyticsParams {
 export interface CampaignDetailStats {
   campaignId: string;
   generatedAt: string;
+  /** The zone the daily chart is bucketed in (the one requested), and how ('utc-day' when no zone was sent). */
+  tz?: string;
+  bucketing?: string;
   byStatus: { pending: number; sending: number; sent: number; skipped: number; failed: number; total: number };
   bySkipReason: { reason: string; count: number }[];
   counts: CampaignCounts;
@@ -718,8 +721,8 @@ export const fetchAnalytics = (p: AnalyticsParams = {}, signal?: AbortSignal) =>
     signal,
   );
 
-export const fetchCampaignStats = (id: string, signal?: AbortSignal) =>
-  request<CampaignDetailStats>("GET", `${BASE}/${enc(id)}/stats`, undefined, signal);
+export const fetchCampaignStats = (id: string, tz?: string, signal?: AbortSignal) =>
+  request<CampaignDetailStats>("GET", `${BASE}/${enc(id)}/stats${qs({ tz })}`, undefined, signal);
 
 export const fetchRecipients = (id: string, p: RecipientsParams = {}, signal?: AbortSignal) =>
   request<RecipientsPage>("GET", `${BASE}/${enc(id)}/recipients${qs({ ...p })}`, undefined, signal);
