@@ -74,7 +74,7 @@ export function ReferralOfferAnalyticsView() {
     { icon: Users, label: 'New users paid', value: num(s?.newUsers), color: 'text-blue-500' },
     { icon: Coins, label: 'Joules given', value: num(s?.totalJoules), sub: s ? `${num(s.refereeJoules)} to users · ${num(s.partnerJoules)} to partners` : '', color: 'text-amber-500' },
     { icon: ShoppingCart, label: 'Became buyers', value: s ? `${num(s.purchasers)} (${s.conversionPct}%)` : '—', color: 'text-purple-500' },
-    { icon: TrendingUp, label: 'Revenue from them', value: inr(s?.revenueInr), sub: s ? `${num(s.joulesBought)} Joules bought` : '', color: 'text-green-600' },
+    { icon: TrendingUp, label: 'Revenue from them', value: inr(s?.revenueInr), sub: s ? `${num(s.joulesBought)} Joules paid for (bonus excluded)` : '', color: 'text-green-600' },
   ]
 
   return (
@@ -212,8 +212,8 @@ export function ReferralOfferAnalyticsView() {
                             <dl className="space-y-1.5">
                               <dt className="font-semibold text-foreground">What these users did</dt>
                               <dd className="flex justify-between"><span className="text-muted-foreground">Orders</span><span>{num(o.outcomes.orders)}</span></dd>
-                              <dd className="flex justify-between"><span className="text-muted-foreground">Joules bought</span><span>{num(o.outcomes.joulesBought)} J</span></dd>
-                              <dd className="flex justify-between"><span className="text-muted-foreground">Spent Joules</span><span>{num(o.outcomes.spenders)} users · {num(o.outcomes.joulesSpent)} J</span></dd>
+                              <dd className="flex justify-between"><span className="text-muted-foreground" title="Joules paid for after redeeming; bonus / coupon Joules excluded">Joules bought (paid)</span><span>{num(o.outcomes.joulesBought)} J</span></dd>
+                              <dd className="flex justify-between"><span className="text-muted-foreground" title="Users who spent more than the offer gave them, and the Joules spent after redeeming">Spent beyond the offer</span><span>{num(o.outcomes.spenders)} users · {num(o.outcomes.joulesSpent)} J</span></dd>
                               <dd className="flex justify-between">
                                 <span className="text-muted-foreground">Joules given per Joule bought</span>
                                 <span>{o.outcomes.costPerJouleBought ?? '—'}</span>
@@ -254,7 +254,7 @@ export function ReferralOfferExportButton() {
       'Offer', 'Status', 'Partner', 'Partner email', 'Referral code', 'Partner type', 'Starts', 'Ends',
       'User reward (J)', 'Partner reward (J)', 'New users (period)', 'Joules to users (period)', 'Joules to partner (period)',
       'Joules given (period)', 'New users (lifetime)', 'Joules paid (lifetime)', 'Budget (J)', 'Budget used %', 'Spots left',
-      'Became buyers', 'Conversion %', 'Orders', 'Revenue (INR)', 'Joules bought', 'Users who spent', 'Joules spent',
+      'Became buyers', 'Conversion %', 'Orders', 'Revenue (INR)', 'Joules bought (paid)', 'Users who spent beyond the offer', 'Joules spent after redeeming',
       'Joules given per Joule bought',
     ]
     const csvRows = rows.map((o) => [

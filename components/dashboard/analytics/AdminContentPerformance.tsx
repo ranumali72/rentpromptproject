@@ -61,7 +61,9 @@ export const AdminContentPerformance = ({
         
         const getMetricLabel = () => {
             if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales'
-            if (type === 'apps' || type === 'models') return 'Runs'
+            // Model runs = direct generations PLUS runs through apps that use the model (not the overview's direct-only figure).
+            if (type === 'models') return 'Runs (incl. via apps)'
+            if (type === 'apps') return 'Runs'
             if (type === 'blogs') return 'Views'
             return 'Count'
         }
@@ -99,9 +101,6 @@ export const AdminContentPerformance = ({
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                {type === 'prompts' && (
-                                    <th className="p-4 font-medium text-right">Price</th>
-                                )}
                                 {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                     <th className="p-4 font-medium text-right">
                                         <div className="flex items-center justify-end gap-1">
@@ -120,8 +119,11 @@ export const AdminContentPerformance = ({
                                         {getMetricLabel()}
                                     </div>
                                 </th>
+                                {type === 'prompts' && (
+                                    <th className="p-4 font-medium text-right">Price</th>
+                                )}
                                 {type !== 'models' && type !== 'blogs' && (
-                                    <th className="p-4 font-medium text-right">Earnings</th>
+                                    <th className="p-4 font-medium text-right">{type === 'courses' || type === 'workshops' ? 'Revenue' : 'Creator earnings'}</th>
                                 )}
                             </tr>
                         </thead>
@@ -158,14 +160,6 @@ export const AdminContentPerformance = ({
                                             })()}
                                         </div>
                                     </td>
-                                    {type === 'prompts' && (
-                                        <td className="p-4 text-right">
-                                            <div className="flex items-center justify-end gap-1 font-medium">
-                                                {(item.price ?? 0).toLocaleString()}
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                            </div>
-                                        </td>
-                                    )}
                                     {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                         <td className="p-4 text-right text-muted-foreground">
                                             {item.views?.toLocaleString(undefined, { maximumFractionDigits: 1 }) || '-'}
@@ -174,6 +168,14 @@ export const AdminContentPerformance = ({
                                     <td className="p-4 text-right font-medium">
                                         {item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                     </td>
+                                    {type === 'prompts' && (
+                                        <td className="p-4 text-right">
+                                            <div className="flex items-center justify-end gap-1 font-medium">
+                                                {(item.price ?? 0).toLocaleString()}
+                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                            </div>
+                                        </td>
+                                    )}
                                     {type !== 'models' && type !== 'blogs' && (
                                         <td className="p-4 text-right text-green-600 font-bold">
                                             {/* Courses / workshops are card revenue in rupees (or a workshop's own currency), never Joules. */}

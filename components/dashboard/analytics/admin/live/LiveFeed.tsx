@@ -96,7 +96,7 @@ const drawerRef = (key: string) => (key.startsWith('u_') ? key.slice(2) : key)
  */
 export function LiveFeed({ tz }: { tz: string }) {
   const [filter, setFilter] = useState<LiveFeedFilter>('all')
-  const [staff, setStaff] = useState(false)
+  const [staff, setStaff] = useState(true)
   const [live, setLive] = useState(true)
   const [limit, setLimit] = useState(PAGE)
   const { data, error, isPending, isFetching, dataUpdatedAt, refetch } = useAdminLiveFeed({ filter, staff, limit, live })
@@ -168,9 +168,9 @@ export function LiveFeed({ tz }: { tz: string }) {
               aria-pressed={staff}
               onClick={() => { setStaff((v) => !v); setLimit(PAGE) }}
               className={cn('h-8 rounded-md border px-2.5 text-xs font-medium transition-colors', staff ? 'border-primary/40 bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted')}
-              title="Admins are hidden by default"
+              title="Staff (admin accounts) are users and are shown by default. Click to hide them."
             >
-              {staff ? 'Showing staff' : 'Staff hidden'}
+              {staff ? 'Staff shown' : 'Staff hidden'}
             </button>
             <button
               type="button"

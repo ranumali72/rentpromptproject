@@ -54,7 +54,7 @@ export function RevenueTab({ stats, range, loading, windowLabel, query }: AdminT
             <div className={dimWhen(trendsStale)}>
               <KpiCard title="Coins spent" value={coinKpi(totalSpend)} sub={`${feature.length} spend categories`} hint={windowLabel} icon={ArrowUpFromLine} accent="text-amber-500" tint="bg-amber-500/10" />
             </div>
-            <KpiCard title="Creator payouts (Joules)" value={coinKpi(o?.totalWithdrawn)} sub="Joules paid out · completed requests" hint={`${windowLabel}. Payouts are withdrawn from the Joule balance, so the amount is in Joules (not rupees).`} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
+            <KpiCard title="Creator payouts (Joules)" value={coinKpi(o?.totalWithdrawn)} sub="Joules paid out · completed requests" hint={`${windowLabel}. Payouts COMPLETED in the period, net of any later reversal, in Joules (withdrawn from the Joule balance, not rupees). The list it opens shows payout REQUESTS by the date they were made, in every status, so its total can differ.`} icon={Landmark} accent="text-orange-500" tint="bg-orange-500/10" href={`/dashboard/analytics/admin/view/payouts?${query}`} />
             <KpiCard title="Wallet liability" value={coinKpi(o?.systemLiability)} sub="Held in user wallets right now (not window-based)" icon={Wallet} accent="text-rose-500" tint="bg-rose-500/10" />
           </>
         )}

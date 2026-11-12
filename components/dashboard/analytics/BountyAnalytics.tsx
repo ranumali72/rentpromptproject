@@ -178,12 +178,15 @@ export const BountyPerformanceTable = ({
 
   useEffect(() => {
     if (!userId) return
-    fetch(`${API}/api/bounties/stats`, { credentials: 'include' })
+    // Same window as the list below: the totals cover bounties created / rewards won in the selected period.
+    const qs = new URLSearchParams({ range: dateRange || 'all', tz: tz || 'Asia/Kolkata', ...(dateRange === 'custom' && from && to ? { from, to } : {}) })
+    setLoading(true)
+    fetch(`${API}/api/bounties/stats?${qs.toString()}`, { credentials: 'include' })
       .then((r) => r.json())
       .then((d) => { if (d.success) setStats(d.data) })
       .catch(() => null)
       .finally(() => setLoading(false))
-  }, [userId])
+  }, [userId, dateRange, tz, from, to])
 
   // ── All hooks must be called before any early return (React rules of hooks) ──
 
@@ -312,10 +315,10 @@ export const BountyPerformanceTable = ({
       {/* Compact Joules & AI strip — financial metrics that live here, not in Inventory */}
       <div className="rounded-xl border border-border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
         {[
-          { icon: Zap,         label: 'Total Burned',    value: stats.totalBurned,        joule: true,  color: 'text-status-warning' },
-          { icon: Award,       label: 'Distributed',     value: stats.distributedRewards, joule: true,  color: 'text-status-success' },
-          { icon: Clock,       label: 'Pending Rewards', value: stats.pendingRewards,     joule: true,  color: 'text-status-warning' },
-          { icon: Trophy,      label: 'Joules Earned',   value: stats.totalEarned,        joule: true,  color: 'text-status-success' },
+          { icon: Zap,         label: 'Spent on bounties', value: stats.totalBurned,     joule: true,  color: 'text-status-warning' },
+          { icon: Award,       label: 'Paid to winners', value: stats.distributedRewards, joule: true,  color: 'text-status-success' },
+          { icon: Clock,       label: 'In escrow now',   value: stats.pendingRewards,     joule: true,  color: 'text-status-warning' },
+          { icon: Trophy,      label: 'Won as hunter',   value: stats.totalEarned,        joule: true,  color: 'text-status-success' },
           { icon: Bot,         label: 'AI Sessions',     value: stats.aiSessionsUsed,     joule: false, color: 'text-primary' },
         ].map(({ icon: Icon, label, value, joule, color }) => (
           <div key={label} className="flex-1 flex items-center gap-3 px-4 py-3">

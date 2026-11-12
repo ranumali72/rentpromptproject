@@ -62,7 +62,7 @@ export function DateRangeControl({
   className?: string
 }) {
   const h = size === 'lg' ? 'h-12 text-base' : 'h-9'
-  const { range, from, to, tz, setFilter } = useAnalyticsFilter()
+  const { range, from, to, tz, excludeStaff, setFilter } = useAnalyticsFilter()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<DateRange | undefined>(undefined)
 
@@ -137,6 +137,14 @@ export function DateRangeControl({
             <SelectItem value="custom">Custom range…</SelectItem>
           </SelectContent>
         </Select>
+        {/* Staff are charged like every user, so they are counted by default; this leaves them out of every figure. */}
+        <label
+          className={cn('inline-flex cursor-pointer select-none items-center gap-2 rounded-md border px-3 text-sm', h, excludeStaff ? 'border-primary text-foreground' : 'text-muted-foreground')}
+          title="Staff (admin accounts) are charged like every user and are counted by default. Tick to see customer-only figures."
+        >
+          <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={!!excludeStaff} onChange={(e) => setFilter({ excludeStaff: e.target.checked })} />
+          Exclude staff
+        </label>
 
         {range === 'custom' && (
           <Popover

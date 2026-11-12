@@ -144,7 +144,11 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
              {/* Use Link if Widget */}
              {isWidget && (
                  <div className="flex items-center justify-between w-full gap-4">
-                     <h3 className="text-lg font-semibold">Recent Transactions</h3>
+                     <div>
+                         <h3 className="text-lg font-semibold">Latest Transactions</h3>
+                         {/* Not limited to the dashboard's date range: always your 5 newest rows. */}
+                         <p className="text-xs text-muted-foreground">Your 5 most recent, any date</p>
+                     </div>
                      <Link href="/dashboard/analytics/view/my-transactions">
                         <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
                                 See Full History <ArrowRight className="w-3 h-3 ml-1" />
@@ -200,6 +204,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                     <SelectItem value="battle_reward">Battle Reward</SelectItem>
                     <SelectItem value="remix_reward">Remix Reward</SelectItem>
                     <SelectItem value="reveal_reward">Prompt Reveal Reward</SelectItem>
+                    <SelectItem value="royalty">Royalty</SelectItem>
                     <SelectItem value="bounty_reward">Bounty Reward</SelectItem>
                     <SelectItem value="bounty_fee">Bounty Burn</SelectItem>
                     <SelectItem value="bounty_refund">Bounty Refund</SelectItem>

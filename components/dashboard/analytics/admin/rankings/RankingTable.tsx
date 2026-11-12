@@ -11,11 +11,11 @@ import { DataNotes, ErrorState, Pager, ServerCsvButton, SortTh } from '../tableP
 import { Coin, EmptyState, KpiCard, KpiSkeleton } from '../ui'
 import { useDebouncedInput } from '../useDebouncedInput'
 import { apiErrorMessage } from '../models/useAdminModels'
-import { formatCell, formatKpi, humanizeCategory, moneyCurrency, RANK_CONFIG, rankingParams, validRankSort, type RankCategory, type RankColumn } from './rankingConfig'
+import { formatCell, formatKpi, humanizeCategory, ITEM_SCOPES, moneyCurrency, parseScope, RANK_CONFIG, rankingParams, validRankSort, type RankCategory, type RankColumn } from './rankingConfig'
 import { useAdminRankings } from './useAdminRankings'
 
 /** URL keys owned by this view. */
-const K = { q: 'rq', sort: 'rsort', page: 'rpage' } as const
+const K = { q: 'rq', sort: 'rsort', page: 'rpage', scope: 'rscope' } as const
 
 const KPI_STYLES = [
   { accent: 'text-indigo-500', tint: 'bg-indigo-500/10' },
@@ -38,11 +38,14 @@ export function RankingTable({ category }: { category: RankCategory }) {
   const { params, setParams } = useUrlParams()
 
   const search = params?.get(K.q) ?? ''
-  const sort = validRankSort(category, params?.get(K.sort))
+  const scope = cfg.scoped ? parseScope(params?.get(K.scope)) : 'active'
+  // "Created in period" defaults to newest first (an explicit column sort still wins).
+  const rawSort = params?.get(K.sort) ?? (scope === 'new' ? '-created' : null)
+  const sort = validRankSort(category, rawSort)
   const page = parsePage(params?.get(K.page))
   const searchBox = useDebouncedInput(search, (v) => setParams({ [K.q]: v || null, [K.page]: null }))
 
-  const queryParams = useMemo(() => rankingParams(category, { search, sort, window: win as Record<string, string | undefined> }), [category, search, sort, win])
+  const queryParams = useMemo(() => rankingParams(category, { search, sort, scope, window: win as Record<string, string | undefined> }), [category, search, sort, scope, win])
   const { data, error, isPending, isFetching, isPlaceholderData, refetch } = useAdminRankings({ ...queryParams, page, limit: PAGE_SIZE })
 
   const docs = data?.docs ?? []
@@ -117,6 +120,25 @@ export function RankingTable({ category }: { category: RankCategory }) {
           >
             <X className="h-3.5 w-3.5" /> Clear
           </button>
+        )}
+        {cfg.scoped && (
+          <div role="group" aria-label="Which items to show" className="inline-flex h-9 items-center rounded-md border bg-card p-0.5 text-sm">
+            {ITEM_SCOPES.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                title={s.title}
+                aria-pressed={scope === s.value}
+                onClick={() => setParams({ [K.scope]: s.value === 'active' ? null : s.value, [K.sort]: null, [K.page]: null })}
+                className={cn(
+                  'h-full rounded px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  scope === s.value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
         )}
         <div className="sm:ml-auto">
           <ServerCsvButton

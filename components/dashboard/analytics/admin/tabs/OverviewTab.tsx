@@ -147,7 +147,7 @@ export function OverviewTab({ stats, range, loading, windowLabel, query }: Admin
               title="Creator payouts (Joules)"
               value={<><span title={`${fmtFull(o?.totalWithdrawn, 2)} J`}>{fmtCompact(o?.totalWithdrawn)}</span><Coin className="h-4 w-4" /></>}
               sub="Joules paid out · completed requests"
-              hint={`${windowLabel}. Payouts are withdrawn from the Joule balance, so the amount is in Joules (not rupees).`}
+              hint={`${windowLabel}. Payouts COMPLETED in the period, net of any later reversal, in Joules (withdrawn from the Joule balance, not rupees). The list it opens shows payout REQUESTS by the date they were made, in every status, so its total can differ.`}
               icon={Landmark}
               accent="text-orange-500"
               tint="bg-orange-500/10"

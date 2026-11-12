@@ -32,7 +32,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
-import { CONVERSION_HELP, ItemFlags, formatConversion } from './CreatorPerformance'
+import { CONVERSION_HELP, ItemFlags, contentColumns, renderContentCell, type ContentSortKey } from './CreatorPerformance'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { Info } from 'lucide-react'
 import { TransactionsTable } from './TransactionsTable'
@@ -60,15 +60,16 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
 }
 
 type TabKey = 'apps' | 'prompts' | 'assets' | 'blogs' | 'battles' | 'referrers' | 'history' | 'purchases' | 'bounties'
-type SortKey = 'earnings' | 'views' | 'salesCount' | 'name' | 'wins' | 'remixes' | 'battles' | 'referredCount' | 'conversionRate'
+type SortKey = ContentSortKey | 'name' | 'wins' | 'remixes' | 'battles' | 'referredCount'
+
 type SortConfig = { key: SortKey; direction: 'asc' | 'desc' }
 
 const TABS = [
     { key: 'apps', label: 'Top Apps', icon: Zap, color: 'text-blue-500', bgColor: 'bg-blue-500/10' },
     { key: 'prompts', label: 'Top Prompts', icon: FileText, color: 'text-purple-500', bgColor: 'bg-purple-500/10' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
-    { key: 'blogs', label: 'Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
-    { key: 'battles', label: 'Remix & Battles', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
+    { key: 'blogs', label: 'Top Blogs', icon: BarChart3, color: 'text-pink-500', bgColor: 'bg-pink-500/10' },
+    { key: 'battles', label: 'Battle & Remixes', icon: Trophy, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
     { key: 'referrers', label: 'My Referrals', icon: CheckCircle2, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10' },
     { key: 'bounties', label: 'My Bounties', icon: DollarSign, color: 'text-orange-500', bgColor: 'bg-orange-500/10' },
     { key: 'history', label: 'Joule Transactions', icon: History, color: 'text-slate-500', bgColor: 'bg-slate-500/10' },
@@ -88,6 +89,7 @@ const PerformanceList = ({
     onSearchChange,
     isError,
     onRetry,
+    totalDocs,
 }: {
     data: any[],
     type: string,
@@ -104,6 +106,8 @@ const PerformanceList = ({
     // A failed request must not look like an empty list.
     isError?: boolean
     onRetry?: () => void
+    /** Full list size from the server (the loaded rows are only the pages fetched so far). */
+    totalDocs?: number | null
 }) => {
     
     // Refs
@@ -122,6 +126,9 @@ const PerformanceList = ({
         if (observerTarget.current) observer.observe(observerTarget.current)
         return () => observer.disconnect()
     }, [hasMore, onLoadMore])
+
+    const contentCols = contentColumns(type)
+    const colSpan = 1 + (type === 'battle' ? 4 : type === 'referrer' ? 2 : contentCols.length)
 
     const handleSort = (key: SortKey) => {
         onSortChange({
@@ -235,54 +242,28 @@ const PerformanceList = ({
                                     </TableHead>
                                 </>
                             ) : (
-                                <>
-                                    {type !== 'prompt' && (
-                                        <TableHead className="text-right">
-                                            <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                                Views 
-                                                {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                            </Button>
-                                        </TableHead>
-                                    )}
-                                    {type === 'prompt' && (
-                                        <TableHead className="text-right">
-                                            Price
-                                        </TableHead>
-                                    )}
-
-                                    {type !== 'blog' && (
-                                        <>
-                                            {type !== 'prompt' && (
-                                                <TableHead className="text-right">
-                                                    <div className="flex items-center justify-end gap-1">
-                                                        <Button variant="ghost" onClick={() => handleSort('conversionRate')} className="flex items-center justify-end p-0 hover:bg-transparent font-medium group">
-                                                            Conv. Rate
-                                                            {sortConfig.key === 'conversionRate' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                                        </Button>
-                                                        <TooltipProvider>
-                                                            <Tooltip>
-                                                                <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
-                                                                <TooltipContent className="max-w-xs">{CONVERSION_HELP}</TooltipContent>
-                                                            </Tooltip>
-                                                        </TooltipProvider>
-                                                    </div>
-                                                </TableHead>
+                                contentCols.map((c) => (
+                                    <TableHead key={c.key} className="text-right">
+                                        <div className="flex items-center justify-end gap-1">
+                                            {c.sort ? (
+                                                <Button variant="ghost" onClick={() => handleSort(c.sort!)} className="flex items-center justify-end p-0 hover:bg-transparent font-medium group" title={c.title}>
+                                                    {c.label}
+                                                    {sortConfig.key === c.sort ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
+                                                </Button>
+                                            ) : (
+                                                <span className="font-medium" title={c.title}>{c.label}</span>
                                             )}
-                                            <TableHead className="text-right">
-                                                <Button variant="ghost" onClick={() => handleSort('salesCount')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                                    {type === 'app' ? 'Paid runs' : 'Sales'} 
-                                                    {sortConfig.key === 'salesCount' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                                </Button>
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                                    Earnings 
-                                                    {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                                </Button>
-                                            </TableHead>
-                                        </>
-                                    )}
-                                </>
+                                            {c.key === 'conversion' && (
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                                                        <TooltipContent className="max-w-xs">{CONVERSION_HELP}</TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            )}
+                                        </div>
+                                    </TableHead>
+                                ))
                             )}
                         </TableRow>
                     </TableHeader>
@@ -297,27 +278,20 @@ const PerformanceList = ({
                                             <Skeleton className="h-4 w-[200px] bg-slate-200 dark:bg-slate-700" />
                                         </div>
                                     </TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                     {type === 'battle' ? (
                                         <>
                                             <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
                                         </>
-                                    ) : type !== 'blog' && (
-                                        <>
-                                    {type !== 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
-                                            {/* Price Skeleton if needed, or just align */}
-                                            {type === 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
-                                            {type !== 'blog' && type !== 'prompt' && <TableCell><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>}
-                                            <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                        </>
+                                    ) : (
+                                        contentCols.map((c) => <TableCell key={c.key}><Skeleton className="h-4 w-12 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>)
                                     )}
                                 </TableRow>
                             ))
                         ) : isError && (!filteredData || filteredData.length === 0) ? (
                             <TableRow>
-                                <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
+                                <TableCell colSpan={colSpan} className="h-64 text-center text-muted-foreground">
                                     <div className="flex flex-col items-center gap-2">
                                         <p>Could not load this list.</p>
                                         {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
@@ -326,7 +300,7 @@ const PerformanceList = ({
                             </TableRow>
                         ) : (!filteredData || filteredData.length === 0) ? (
                             <TableRow>
-                                <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-64 text-center text-muted-foreground">
+                                <TableCell colSpan={colSpan} className="h-64 text-center text-muted-foreground">
                                     <div className="flex flex-col items-center gap-2">
                                         <Search className="w-8 h-8 opacity-20" />
                                         <p>No records found matching your filters.</p>
@@ -381,40 +355,17 @@ const PerformanceList = ({
                                                 </TableCell>
                                             </>
                                         ) : (
-                                            <>
-                                                {type !== 'prompt' && (
-                                                    <TableCell className="text-right text-muted-foreground font-mono text-xs">
-                                                        {item.views?.toLocaleString() || 0}
-                                                    </TableCell>
-                                                )}
-                                                {type === 'prompt' && (
-                                                    <TableCell className="text-right text-muted-foreground font-mono text-xs">
-                                                         <div className="flex items-center justify-end gap-1">
-                                                            {item.price || 0}
-                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="J" />
-                                                        </div>
-                                                    </TableCell>
-                                                )}
-
-                                                {type !== 'blog' && type !== 'prompt' && <TableCell className="text-right text-muted-foreground font-mono text-xs" title={type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : undefined}>{formatConversion(item.conversionRate, item.conversionIsMinimum)}</TableCell>}
-
-                                                {type !== 'blog' && <TableCell className="text-right font-mono text-sm">{item.salesCount}</TableCell>}
-
-                                                {type !== 'blog' && (
-                                                    <TableCell className="text-right font-medium text-green-600 dark:text-green-400">
-                                                        <div className="flex items-center justify-end gap-1">
-                                                            {item.earnings?.toLocaleString()} 
-                                                            <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                        </div>
-                                                    </TableCell>
-                                                )}
-                                            </>
+                                            contentCols.map((c) => (
+                                                <TableCell key={c.key} className="text-right" title={c.key === 'conversion' && type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : c.key === 'runs' && item.ownRuns ? `Plus ${item.ownRuns} run(s) by you, not counted` : undefined}>
+                                                    {renderContentCell(c.key, item)}
+                                                </TableCell>
+                                            ))
                                         )}
                                     </TableRow>
                                 ))}
                                 {(hasMore || isFetchingNextPage) && (
                                     <TableRow>
-                                        <TableCell colSpan={type === 'blog' ? 3 : 6} className="h-12">
+                                        <TableCell colSpan={colSpan} className="h-12">
                                             <div ref={observerTarget} className="flex items-center justify-center gap-2 text-sm text-muted-foreground w-full">
                                                 {isFetchingNextPage && <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />}
                                                 {isFetchingNextPage ? 'Loading more...' : ''}
@@ -428,7 +379,7 @@ const PerformanceList = ({
                 </Table>
             </div>
             <div className="text-xs text-muted-foreground text-center">
-                Showing {filteredData.length} items
+                Showing {filteredData.length}{totalDocs != null && totalDocs > filteredData.length ? ` of ${totalDocs}` : ''} items
             </div>
         </div>
     )
@@ -456,7 +407,8 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
     const [isExporting, setIsExporting] = useState(false)
 
     // Sort + search are applied by the server over the FULL list (not just the loaded pages).
-    const defaultSort = (tab: TabKey): SortConfig => ({ key: tab === 'blogs' ? 'views' : 'earnings', direction: 'desc' })
+    // Same default order as the overview tables (apps by runs, blogs by views, the rest by earnings), so "See all" keeps the order.
+    const defaultSort = (tab: TabKey): SortConfig => ({ key: tab === 'blogs' ? 'views' : tab === 'apps' ? 'salesCount' : 'earnings', direction: 'desc' })
     // Kept per tab, so switching category starts from that tab's default order and an empty search.
     const [sortByTab, setSortByTab] = useState<Partial<Record<TabKey, SortConfig>>>({})
     const [searchByTab, setSearchByTab] = useState<Partial<Record<TabKey, string>>>({})
@@ -503,7 +455,11 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
     const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isPending: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = battlesQ
     const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isPending: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = referrersQ
     const listProps = { sortConfig, onSortChange: setSortConfig, searchTerm, onSearchChange: setSearchTerm }
-    const errorProps = (q: { isError: boolean; refetch: () => unknown }) => ({ isError: q.isError, onRetry: () => { q.refetch() } })
+    const errorProps = (q: { isError: boolean; refetch: () => unknown; data?: any }) => ({
+        isError: q.isError,
+        onRetry: () => { q.refetch() },
+        totalDocs: (q.data?.pages?.[0]?.totalDocs as number | undefined) ?? null,
+    })
 
     useEffect(() => {
         if (VIEW_ID_TO_TAB[viewId]) {
@@ -643,18 +599,18 @@ export const AnalyticsDetailView = ({ viewId, user, initialRange = 'all', initia
             const isReferrer = activeTab === 'referrers'
             const isBattle = activeTab === 'battles'
             const headers = isBlog
-                ? ['Name', 'Views', 'Unique viewers']
+                ? ['Name', 'Views', 'Unique viewers', 'Created']
                 : isReferrer
                     ? ['Name', 'Rewards', 'Earnings']
                     : isBattle
                         ? ['Name', 'Rewards', 'Earnings', 'Battles (lifetime)', 'Wins (lifetime)', 'Remixes (lifetime)']
-                        : ['Name', 'Views', 'Unique viewers', 'Sales/Paid runs', 'Unique buyers', 'Earnings', 'Conversion Rate (%)']
+                        : ['Name', 'Views', 'Unique viewers', activeTab === 'apps' ? 'Runs (by others)' : 'Sales', activeTab === 'apps' ? 'Unique runners' : 'Unique buyers', 'Conversion (%)', 'Price (Joules)', 'Earnings (Joules)', 'Created']
             const rows: CsvValue[][] = data.map((item: any) => {
                 const name = item?.title || 'Untitled'
-                if (isBlog) return [name, item.views || 0, item.uniqueViewers || 0]
+                if (isBlog) return [name, item.views || 0, item.uniqueViewers || 0, item.createdAt || '']
                 if (isReferrer) return [name, item.referredCount || 0, item.earnings || 0]
                 if (isBattle) return [name, item.salesCount || 0, item.earnings || 0, item.battleMetrics?.battles || 0, item.battleMetrics?.wins || 0, item.battleMetrics?.remixes || 0]
-                return [name, item.views || 0, item.uniqueViewers || 0, item.salesCount || 0, item.uniqueBuyers ?? '', item.earnings || 0, item.conversionRate == null ? '' : `${item.conversionIsMinimum ? '>=' : ''}${item.conversionRate}`]
+                return [name, item.views || 0, item.uniqueViewers || 0, item.salesCount || 0, item.uniqueBuyers ?? '', item.conversionRate == null ? '' : `${item.conversionIsMinimum ? '>=' : ''}${item.conversionRate}`, item.price ?? '', item.earnings || 0, item.createdAt || '']
             })
             const windowTag = initialRange === 'custom' && initialFrom && initialTo ? `${initialFrom}_to_${initialTo}` : initialRange
             downloadCsv(`${filename}_${windowTag}_${String(tz).replace(/\//g, '-')}.csv`, toCsv(headers, rows))

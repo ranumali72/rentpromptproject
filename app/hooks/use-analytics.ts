@@ -304,6 +304,8 @@ export interface AnalyticsFilter {
   /** Inclusive end day (only when range === 'custom'). */
   to?: string
   tz: string
+  /** Admin: leave staff (role admin) accounts out of the figures. Default false: staff are charged like any user. */
+  excludeStaff?: boolean
 }
 
 /** Normalises raw (URL) values: whitelist the range, validate custom days, clamp to today / 731 days in `tz`. */
@@ -325,8 +327,10 @@ export function resolveFilter(rawRange?: string | null, rawFrom?: string | null,
 }
 
 /** Query params every admin analytics endpoint understands. */
-export const windowParams = (f: AnalyticsFilter): { range: string; tz: string; from?: string; to?: string } =>
-  f.range === 'custom' && f.from && f.to ? { range: 'custom', from: f.from, to: f.to, tz: f.tz } : { range: f.range, tz: f.tz }
+export const windowParams = (f: AnalyticsFilter): { range: string; tz: string; from?: string; to?: string; excludeStaff?: string } => ({
+  ...(f.range === 'custom' && f.from && f.to ? { range: 'custom', from: f.from, to: f.to, tz: f.tz } : { range: f.range, tz: f.tz }),
+  ...(f.excludeStaff ? { excludeStaff: '1' } : {}),
+})
 
 const rangeWord = (range: string): string => {
   if (range === 'all') return 'All time'
@@ -415,10 +419,12 @@ export function useAnalyticsFilter() {
   const rawFrom = params?.get('from') ?? null
   const rawTo = params?.get('to') ?? null
   const rawTz = params?.get('tz') ?? null
-  const filter = useMemo(() => resolveFilter(rawRange, rawFrom, rawTo, rawTz), [rawRange, rawFrom, rawTo, rawTz])
+  const excludeStaff = params?.get('staff') === 'exclude'
+  const filter = useMemo(() => ({ ...resolveFilter(rawRange, rawFrom, rawTo, rawTz), ...(excludeStaff ? { excludeStaff: true } : {}) }), [rawRange, rawFrom, rawTo, rawTz, excludeStaff])
   const setFilter = useCallback(
-    (next: { range?: string; from?: string | null; to?: string | null; tz?: string }) => {
+    (next: { range?: string; from?: string | null; to?: string | null; tz?: string; excludeStaff?: boolean }) => {
       const changes: Record<string, string | null | undefined> = {}
+      if (next.excludeStaff !== undefined) changes.staff = next.excludeStaff ? 'exclude' : null
       if (next.range !== undefined) {
         changes.range = isAnalyticsRange(next.range) ? next.range : DEFAULT_RANGE
         if (next.range !== 'custom') {
@@ -438,8 +444,8 @@ export function useAnalyticsFilter() {
 
 /** Query params for the selected window; a stable object per filter value. */
 export function useWindowParams() {
-  const { range, from, to, tz } = useAnalyticsFilter()
-  return useMemo(() => windowParams({ range, from, to, tz }), [range, from, to, tz])
+  const { range, from, to, tz, excludeStaff } = useAnalyticsFilter()
+  return useMemo(() => windowParams({ range, from, to, tz, excludeStaff }), [range, from, to, tz, excludeStaff])
 }
 
 // ───────────────────────── Admin hooks ─────────────────────────
