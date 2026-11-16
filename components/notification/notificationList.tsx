@@ -138,13 +138,13 @@ const NotificationList = ({
           <SafeImg
             src={secondary.avatar}
             alt={secondary.userName || "User"}
-            className="absolute top-0 right-0 w-8 h-8 rounded-full object-cover border card-border"
+            className="absolute top-0 right-0 w-8 h-8 max-w-none rounded-full object-cover"
             size={32}
           />
           <SafeImg
             src={primary.avatar}
             alt={primary.userName || "User"}
-            className="absolute bottom-0 left-0 w-8 h-8 rounded-full object-cover border-2 border-background"
+            className="absolute bottom-0 left-0 w-8 h-8 max-w-none rounded-full object-cover ring-2 ring-[#100e24]"
             size={32}
           />
         </>
@@ -152,7 +152,7 @@ const NotificationList = ({
         <SafeImg
           src={primary.avatar}
           alt={primary.userName || "Notification"}
-          className="w-11 h-11 rounded-full object-cover border card-border"
+          className="w-11 h-11 max-w-none rounded-full object-cover"
           size={44}
         />
       )}
@@ -160,7 +160,7 @@ const NotificationList = ({
         // What happened (❤️ like, 💬 comment, ⭐ rating, 💰 sale…) — Instagram's avatar badge.
         <span
           aria-hidden
-          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-950 text-[11px] leading-none ring-2 ring-indigo-900"
+          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#100e24] text-[11px] leading-none ring-2 ring-[#100e24]"
         >
           {badge}
         </span>
@@ -171,8 +171,8 @@ const NotificationList = ({
   return (
     <div
       onClick={handleClick}
-      className={`flex items-center gap-3 border-b px-3 py-3 cursor-pointer transition-colors duration-200 text-white hover:bg-white/5 ${
-        unread ? "bg-indigo-500/10" : ""
+      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors duration-200 text-white hover:bg-white/[0.06] ${
+        unread ? "bg-indigo-500/[0.08]" : ""
       }`}
     >
       {/* Avatar → actor's profile (does not trigger the notification link) */}
@@ -201,12 +201,16 @@ const NotificationList = ({
 
       {/* Thumbnail of the item (product cover, app / blog image) */}
       {notif?.image ? (
-        <SafeImg
-          src={notif.image}
-          alt=""
-          className="w-11 h-11 flex-shrink-0 rounded-md object-cover border card-border"
-          size={44}
-        />
+        // Square post thumbnail on the right, like Instagram (the wrapper enforces the shape
+        // whatever the source image's aspect ratio).
+        <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded-md bg-white/5">
+          <SafeImg
+            src={notif.image}
+            alt=""
+            className="h-full w-full max-w-none object-cover"
+            size={88}
+          />
+        </div>
       ) : null}
 
       {unread && (

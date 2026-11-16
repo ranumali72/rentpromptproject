@@ -36,8 +36,8 @@ const NotificationBell = () => {
       </Link>
 
   {dropdownOpen && notifications.length > 0 && (
-  <div className="fixed sm:absolute right-0 sm:right-0 left-1/2 sm:left-auto -translate-x-1/2 sm:translate-x-0 w-[calc(100vw-1.5rem)] max-w-sm scrollbar-hide sm:w-96bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 shadow-xl rounded-lg z-50 max-h-[80vh] sm:max-h-96 overflow-y-auto overflow-x-hidden card-border">
-    <div className="sticky top-0 bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 px-4 py-2 card-border font-medium text-secondary-foreground z-10">
+  <div className="fixed sm:absolute right-0 sm:right-0 left-1/2 sm:left-auto -translate-x-1/2 sm:translate-x-0 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 scrollbar-hide bg-[#100e24] shadow-2xl shadow-black/60 rounded-xl z-50 max-h-[80vh] sm:max-h-[28rem] overflow-y-auto overflow-x-hidden border border-white/10">
+    <div className="sticky top-0 z-10 bg-[#100e24] px-4 pt-3 pb-2 text-base font-semibold text-white border-b border-white/10">
       Notifications
     </div>
     {notifications.map((notif) => (
