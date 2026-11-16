@@ -199,26 +199,27 @@ const NotificationList = ({
         </p>
       </div>
 
-      {/* Thumbnail of the item (product cover, app / blog image) */}
-      {notif?.image ? (
-        // Square post thumbnail on the right, like Instagram (the wrapper enforces the shape
-        // whatever the source image's aspect ratio).
-        <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded-md bg-white/5">
-          <SafeImg
-            src={notif.image}
-            alt=""
-            className="h-full w-full max-w-none object-cover"
-            size={88}
-          />
-        </div>
-      ) : null}
-
       {unread && (
         <span
           aria-label="Unread"
           className="h-2 w-2 flex-shrink-0 rounded-full bg-sky-400"
         />
       )}
+
+      {/* Thumbnail of the item (product cover, app / blog image) — last in the row, like Instagram */}
+      {notif?.image ? (
+        // Square post thumbnail (the wrapper enforces the shape whatever the source image's
+        // aspect ratio; centre-cropped). Fixed 6px radius on purpose: the theme's --radius is
+        // 1.5rem, which makes `rounded-md` (22px) turn a small box into a circle.
+        <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-[6px] bg-white/5">
+          <SafeImg
+            src={notif.image}
+            alt=""
+            className="absolute inset-0 h-full w-full max-w-none object-cover object-center rounded-none"
+            size={96}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };
