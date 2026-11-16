@@ -30,6 +30,8 @@ export async function generatePageMetadata({
     const img =
       data?.meta?.image?.url ||
       data?.images?.[0]?.image?.url ||
+      // Some slug APIs flatten images to `{ url }` (see product page) — accept both shapes.
+      data?.images?.[0]?.url ||
       FALLBACK_BLOG_IMAGE;
 
     // Canonicalise on the resolved slug, not the request slug (case/history).

@@ -1,9 +1,82 @@
-// components/NotificationItem.tsx
 "use client";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { Fragment, useState } from "react";
+
+const PLACEHOLDER =
+  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
+
+type Actor = { id?: string; userName?: string; avatar?: string };
+
+/**
+ * next/image on purpose (not a plain <img>): it serves remote images through Next's optimizer,
+ * which only fetches allowlisted hosts. Avatars come from a user-settable URL, and a plain <img>
+ * would let anyone who likes a creator's item make the creator's browser hit an arbitrary server
+ * (leaking their IP / read time). A host outside the allowlist, or a broken image, falls back
+ * to the placeholder; a new src (e.g. a grouped notification's newest actor) is retried.
+ */
+function SafeImg({
+  src,
+  alt,
+  className,
+  size,
+}: {
+  src?: string;
+  alt: string;
+  className: string;
+  size: number;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const usable = src && failedSrc !== src ? src : PLACEHOLDER;
+  return (
+    <Image
+      src={usable}
+      alt={alt}
+      width={size}
+      height={size}
+      onError={() => setFailedSrc(src || null)}
+      className={className}
+    />
+  );
+}
+
+/** Instagram-style short time: "now", "5m", "3h", "2d", "4w", then a date. */
+export function timeAgo(value: string | number | Date | undefined): string {
+  if (!value) return "";
+  const t = new Date(value).getTime();
+  if (Number.isNaN(t)) return "";
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return "now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d}d`;
+  const w = Math.floor(d / 7);
+  if (w < 5) return `${w}w`;
+  return new Date(t).toLocaleDateString();
+}
+
+/** Renders the message with @handles in bold, like Instagram's usernames. */
+function MessageText({ text }: { text: string }) {
+  const parts = text.split(/(@[A-Za-z0-9_.-]+)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("@") ? (
+          <span key={i} className="font-semibold text-foreground">
+            {part}
+          </span>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        )
+      )}
+    </>
+  );
+}
 
 const NotificationList = ({
   notif,
@@ -14,91 +87,114 @@ const NotificationList = ({
 }) => {
   const router = useRouter();
 
-  const hasValidLink = notif.link && notif.link !== "#" && notif.link.trim() !== "";
-  const isExternal =
-    notif.link?.includes("/bounties/") || notif.link?.includes("rentprompts.ai");
+  const link: string = typeof notif?.link === "string" ? notif.link : "";
+  const hasValidLink = link && link !== "#" && link !== "/#" && link.trim() !== "";
+  const isExternal = link.includes("/bounties/") || link.includes("rentprompts.ai");
 
   const handleClick = () => {
     if (onClick) onClick();
     if (!hasValidLink) return;
     if (isExternal) {
-      window.open(notif.link, "_blank", "noopener,noreferrer");
+      window.open(link, "_blank", "noopener,noreferrer");
     } else {
-      router.push(notif.link);
+      router.push(link);
     }
   };
 
+  const rawMessage: string = typeof notif?.message === "string" ? notif.message : "";
+  const message =
+    rawMessage.includes("has been REJECTED") || rawMessage.includes("has been rejected")
+      ? rawMessage.replace(/Reason:.*/, "").trim() + " Click here to see the reason."
+      : rawMessage;
+
+  // Grouped notifications ("@a, @b and 5 others liked…") carry the latest actors; older /
+  // system notifications only have `sender`.
+  const actors: Actor[] = Array.isArray(notif?.actors) ? notif.actors : [];
+  const sender = notif?.sender || {};
+  const primary: Actor = actors[0] || {
+    userName: sender.userName,
+    avatar: sender.profileImage,
+  };
+  const secondary: Actor | undefined = actors[1];
+  const profileHref = primary.userName ? `/users/${primary.userName}` : null;
+  const unread = !notif?.read;
+
+  const avatar = (
+    <div className="relative flex-shrink-0 w-11 h-11">
+      {secondary ? (
+        // Two most recent people, overlapped — Instagram's grouped-notification avatar.
+        <>
+          <SafeImg
+            src={secondary.avatar}
+            alt={secondary.userName || "User"}
+            className="absolute top-0 right-0 w-8 h-8 rounded-full object-cover border card-border"
+            size={32}
+          />
+          <SafeImg
+            src={primary.avatar}
+            alt={primary.userName || "User"}
+            className="absolute bottom-0 left-0 w-8 h-8 rounded-full object-cover border-2 border-background"
+            size={32}
+          />
+        </>
+      ) : (
+        <SafeImg
+          src={primary.avatar}
+          alt={primary.userName || "Notification"}
+          className="w-11 h-11 rounded-full object-cover border card-border"
+          size={44}
+        />
+      )}
+    </div>
+  );
+
   return (
     <div
-      key={notif?.id}
       onClick={handleClick}
-      className={`flex gap-2 border-b px-2 py-3 hover:shadow-md cursor-pointer scrollbar-hide transition-all duration-200 text-white`}
+      className={`flex items-center gap-3 border-b px-3 py-3 cursor-pointer transition-colors duration-200 text-white hover:bg-white/5 ${
+        unread ? "bg-indigo-500/10" : ""
+      }`}
     >
-      {/* Sender avatar — stops propagation so clicking avatar goes to profile, not notif link */}
-      {notif.sender.userName ? (
+      {/* Avatar → actor's profile (does not trigger the notification link) */}
+      {profileHref ? (
         <Link
-          prefetch={true}
-          href={`/users/${notif.sender.userName || "#"}`}
-          className="flex items-start gap-3"
+          prefetch={false}
+          href={profileHref}
           onClick={(e) => e.stopPropagation()}
+          className="flex-shrink-0"
         >
-          <div className="relative flex-shrink-0 w-10 h-10">
-            <Image
-              src={
-                notif.sender?.profileImage ||
-                "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp"
-              }
-              alt="Sender"
-              width={40}
-              height={40}
-              className="w-10 h-10 rounded-full object-cover card-border"
-            />
-            {!notif.read && (
-              <span className="absolute top-0 right-0 h-3 w-3 bg-green-400 border-2 border-white rounded-full animate-pulse" />
-            )}
-          </div>
+          {avatar}
         </Link>
       ) : (
-        <div className="relative flex-shrink-0 w-10 h-10">
-          <Image
-            src={
-              notif.sender?.profileImage ||
-              `https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp`
-            }
-            alt="Sender"
-            width={40}
-            height={40}
-            className="w-10 h-10 rounded-full object-cover border card-border"
-          />
-          {!notif.read && (
-            <span className="absolute top-0 right-0 h-3 w-3 bg-green-400 border-2 card-border rounded-full animate-pulse" />
-          )}
-        </div>
+        avatar
       )}
 
-      {/* Notification content */}
-      <div className="flex-grow flex items-start gap-3">
-        <div className="flex-grow">
-          <div
-            className={`text-sm font-medium line-clamp-3 break-all ${
-              notif?.read ? "text-muted-foreground" : "text-muted-foreground"
-            }`}
-          >
-            {notif.message.includes("has been REJECTED") ||
-            notif.message.includes("has been rejected")
-              ? notif.message.replace(/Reason:.*/, "").trim() +
-                " Click here to see the reason."
-              : notif.message}
-          </div>
-          <div
-            className={`text-xs mt-1 ${
-              notif?.read ? "text-indigo-600" : "text-white"
-            }`}
-          >
-            {new Date(notif.createdAt).toLocaleString()}
-          </div>
-        </div>
+      {/* Message + time */}
+      <div className="min-w-0 flex-grow">
+        <p className="text-sm leading-snug text-muted-foreground line-clamp-3 break-words">
+          <MessageText text={message} />{" "}
+          <span className="whitespace-nowrap text-xs text-indigo-300/80">
+            {timeAgo(notif?.createdAt)}
+          </span>
+        </p>
       </div>
+
+      {/* Thumbnail of the item (product cover, app / blog image) */}
+      {notif?.image ? (
+        <SafeImg
+          src={notif.image}
+          alt=""
+          className="w-11 h-11 flex-shrink-0 rounded-md object-cover border card-border"
+          size={44}
+        />
+      ) : null}
+
+      {unread && (
+        <span
+          aria-label="Unread"
+          className="h-2 w-2 flex-shrink-0 rounded-full bg-sky-400"
+        />
+      )}
     </div>
   );
 };

@@ -190,7 +190,7 @@ export const BlogCommentsSection = ({ blogId }: BlogCommentsSectionProps) => {
   const userAvatar = getProfileImageUrl((user as any)?.profileImage);
 
   return (
-    <div ref={sectionRef} className="mt-10 border-t border-border pt-8">
+    <div id="comments" ref={sectionRef} className="scroll-mt-24 mt-10 border-t border-border pt-8">
       <div className="flex items-center gap-3 mb-6">
         <h2 className="text-xl font-bold text-foreground">
           {totalCount} {totalCount === 1 ? "Comment" : "Comments"}

@@ -128,9 +128,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
     const overrideImage = CARD_IMAGES[product.slug];
+    // /productbyslug flattens each image to `{ id, url, sizes }` (getProductBySlug.ts),
+    // so the cover lives at images[0].url. Reading images[0].image.url (the raw Payload
+    // shape) always missed, and every product without an admin-set meta.image was
+    // shared with the placeholder logo. The raw shape is kept as a last resort.
     const firstImage =
       overrideImage ||
       product?.meta?.image?.url ||
+      product?.images?.[0]?.url ||
       product?.images?.[0]?.image?.url ||
       fallbackImage;
 
@@ -170,8 +175,9 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         images: validUrls.map((url) => ({
           url: url.startsWith("/") ? `${baseUrl}${url}` : url,
           alt: `${product?.name || "Product"} image`,
-          width: 1200,
-          height: 630,
+          // Only the placeholder is known to be 1200×630; seller covers are often square,
+          // and a wrong size hint makes Facebook/LinkedIn crop or letterbox the preview.
+          ...(url === fallbackImage ? { width: 1200, height: 630 } : {}),
         })),
       },
 
