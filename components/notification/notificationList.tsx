@@ -199,13 +199,6 @@ const NotificationList = ({
         </p>
       </div>
 
-      {unread && (
-        <span
-          aria-label="Unread"
-          className="h-2 w-2 flex-shrink-0 rounded-full bg-sky-400"
-        />
-      )}
-
       {/* Thumbnail of the item (product cover, app / blog image) — last in the row, like Instagram */}
       {notif?.image ? (
         // Square post thumbnail (the wrapper enforces the shape whatever the source image's
@@ -220,6 +213,14 @@ const NotificationList = ({
           />
         </div>
       ) : null}
+
+      {/* Unread dot in a fixed last column (Facebook-style): the slot is always reserved, so
+          the dots line up down the list whether or not a row has a thumbnail, and read rows'
+          thumbnails stay aligned with unread ones. */}
+      <span
+        aria-label={unread ? "Unread" : undefined}
+        className={`h-2 w-2 flex-shrink-0 rounded-full ${unread ? "bg-sky-400" : ""}`}
+      />
     </div>
   );
 };
