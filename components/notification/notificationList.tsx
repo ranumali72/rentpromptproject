@@ -60,6 +60,14 @@ export function timeAgo(value: string | number | Date | undefined): string {
   return new Date(t).toLocaleDateString();
 }
 
+/** Leading emoji of a social notification ("❤️ @a liked…") — shown as a badge on the avatar. */
+// Written without the `u` flag (tsconfig targets ES5): the social notifications only ever start
+// with one of these, so an explicit list is enough — and safer than a broad emoji class.
+const LEADING_EMOJI = /^(❤️|💬|↩️|⚡|⭐|💰|🎁)\s*/;
+
+/** Long handles (e.g. auto-generated "name-gmail-com-1234") would eat a whole line. */
+const MAX_HANDLE = 18;
+
 /** Renders the message with @handles in bold, like Instagram's usernames. */
 function MessageText({ text }: { text: string }) {
   const parts = text.split(/(@[A-Za-z0-9_.-]+)/g);
@@ -67,8 +75,8 @@ function MessageText({ text }: { text: string }) {
     <>
       {parts.map((part, i) =>
         part.startsWith("@") ? (
-          <span key={i} className="font-semibold text-foreground">
-            {part}
+          <span key={i} title={part} className="font-semibold text-white">
+            {part.length > MAX_HANDLE ? `${part.slice(0, MAX_HANDLE - 1)}…` : part}
           </span>
         ) : (
           <Fragment key={i}>{part}</Fragment>
@@ -102,10 +110,13 @@ const NotificationList = ({
   };
 
   const rawMessage: string = typeof notif?.message === "string" ? notif.message : "";
-  const message =
+  const fullMessage =
     rawMessage.includes("has been REJECTED") || rawMessage.includes("has been rejected")
       ? rawMessage.replace(/Reason:.*/, "").trim() + " Click here to see the reason."
       : rawMessage;
+  const emojiMatch = fullMessage.match(LEADING_EMOJI);
+  const badge = emojiMatch?.[1] || "";
+  const message = emojiMatch ? fullMessage.slice(emojiMatch[0].length) : fullMessage;
 
   // Grouped notifications ("@a, @b and 5 others liked…") carry the latest actors; older /
   // system notifications only have `sender`.
@@ -145,6 +156,15 @@ const NotificationList = ({
           size={44}
         />
       )}
+      {badge && (
+        // What happened (❤️ like, 💬 comment, ⭐ rating, 💰 sale…) — Instagram's avatar badge.
+        <span
+          aria-hidden
+          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-950 text-[11px] leading-none ring-2 ring-indigo-900"
+        >
+          {badge}
+        </span>
+      )}
     </div>
   );
 
@@ -171,7 +191,7 @@ const NotificationList = ({
 
       {/* Message + time */}
       <div className="min-w-0 flex-grow">
-        <p className="text-sm leading-snug text-muted-foreground line-clamp-3 break-words">
+        <p className="text-sm leading-snug text-white/75 line-clamp-3 [overflow-wrap:anywhere]">
           <MessageText text={message} />{" "}
           <span className="whitespace-nowrap text-xs text-indigo-300/80">
             {timeAgo(notif?.createdAt)}
