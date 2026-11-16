@@ -144,7 +144,7 @@ const NotificationList = ({
           <SafeImg
             src={primary.avatar}
             alt={primary.userName || "User"}
-            className="absolute bottom-0 left-0 w-8 h-8 max-w-none rounded-full object-cover ring-2 ring-[#100e24]"
+            className="absolute bottom-0 left-0 w-8 h-8 max-w-none rounded-full object-cover ring-2 ring-indigo-950"
             size={32}
           />
         </>
@@ -160,7 +160,7 @@ const NotificationList = ({
         // What happened (❤️ like, 💬 comment, ⭐ rating, 💰 sale…) — Instagram's avatar badge.
         <span
           aria-hidden
-          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#100e24] text-[11px] leading-none ring-2 ring-[#100e24]"
+          className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-950 text-[11px] leading-none ring-2 ring-indigo-900"
         >
           {badge}
         </span>
@@ -171,8 +171,8 @@ const NotificationList = ({
   return (
     <div
       onClick={handleClick}
-      className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors duration-200 text-white hover:bg-white/[0.06] ${
-        unread ? "bg-indigo-500/[0.08]" : ""
+      className={`flex items-center gap-3 px-4 py-3 border-b border-white/[0.06] cursor-pointer transition-colors duration-200 text-white hover:bg-white/5 ${
+        unread ? "bg-indigo-500/10" : ""
       }`}
     >
       {/* Avatar → actor's profile (does not trigger the notification link) */}
