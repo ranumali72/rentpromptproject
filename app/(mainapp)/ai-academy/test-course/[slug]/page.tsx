@@ -4,25 +4,17 @@ import AcademyNavbar from "@/components/academy/AcademyNavbar";
 import AcademyFooter from "@/components/academy/AcademyFooter";
 import PopularCoursesSlider from "@/components/academy/PopularCoursesSlider";
 import TestimonialsSection from "@/components/academy/testimonials";
-import { generatePageMetadata } from "@/app/utils/metadataforslug";
+import type { Metadata } from "next";
 import TestCourseDetail from "@/components/academy/TestCourseDetail";
 
-export async function generateMetadata(
-  props: {
-    params: Promise<{ slug: string }>;
-  }
-) {
-  const params = await props.params;
-  const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/courses/public/${params?.slug}`;
-  const res = await fetch(apiUrl, { cache: "no-store" });
-  const data = await res.json();
-  const courseData = data?.data;
-  return generatePageMetadata({
-    data: courseData,
-    type: "/ai-academy/course",
-    slug: params.slug,
-  });
-}
+// Test variant of the course page: the real, indexable page is
+// /ai-academy/course/<slug>. Keep this one out of the index rather than
+// canonicalising it to a page it doesn't match (mixed noindex + canonical
+// signals) — and skip the metadata fetch, nothing here needs course data.
+export const metadata: Metadata = {
+  title: "Course preview",
+  robots: { index: false, follow: false },
+};
 
 export default async function TestCoursePage(
   props: {

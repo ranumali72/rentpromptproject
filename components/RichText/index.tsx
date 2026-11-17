@@ -19,9 +19,11 @@ const parseInlineStyle = (styleStr: string): React.CSSProperties => {
 interface RichTextProps {
   className?: string;
   content: any;
+  /** Render authored h1 nodes as h2 (same look) when the page already has its own h1. */
+  demoteH1?: boolean;
 }
 
-const RichText: React.FC<RichTextProps> = ({ className, content }) => {
+const RichText: React.FC<RichTextProps> = ({ className, content, demoteH1 = false }) => {
   if (!content || !content.root || !content.root.children) {
     return <div className={className}>No content available</div>;
   }
@@ -269,7 +271,9 @@ const RichText: React.FC<RichTextProps> = ({ className, content }) => {
             <img
               key={index}
               src={mediaUrl || ""}
-              alt="Blog image"
+              // Uploader-supplied alt text when there is one; empty (decorative)
+              // rather than the same generic "Blog image" on every picture.
+              alt={(typeof node.value === "object" && typeof node.value?.alt === "string" && node.value.alt.trim()) || ""}
               style={{
                 maxWidth: "100%",
                 height: "auto",
@@ -301,7 +305,7 @@ case "h6":
   const headingInline = parseInlineStyle(node.style || "");
   const headingText = node.children?.map((c: any) => c.text || "").join("") || "";
   const headingId = headingText.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-  return React.createElement(HeadingTag, { key: index, id: headingId, style: { ...headingStyles[HeadingTag], ...headingInline, scrollMarginTop: "100px" } }, children);
+  return React.createElement(demoteH1 && HeadingTag === "h1" ? "h2" : HeadingTag, { key: index, id: headingId, style: { ...headingStyles[HeadingTag], ...headingInline, scrollMarginTop: "100px" } }, children);
 
 case "heading":
   // Handle the case where heading type is "heading" with a tag property
@@ -318,7 +322,7 @@ case "heading":
     const headingInline = parseInlineStyle(node.style || "");
     const headingTextFromProp = node.children?.map((c: any) => c.text || "").join("") || "";
     const headingIdFromProp = headingTextFromProp.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-    return React.createElement(HeadingTagFromProp, { key: index, id: headingIdFromProp, style: { ...headingStyles[HeadingTagFromProp], ...headingInline, scrollMarginTop: "100px" } }, children);
+    return React.createElement(demoteH1 && HeadingTagFromProp === "h1" ? "h2" : HeadingTagFromProp, { key: index, id: headingIdFromProp, style: { ...headingStyles[HeadingTagFromProp], ...headingInline, scrollMarginTop: "100px" } }, children);
   }
   return <div key={index}>{children}</div>;
 

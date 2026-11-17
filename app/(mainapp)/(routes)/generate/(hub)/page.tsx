@@ -3,8 +3,8 @@ import Container from "@/components/ui/container";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import GeneratePageContent from "@/components/generate/GeneratePageContent";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
 
 // Invisible structured data describing the generation tool itself (free,
 // web-based, multi-model). Server-rendered, no UI is produced from this.
@@ -40,9 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
       meta?.metaDescription ||
       "Create text, images, videos, music, and 3D models with AI-powered tools at RentPrompts.";
 
-    const canonicalBase = process.env.NEXT_PUBLIC_SERVER_URL || "";
 
-    const canonicalUrl = `${canonicalBase}/${meta?.canonicalURL || "generate"}`;
+
+    const canonicalUrl = cmsCanonicalPath(meta?.canonicalURL, "generate");
 
     const metaImageUrl =
       meta?.metaImage?.url ||

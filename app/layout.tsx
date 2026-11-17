@@ -34,9 +34,10 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(metadataBaseUrl),
   other: { google: "notranslate" },
-  alternates: {
-    canonical: "/",
-  },
+  // No default canonical here: metadata merges shallowly, so a root canonical
+  // of "/" is inherited by every page that doesn't set its own and tells search
+  // engines each of them is a duplicate of the homepage. The homepage and every
+  // indexable route declare their own self-canonical.
   description:
     "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts. Learn with Community and Earn with AI Bounties.",
   twitter: {
@@ -48,6 +49,12 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
+    // Bing Webmaster Tools ownership (also covers Copilot / DuckDuckGo results).
+    // Set BING_SITE_VERIFICATION to the token Bing shows when adding the site;
+    // the tag is omitted while it is unset.
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } }
+      : {}),
   },
   // Only production is indexable. Non-prod deploys (beta/revamp/previews) are
   // marked noindex,nofollow so staging copies never enter any search index.
@@ -212,6 +219,7 @@ export default async function RootLayout({
             __html: jsonLdHtml({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": "https://rentprompts.com/#organization",
               "name": "RentPrompts",
               "url": "https://rentprompts.com/",
               "logo": {
@@ -243,8 +251,10 @@ export default async function RootLayout({
             __html: jsonLdHtml({
               "@context": "https://schema.org/",
               "@type": "WebSite",
+              "@id": "https://rentprompts.com/#website",
               "name": "RentPrompts",
               "url": "https://rentprompts.com/",
+              "publisher": { "@id": "https://rentprompts.com/#organization" },
               "potentialAction": {
                 "@type": "SearchAction",
                 "target": {

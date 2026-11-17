@@ -1,7 +1,16 @@
 import React from 'react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Home, Search } from 'lucide-react'
+
+// Replaces the root layout's "index, follow" and homepage title on 404 pages, so
+// a not-found response never carries a conflicting robots tag or a title that
+// reads like the homepage. (Next also appends its own noindex for 404 status.)
+export const metadata: Metadata = {
+  title: 'Page Not Found',
+  robots: { index: false, follow: false },
+}
 
 export default function NotFound() {
   return (

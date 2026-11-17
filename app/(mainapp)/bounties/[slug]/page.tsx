@@ -355,6 +355,10 @@ const Page = async (props: PageProps) => {
             )}
           </div>
 
+              {/* Title */}
+              <h1 className="text-2xl font-bold leading-snug md:text-3xl md:leading-[1.15] md:tracking-tight lg:text-4xl capitalize break-words text-foreground">
+                {bounty.title as string}
+              </h1>
           <div
             role="heading"
             aria-level={1}

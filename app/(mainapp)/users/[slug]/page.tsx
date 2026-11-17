@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Sparkles } from "lucide-react";
@@ -9,7 +10,6 @@ import ProfileInteractiveSection from "./ProfileStats";
 import ProfileCoverBanner from "./ProfileCoverBanner";
 import Link from "next/link";
 import { getProfileImageUrl } from "@/lib/utils";
-import type { Metadata } from "next";
 import { imageUrl } from "@/app/utils/metadataforslug";
 
 interface PageProps {
@@ -45,6 +45,10 @@ async function fetchData(url: string, options?: RequestInit) {
 }
 
 const DEFAULT_AVATAR_MARKER = "rentprompts_avatar_fixed";
+const NOT_FOUND: Metadata = {
+  title: "Creator not found",
+  robots: { index: false, follow: false },
+};
 
 /**
  * Share card for a creator profile: their name as the title and their cover photo (or, failing
@@ -63,14 +67,17 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`,
     );
   } catch {
-    return { title: "Creator not found" };
+    return NOT_FOUND;
   }
-  if (!u?.id) return { title: "Creator not found" };
+  if (!u?.id) return NOT_FOUND;
 
-  const handle: string = u?.user_name || decodedSlug;
+  const handle: string = u?.canonicalUsername || u?.user_name || decodedSlug;
   const displayName: string = (typeof u?.name === "string" && u.name.trim()) || handle;
+  const profession: string = u?.genInfo?.profession ?? "";
   const title = `${displayName} (@${handle}) on RentPrompts`;
-  const description = `Explore AI apps, prompts, products and blogs by ${displayName} (@${handle}) on RentPrompts.`;
+  const description = `${displayName} is a creator on RentPrompts${
+    profession ? ` (${profession})` : ""
+  }. Browse their approved AI apps, products, blog posts, courses and bounties.`;
 
   if (process.env.SERVER_ENV !== "prod") return { title, description };
 
@@ -87,12 +94,12 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: `https://rentprompts.com${path}`,
-      siteName: "Rentprompts.com",
+      url: path,
+      siteName: "RentPrompts",
       type: "profile",
       // No picture of their own → the site's default card. It must be named explicitly: an
       // openGraph object without `images` replaces the root one and leaves no og:image at all.
-      images: [image || "/opengraph-image.png"],
+      images: [{ url: image || "/opengraph-image.png", alt: displayName }],
     },
     twitter: {
       // Only a square avatar uses the small card; a cover photo or the wide default card

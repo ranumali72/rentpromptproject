@@ -28,11 +28,12 @@ import StarRating from "@/components/RatingStar";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
 import MobileStickyCtaBar, { CtaPriceLabel, effectiveProductPrice } from "@/components/MobileStickyCta";
 import DescriptionToggle from "./DescriptionToggle";
+import FaqAccordion from "./FaqAccordion";
+import { EBOOK_FAQS } from "@/lib/faq";
 
 // Below-the-fold / interaction-triggered — no first-paint benefit from SSR.
 const ProductShareButton = dynamic(() => import("./ProductShareButton"), { ssr: false });
 const ProductCommentsSection = dynamic(() => import("./ProductCommentsSection"), { ssr: false });
-const FAQSection = dynamic(() => import("./FAQSection"), { ssr: false });
 
 // The generated Product type predates these fields — cast locally instead of hand-editing it.
 type EbookExtras = {
@@ -56,33 +57,6 @@ type RelatedProduct = {
   user_name?: string;
   images?: { url?: string; sizes?: { thumbnail?: string; card?: string } }[];
 };
-
-const EBOOK_FAQS = [
-  {
-    question: "What format will I get?",
-    answer:
-      "Downloadable PDF, EPUB, or ZIP file — available instantly once your purchase is confirmed.",
-  },
-  {
-    question: "How do I access my purchase?",
-    answer:
-      "Once your purchase is confirmed, the file becomes available from your account — no separate download link needed.",
-  },
-  {
-    question: "Can I use it on multiple devices?",
-    answer: "Yes — download the file to any device you use. There's no device limit.",
-  },
-  {
-    question: "Is checkout secure?",
-    answer: "Yes, all purchases go through a secure checkout flow.",
-  },
-  {
-    // Must match /refundpolicy: no unconditional refund promise.
-    question: "What if something's wrong with my purchase?",
-    answer:
-      "Contact support and we'll help sort it out. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it.",
-  },
-];
 
 // Module-level so it keeps a stable identity — an inline definition here would remount on every re-render.
 const CoinIcon = ({ size = 24, className = "" }: { size?: number; className?: string }) => (
@@ -1064,12 +1038,9 @@ const EbookProductDetailsClient = ({
                   <ProductCommentsSection productId={product.id} user={user} />
                 </ScrollAnimations>
 
-                {/* FAQ */}
-                <ScrollAnimations animation="slideUp" delay={300}>
-                  <div>
-                    <FAQSection faqs={EBOOK_FAQS} />
-                  </div>
-                </ScrollAnimations>
+                {/* FAQ — static e-book list (lib/faq.ts, also the source of the page's FAQPage
+                    JSON-LD). Server-rendered: answers are in the initial HTML. */}
+                <FaqAccordion faqs={EBOOK_FAQS} />
 
                 <EbookRelatedList
                   items={relatedItems}

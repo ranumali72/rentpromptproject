@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import PromptDebuggerLanding from "@/components/game/promptDebugger/PromptDebuggerLanding"
 import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
+import { SITE_URL } from "@/lib/seo/metadata"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Project-standard pattern (see say-what-you-see/page.tsx): CMS-driven SEO

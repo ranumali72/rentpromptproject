@@ -1,10 +1,12 @@
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import fetchUser from "../../fetchUser";
 import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 import { fetchInitialMarketplaceLists } from "@/components/ui/fetchInitialMarketplaceLists";
 
@@ -47,6 +49,69 @@ function decodeSlugSegment(segment: string): string {
   }
 }
 
+// The marketplace filter builds category URLs from the value with whitespace
+// turned into hyphens (slugifyCategoryValue in components/ui/rentplace.tsx).
+const categoryKey = (value: string) => value.trim().replace(/\s+/g, "-");
+
+/**
+ * value → editor-written label for every category in the CMS taxonomy (the
+ * public category collection). null when the lookup fails, in which case the
+ * page falls back to slug-derived names rather than 404ing real categories.
+ */
+const fetchCategoryLabels = cache(async (): Promise<Map<string, string> | null> => {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/category?limit=0&depth=0`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const labels = new Map<string, string>();
+    for (const doc of data?.docs ?? []) {
+      if (typeof doc?.value !== "string" || !doc.value) continue;
+      const label = (typeof doc.label === "string" && doc.label.trim()) || doc.value;
+      labels.set(doc.value, label);
+      labels.set(categoryKey(doc.value), label);
+    }
+    return labels;
+  } catch {
+    return null;
+  }
+});
+
+/** "self-help" → "Self Help": only used when the taxonomy lookup is unavailable. */
+const titleCaseSlug = (value: string) =>
+  value
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+const joinNames = (names: string[]) =>
+  names.length > 1
+    ? names.slice(0, -1).join(", ") + " & " + names[names.length - 1]
+    : names[0];
+
+async function resolveCategories(rawSlug: string) {
+  const labels = await fetchCategoryLabels();
+  // A real category value can itself contain "&" ("business-&-marketing", listed
+  // in the sitemap as business-%26-marketing), so try the whole slug first.
+  const whole = decodeSlugSegment(rawSlug);
+  // Otherwise multiple categories are joined with "&". Decode each segment so the
+  // real value (e.g. "AI/ML" from "AI%2FML") is used for filtering and display.
+  const categories = labels?.has(whole)
+    ? [whole]
+    : rawSlug.split("&").map(decodeSlugSegment);
+  // Only meaningful when the lookup succeeded.
+  const unknown = labels ? categories.some((c) => !labels.has(c)) : false;
+  const names = categories.map((c) => labels?.get(c) ?? titleCaseSlug(c));
+  return {
+    categories,
+    unknown,
+    categoryName: joinNames(names),
+    isCombination: categories.length > 1,
+  };
+}
+
 interface CategoryPageProps {
   params: Promise<{
     slug: string;
@@ -56,33 +121,30 @@ interface CategoryPageProps {
 
 export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
   const params = await props.params;
-  const meta = await fetchSeoData("marketplace");
+  const [meta, { categories, unknown, categoryName, isCombination }] = await Promise.all([
+    fetchSeoData("marketplace"),
+    resolveCategories(params.slug),
+  ]);
+
+  // Not a category: the page renders the 404 view. The route sits under the
+  // marketplace loading.tsx, so the status can't change once streaming starts —
+  // noindex is what keeps it out of the index.
+  if (unknown) {
+    return { title: "Category not found", robots: { index: false, follow: false } };
+  }
+
   const imageUrl =
     typeof meta?.metaImage === "string"
       ? meta.metaImage
       : meta?.metaImage?.url ||
         "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-  // Parse multiple categories from slug (separated by &). Decode each segment so
-  // percent-encoded characters (e.g. %2F → "/" in "ai%2Fml") render as real text
-  // in the title/description instead of leaking the raw "AI%2FML".
-  const categories = params.slug.split('&').map(decodeSlugSegment);
-
-  // Format category names for display (convert slug to title case)
-  const categoryNames = categories.map(cat =>
-    cat.split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
-  );
-
-  const categoryName = categoryNames.length > 1 
-    ? categoryNames.slice(0, -1).join(', ') + ' & ' + categoryNames[categoryNames.length - 1]
-    : categoryNames[0];
-
   const categoryTitle = `${categoryName} - AI Apps & Products | Rentprompts`;
-  const categoryDescription = categoryNames.length > 1
-    ? `Discover premium AI apps, prompts, and digital products across ${categoryName.toLowerCase()}. Browse our curated collection of tools and assets.`
-    : `Discover premium ${categoryName} AI apps, prompts, and digital products. Browse our curated collection of ${categoryName.toLowerCase()} tools and assets.`;
+  const categoryDescription = isCombination
+    ? `Discover AI apps, prompts, and digital products across ${categoryName} on RentPrompts.`
+    : `Discover ${categoryName} AI apps, prompts, and digital products on RentPrompts, from creators across the marketplace.`;
+  // Same encoding as the sitemap entry for this category.
+  const path = `/marketplace/category/${encodeURIComponent(categories[0])}`;
 
   if (process.env.SERVER_ENV === "prod") {
     return {
@@ -94,20 +156,24 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
         (typeof meta?.metaKeywords === "string"
           ? meta.metaKeywords.split(",").map((k) => k.trim())
           : meta?.metaKeywords) || "",
-      alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace/category/${params.slug}`,
-      },
+      // Combinations ("a&b") are filter states of the single-category pages,
+      // which are the ones listed in the sitemap: follow their links, but keep
+      // the unbounded set of combinations out of the index.
+      ...(isCombination
+        ? { robots: { index: false, follow: true } }
+        : {
+            alternates: { canonical: path },
+            robots: { index: true, follow: true },
+          }),
       openGraph: {
         title: categoryTitle,
         description: categoryDescription,
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace/category/${params.slug}`,
-        siteName: "Rentprompts",
+        ...(isCombination ? {} : { url: path }),
+        siteName: "RentPrompts",
         images: [
           {
             url: imageUrl,
             alt: `${categoryName} Category Banner`,
-            width: 1200,
-            height: 630,
           },
         ],
       },
@@ -125,10 +191,6 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: {
-        index: true,
-        follow: true,
-      },
     };
   } else {
     return {};
@@ -137,31 +199,21 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
 
 export default async function CategoryPage(props: CategoryPageProps) {
   const params = await props.params;
-  const user = await fetchUser();
+  const [user, { categories, unknown, categoryName }] = await Promise.all([
+    fetchUser(),
+    resolveCategories(params.slug),
+  ]);
+  if (unknown) notFound();
 
-  // Parse multiple categories from slug (separated by &), decoding each segment
-  // so the real category value (e.g. "ai/ml") is used for filtering and display.
-  const categories = params.slug.split('&').map(decodeSlugSegment);
   const initialCategory = categories.length === 1 ? categories[0] : categories;
-
-  // Human-readable category name (mirrors generateMetadata)
-  const categoryNames = categories.map((cat) =>
-    cat
-      .split('-')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
-  );
-  const categoryName =
-    categoryNames.length > 1
-      ? categoryNames.slice(0, -1).join(', ') +
-        ' & ' +
-        categoryNames[categoryNames.length - 1]
-      : categoryNames[0];
 
   const breadcrumbItems = [
     { name: 'Home', href: '/' },
     { name: 'Marketplace', href: '/marketplace' },
-    { name: categoryName, href: `/marketplace/category/${params.slug}` },
+    {
+      name: categoryName,
+      href: `/marketplace/category/${categories.map(encodeURIComponent).join('&')}`,
+    },
   ];
 
   const breadcrumbJsonLd = {
@@ -171,7 +223,7 @@ export default async function CategoryPage(props: CategoryPageProps) {
       '@type': 'ListItem',
       position: i + 1,
       name: item.name,
-      item: `https://rentprompts.com${item.href}`,
+      item: `${SITE_URL}${item.href === '/' ? '' : item.href}`,
     })),
   };
 
@@ -187,9 +239,8 @@ export default async function CategoryPage(props: CategoryPageProps) {
         {categoryName} — AI Apps, Prompts &amp; Digital Products
       </h1>
       <p className="sr-only">
-        Discover premium {categoryName} AI apps, prompts and digital products on
-        RentPrompts. Browse a curated collection of {categoryName.toLowerCase()}{' '}
-        tools and assets.
+        Discover {categoryName} AI apps, prompts and digital products on
+        RentPrompts, from creators across the marketplace.
       </p>
 
       <Breadcrumbs items={breadcrumbItems} />

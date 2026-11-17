@@ -11,6 +11,7 @@ import CrawlableLinks, {
 import { fetchInitialMarketplaceLists } from "@/components/ui/fetchInitialMarketplaceLists";
 
 import { RentPlace } from "./page.islands";
+import { cmsCanonicalPath } from "@/lib/seo/metadata";
 
 type MarketplaceSearchParams = Record<string, string | string[] | undefined>;
 
@@ -82,9 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
           ? meta.metaKeywords.split(",").map((k) => k.trim())
           : meta?.metaKeywords) || "",
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "marketplace"
-        }`,
+        canonical: cmsCanonicalPath(meta?.canonicalURL, "marketplace"),
       },
       openGraph: {
         title:
@@ -93,9 +92,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "The ultimate platform for AI engineers, and creative minds to buy, sell, and monetize AI prompts and applications effortlessly.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "marketplace"
-        }`,
+        url: cmsCanonicalPath(meta?.canonicalURL, "marketplace"),
         siteName: "Rentprompts",
         images: [
           {

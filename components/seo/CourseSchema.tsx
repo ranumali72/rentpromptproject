@@ -4,7 +4,10 @@
  * The course UI is a client component, so this emits the structured data in the
  * server HTML. `offers` is intentionally omitted: course prices are stored without
  * a confirmed display currency, and a price/currency mismatch causes Google to
- * reject the rich result. `aggregateRating` is only emitted when real reviews exist.
+ * reject the rich result. `aggregateRating` is also omitted: `rating` /
+ * `reviewsCount` are admin-typed CMS fields defaulting to 4.8 / 1024, not
+ * computed from review records, so they can't be presented as genuine reviews.
+ * Re-add it only once it is backed by real review data.
  */
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
@@ -39,8 +42,6 @@ export default function CourseSchema({ course }: { course: CourseLike }) {
     imgUrl(course.thumbnail) ??
     imgUrl(course.courseThumbnailImage) ??
     imgUrl(course.bannerImage);
-  const rating = Number(course.rating);
-  const reviews = Number(course.reviewsCount);
 
   const courseJsonLd: Record<string, any> = {
     "@context": "https://schema.org",
@@ -56,15 +57,6 @@ export default function CourseSchema({ course }: { course: CourseLike }) {
     ...(image ? { image } : {}),
     ...(course.instructor?.name
       ? { instructor: { "@type": "Person", name: course.instructor.name } }
-      : {}),
-    ...(rating > 0 && reviews > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: rating,
-            reviewCount: reviews,
-          },
-        }
       : {}),
   };
 

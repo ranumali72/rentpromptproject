@@ -4,6 +4,11 @@ import "../globals.css";
 // import { Toaster } from 'sonner'
 import { SidebarComponent } from "@/components/ui/Dsidebar";
 
+// Authenticated area — never indexable (robots.txt also disallows /dashboard).
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
 export default async function DashboardLayout({
   children,
 }: {
