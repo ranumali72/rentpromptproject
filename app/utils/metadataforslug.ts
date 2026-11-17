@@ -10,6 +10,18 @@ const SITE_URL = "https://rentprompts.com";
 // Google truncates near 160; leave room for the ellipsis.
 const META_DESCRIPTION_MAX = 155;
 
+/**
+ * A usable image URL from an upload field in any of the shapes the APIs return: a URL string,
+ * a populated `{ url }` doc, or — at depth 0 — a bare media id, which is NOT a URL and must be
+ * skipped (it would otherwise be emitted as og:image="6650ab…").
+ */
+export function imageUrl(v: unknown): string | undefined {
+  const s = typeof v === "string" ? v : (v as { url?: unknown } | null)?.url;
+  if (typeof s !== "string") return undefined;
+  const t = s.trim();
+  return /^https?:\/\//i.test(t) || t.startsWith("/") ? t : undefined;
+}
+
 export async function generatePageMetadata({
   data,
   type,
@@ -27,17 +39,28 @@ export async function generatePageMetadata({
     };
   }
   try {
+    // Each content type keeps its cover in a different field; the first real one wins and the
+    // brand banner is only used when the item truly has no image of its own.
     const img =
-      data?.meta?.image?.url ||
-      data?.images?.[0]?.image?.url ||
+      imageUrl(data?.meta?.image) ||
+      imageUrl(data?.images?.[0]?.image) ||
       // Some slug APIs flatten images to `{ url }` (see product page) — accept both shapes.
-      data?.images?.[0]?.url ||
+      imageUrl(data?.images?.[0]) ||
+      // AI models (/generate/{image,video,audio,text}/[slug]) — flattened to a URL string by
+      // /api/models/getBySlug.
+      imageUrl(data?.modelImage) ||
+      // Courses / workshops (/api/courses/public, /api/workshops/public/by-slug).
+      imageUrl(data?.courseThumbnailImage) ||
+      imageUrl(data?.thumbnail) ||
+      imageUrl(data?.bannerImage) ||
       FALLBACK_BLOG_IMAGE;
 
-    // Canonicalise on the resolved slug, not the request slug (case/history).
+    // Canonicalise on the resolved slug, not the request slug (case/history). Callers pass
+    // `type` both as "ai-apps" and "/ai-academy/course" — strip slashes so the URL never
+    // becomes "https://rentprompts.com//ai-academy/...".
     const canonicalSlug =
       (typeof data?.slug === "string" && data.slug) || slug;
-    const path = `/${type}/${encodeURIComponent(canonicalSlug)}`;
+    const path = `/${type.replace(/^\/+|\/+$/g, "")}/${encodeURIComponent(canonicalSlug)}`;
     const url = `${SITE_URL}${path}`;
 
     // Omit the key entirely so the layout default applies (was a literal " ").

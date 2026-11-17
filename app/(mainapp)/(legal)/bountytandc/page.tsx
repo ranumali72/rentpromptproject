@@ -11,6 +11,8 @@ export const metadata: Metadata = {
       "Escrow, milestone-by-milestone payouts, and dispute resolution rules for the RentPrompts Bounty Program.",
     url: "/bountytandc",
     type: "article",
+    // An openGraph object replaces the root one, so the default card must be named here.
+    images: ["/opengraph-image.png"],
   },
 };
 
