@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 // ── Above-fold: static imports (render immediately as server HTML) ──────────
 import Hero from "@/components/home/hero";
 import { BentoGridSecond } from "@/components/home/FeaturesSection";
@@ -8,6 +8,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import ExploreTabsSection from "@/components/home/ExploreTabsSection";
 import SignupDiscountBanner from "@/components/home/SignupDiscountBanner";
 import TopEarnerWidget from "@/components/home/TopEarnerWidget";
+import { cmsCanonicalPath } from "@/lib/seo/metadata";
 
 // ── Below-fold: client-only, code-split sections with loading skeletons.
 // Declared in ./page.islands because `dynamic(..., { ssr: false })` must live in a
@@ -142,8 +143,8 @@ export async function generateMetadata(): Promise<Metadata> {
     const fallbackImage =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
-    // Only enable metadata in PRODUCTION
-    const isProd = process.env.SERVER_ENV === "prod";
+    // Full metadata on production, and on beta with SEO_PREVIEW=true (robots stay noindex there).
+    const isProd = seoMetadataOn();
 
     if (!isProd) {
       // Return minimal, safe metadata (no dynamic elements)
@@ -152,6 +153,10 @@ export async function generateMetadata(): Promise<Metadata> {
         description: fallbackDesc,
       };
     }
+
+    // Same rule as every other page: a root-relative path resolved against
+    // metadataBase; a CMS value on another host is ignored.
+    const canonical = cmsCanonicalPath(meta?.canonicalURL, "/");
 
     return {
       title: {
@@ -166,13 +171,13 @@ export async function generateMetadata(): Promise<Metadata> {
           : [],
 
       alternates: {
-        canonical: meta?.canonicalURL || "https://rentprompts.com/",
+        canonical,
       },
 
       openGraph: {
         title: meta?.metaTitle || fallbackTitle,
         description: meta?.metaDescription || fallbackDesc,
-        url: meta?.canonicalURL || "https://rentprompts.com/",
+        url: canonical,
         siteName: meta?.ogSiteName || "Rentprompts",
         images: [
           {
@@ -194,10 +199,7 @@ export async function generateMetadata(): Promise<Metadata> {
         site: meta?.twitterSite || "@rentprompts",
       },
 
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: indexRobots(),
     };
   } catch (error) {
     console.error("Metadata generation error:", error);
@@ -207,7 +209,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Rentprompts | Generative AI Marketplace",
       description:
         "Create, Explore and Monetize AI Apps. Generate and Sell Assets, Images, Audio, Video and Prompts.",
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     };
   }
 }
@@ -215,6 +217,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const Home = () => {
   return (
     <>
+      {/* The visible hero is not rendered on this page and the one remaining
+          <h1> lives in a client-only (ssr:false) island, so without this the
+          server HTML has no top-level heading. Same text as the page <title>. */}
+      <h1 className="sr-only">One Platform to Learn, Create &amp; Earn with AI</h1>
       <div className="mt-3 md:mt-5 mb-[38px] md:mb-14 w-full space-y-4">
         <div className="relative space-y-4">
 

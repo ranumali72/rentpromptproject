@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { Mail, Clock, CheckCircle } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Delete Your RentPrompts Account",
+  description:
+    "How to request deletion of your RentPrompts account and associated data: the steps to follow and what to expect.",
+  alternates: { canonical: "/delete-account" },
+};
 
 const DeleteAccountPage = () => {
   return (

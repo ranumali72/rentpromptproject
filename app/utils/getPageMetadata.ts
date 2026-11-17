@@ -1,9 +1,17 @@
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import type { Metadata } from "next";
 import { imageUrl } from "@/app/utils/metadataforslug";
+import { cmsCanonicalPath } from "@/lib/seo/metadata";
 
 const FALLBACK_IMAGE =
   "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+
+// Same rule as the root layout: only the production deploy is indexable, so a
+// staging copy of a page can't be indexed via a stray link.
+const ROBOTS: Metadata["robots"] =
+  process.env.SERVER_ENV === "prod"
+    ? { index: true, follow: true }
+    : { index: false, follow: false };
 
 /**
  * Fetches dynamic SEO metadata for a given slug from Payload CMS.
@@ -43,15 +51,8 @@ export async function getPageMetadata(
           .join(", ")
       : "AI prompts, AI apps, Rentprompts, Generative AI";
 
-    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
-    let canonical = "";
-    if (meta?.canonicalURL) {
-      canonical = `${baseServerUrl}/${meta.canonicalURL}`.trim();
-    } else if (pathname) {
-      canonical = `${baseServerUrl}${pathname}`.trim();
-    } else {
-      canonical = `${baseServerUrl}/${slug}`.trim();
-    }
+    // Root-relative, resolved against metadataBase; a CMS canonical wins.
+    const canonical = cmsCanonicalPath(meta?.canonicalURL, pathname || slug);
 
     return {
       title: finalTitle,
@@ -85,12 +86,11 @@ export async function getPageMetadata(
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: { index: true, follow: true },
+      robots: ROBOTS,
     };
   } catch (err) {
     console.error("Error fetching SEO metadata:", err);
-    const baseServerUrl = process.env.NEXT_PUBLIC_SERVER_URL || "https://rentprompts.com";
-    const canonical = `${baseServerUrl}${pathname || "/" + slug}`;
+    const canonical = cmsCanonicalPath(undefined, pathname || slug);
     return {
       title: defaultTitle || "Rentprompts | Generative AI Marketplace",
       description:
@@ -99,6 +99,7 @@ export async function getPageMetadata(
       alternates: {
         canonical,
       },
+      robots: ROBOTS,
     };
   }
 }

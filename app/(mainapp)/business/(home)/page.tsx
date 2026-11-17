@@ -11,6 +11,7 @@ import CtaButton from "../_components/CtaButton";
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   // NOTE: no "| RentPrompts" suffix here — getPageMetadata returns a plain title
@@ -24,7 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
 
 // Invisible structured data: the enterprise offering as a Service. Server-rendered,
 // produces no UI.

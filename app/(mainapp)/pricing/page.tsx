@@ -1,12 +1,12 @@
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import PricingPage from "@/components/Price/pricingPage";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export async function generateMetadata() {
   return await getPageMetadata("pricing");
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
 
 // Invisible structured data: the pricing tiers as an OfferCatalog. Tier names +
 // descriptions only (no prices — those are Joule-based and computed dynamically

@@ -3,6 +3,8 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
 
 import { AiGamesHub } from "./page.islands";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Mirrors the project-standard pattern (see bounties/marketplace): CMS-driven SEO
 // with strong fallbacks, an ABSOLUTE title (bypasses the root "%s | RentPrompts"
@@ -17,9 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
     "Play free AI games on RentPrompts: take on image prompt challenges, battle head-to-head in prompt arenas, remix community prompts, and climb the global leaderboard to earn joules and rank up."
   const fallbackImage =
     "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"
-  const canonical = `${process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"}/${meta?.canonicalURL || "ai-games"}`
+  const canonical = cmsCanonicalPath(meta?.canonicalURL, "ai-games")
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -57,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     }
   }
 
@@ -71,7 +73,6 @@ export async function generateMetadata(): Promise<Metadata> {
 // Build server-rendered structured data so crawlers/AI engines understand the
 // page as a collection of playable AI games (the interactive grid is hydrated
 // client-side, but these signals are always in the initial HTML).
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 
 const games = [
   {
@@ -127,6 +128,9 @@ export default function AiGamesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(collectionJsonLd) }}
       />
+      {/* The hub below renders only in the browser; this is the page's one <h1> for crawlers
+          and screen readers. Its visible twin in AiGamesHub is a styled <p>. */}
+      <h1 className="sr-only">AI Games Hub — Play Free, Compete and Earn</h1>
       <AiGamesHub />
     </>
   )

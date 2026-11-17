@@ -14,12 +14,14 @@ interface BlogPostSchemaProps {
   slug: string;
   /** Featured image URL */
   image: string;
-  /** Publication date in ISO 8601 format (YYYY-MM-DD) */
-  datePublished: string;
-  /** Last modified date in ISO 8601 format (YYYY-MM-DD) */
+  /** Publication date in ISO 8601 format (YYYY-MM-DD). Omitted when unknown. */
+  datePublished?: string;
+  /** Last modified date in ISO 8601 format. Only pass a real, content-edit date. */
   dateModified?: string;
   /** Author name (optional, defaults to RentPrompts organization) */
   author?: string;
+  /** Root-relative path of the author's public profile, e.g. "/users/jane". */
+  authorUrl?: string;
   /** Short description of the blog content */
   description?: string;
 }
@@ -31,6 +33,7 @@ const BlogPostSchema: React.FC<BlogPostSchemaProps> = ({
   datePublished,
   dateModified,
   author,
+  authorUrl,
   description,
 }) => {
   const baseUrl = "https://rentprompts.com";
@@ -45,10 +48,15 @@ const BlogPostSchema: React.FC<BlogPostSchemaProps> = ({
     },
     "headline": title,
     "image": image,
-    "author": {
-      "@type": author ? "Person" : "Organization",
-      "name": author || "RentPrompts"
-    },
+    "author": author
+      ? {
+          "@type": "Person",
+          "name": author,
+          // Ties the byline to the creator's public profile, which shows the
+          // same name, so the post is attributable to a real person.
+          ...(authorUrl && { "url": `${baseUrl}${authorUrl}` })
+        }
+      : { "@type": "Organization", "name": "RentPrompts", "url": baseUrl },
     "publisher": {
       "@type": "Organization",
       "name": "RentPrompts",
@@ -57,8 +65,8 @@ const BlogPostSchema: React.FC<BlogPostSchemaProps> = ({
         "url": `${baseUrl}/meta-logo.jpg`
       }
     },
-    "datePublished": datePublished,
-    "dateModified": dateModified || datePublished,
+    ...(datePublished && { "datePublished": datePublished }),
+    ...(dateModified && { "dateModified": dateModified }),
     ...(description && { "description": description })
   };
 

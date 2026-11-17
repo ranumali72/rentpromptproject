@@ -1,10 +1,11 @@
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import type { Metadata } from "next"
 
 import DailyChallengeLanding from "@/components/game/DailyChallengeLanding"
 import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
+import { SITE_URL } from "@/lib/seo/metadata"
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Project-standard pattern (mirrors ai-games/say-what-you-see/page.tsx):
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"
   const canonical = `${SITE_URL}/${meta?.canonicalURL || "ai-games/daily-challenge"}`
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -59,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     }
   }
 

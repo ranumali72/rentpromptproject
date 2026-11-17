@@ -601,11 +601,12 @@ const WorkshopDetail = ({ params, initialWorkshop = null }: WorkshopDetailProps)
             </div>
 
             {/* Title */}
-            <h1
-              className="font-black text-white leading-[1.1] tracking-tight"
+            {/* Never displayed (inside .hidden); not an <h1> so the hero's is the only one. */}
+            <p
+              className="heading-1 font-black text-white leading-[1.1] tracking-tight"
             >
               {workshopData.title}
-            </h1>
+            </p>
 
             {/* Subtitle / Short Description */}
             {/* <p className="text-white/60 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed font-medium">

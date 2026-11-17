@@ -555,7 +555,7 @@ const page = () => {
             </li>
           </ul>
 
-          <h1 className="text-3xl font-bold mb-4">AI world Asset Policies:</h1>
+          <h2 className="heading-1 text-3xl font-bold mb-4 max-[768px]:!text-[1.875rem]">AI world Asset Policies:</h2>
           <h2 className="text-2xl font-semibold mb-2 pl-4 text-card-foreground">1. Purpose</h2>
           <p className="pl-8 mb-4">
             1.1. The purpose of this AI World Asset Policy is to establish

@@ -32,12 +32,16 @@ export default function WorkshopHeroC({
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 relative z-10">
 
+        {/* One <h1> for every screen size (crawlers + screen readers); the mobile and desktop
+            titles below are its visual twins, so they are aria-hidden styled text. */}
+        <h1 className="sr-only">{workshopData.title}</h1>
+
         {/* ── Mobile layout: stacked ── */}
         <div className="flex flex-col gap-5 lg:hidden">
           <HeroBadges dateTime={workshopData.dateTime} duration={workshopData.duration} />
-          <h1 className="font-black text-white leading-[1.08] tracking-tight">
+          <p aria-hidden="true" className="heading-1 font-black text-white leading-[1.08] tracking-tight max-[768px]:!text-[1.875rem]">
             {workshopData.title}
-          </h1>
+          </p>
           <WorkshopDemoPlayer videoUrl={videoUrl} thumbnailUrl={thumbnailUrl} imageSizes="100vw" />
           <p className="text-white/55 text-base leading-relaxed">{workshopData.subtitle}</p>
           <div className="flex flex-col gap-3">
@@ -55,9 +59,10 @@ export default function WorkshopHeroC({
             <HeroBadges dateTime={workshopData.dateTime} duration={workshopData.duration} />
 
             {/* 2. Title */}
-            <h1 className="font-black text-white leading-[1.06] tracking-tight text-[clamp(2rem,3.5vw,3.5rem)]">
+            {/* Visual title (desktop); the page's <h1> is the sr-only one above. heading-1 keeps the h1 look. */}
+            <p aria-hidden="true" className="heading-1 font-black text-white leading-[1.06] tracking-tight text-[clamp(2rem,3.5vw,3.5rem)]">
               {workshopData.title}
-            </h1>
+            </p>
 
             {/* 3. Subtitle */}
             <p className="text-white/55 text-lg leading-relaxed max-w-lg">

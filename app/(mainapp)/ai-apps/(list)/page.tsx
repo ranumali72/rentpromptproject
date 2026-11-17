@@ -1,4 +1,5 @@
 import Container from "@/components/ui/container";
+import { seoMetadataOn } from "@/lib/seo/env";
 import { Metadata } from "next";
 import fetchUser from "@/app/(mainapp)/marketplace/fetchUser";
 import DynamicSquareBackground from "@/components/landingWiget";
@@ -6,7 +7,7 @@ import DynamicSquareBackground from "@/components/landingWiget";
 
 import { RentPageClient, Loader } from "./page.islands";
 export const metadata: Metadata =
-  process.env.SERVER_ENV === "prod"
+  seoMetadataOn()
     ? {
          title: {
           absolute: "Explore Top Generative AI Apps | Rentprompts",

@@ -17,6 +17,8 @@ import StickyHeader from "./StickyHeader";
 import { Product, User } from "@/server/payload-types";
 
 import ScrollAnimations from "./ScrollAnimations";
+import FaqAccordion from "./FaqAccordion";
+import { productFaqs } from "@/lib/faq";
 import { getRelativeTime } from "@/lib/getRelativeTime";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
@@ -625,10 +627,9 @@ const ProductDetailsClient = ({
                   </div>
                 </ScrollAnimations>
 
-                {/* FAQ */}
-                {/* <ScrollAnimations animation="slideUp" delay={500}>
-                <FAQSection />
-              </ScrollAnimations> */}
+                {/* FAQ — static, same questions for every (non-e-book) product (lib/faq.ts) */}
+                <FaqAccordion faqs={productFaqs(product?.name)} />
+
               </div>
 
               {/* Right Column - Sidebar */}
