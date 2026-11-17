@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildDetailMetadata,
+  imageUrl,
   normalizeSegment,
   stripHtml,
   META_DESCRIPTION_MAX,
@@ -100,4 +101,24 @@ test("no staging or local hosts appear in generated metadata", () => {
 test("stripHtml: empty input, entities, whitespace", () => {
   assert.equal(stripHtml(""), "");
   assert.equal(stripHtml("<p>a</p>\n\n<p>b&nbsp;&lt;c&gt;</p>"), "a b <c>");
+});
+
+test("og image: models, courses and flattened images use their own cover, not the banner", () => {
+  const img = (data) => build({ data: { ...app, ...data } }).openGraph.images[0].url;
+  assert.equal(img({ modelImage: "https://cdn.example/model.webp" }), "https://cdn.example/model.webp");
+  assert.equal(img({ courseThumbnailImage: { url: "https://cdn.example/c.webp" } }), "https://cdn.example/c.webp");
+  assert.equal(img({ images: [{ url: "https://cdn.example/flat.webp" }] }), "https://cdn.example/flat.webp");
+});
+
+test("og image: a bare media id (depth 0) is skipped, never emitted as a URL", () => {
+  const m = build({ data: { ...app, meta: { image: "6650ab12cd34ef5678901234" }, bannerImage: "/b.png" } });
+  assert.equal(m.openGraph.images[0].url, "/b.png");
+});
+
+test("imageUrl accepts URL strings and { url } docs only", () => {
+  assert.equal(imageUrl(" https://x.test/a.png "), "https://x.test/a.png");
+  assert.equal(imageUrl({ url: "/a.png" }), "/a.png");
+  assert.equal(imageUrl("6650ab12cd34ef5678901234"), undefined);
+  assert.equal(imageUrl(null), undefined);
+  assert.equal(imageUrl({ url: 42 }), undefined);
 });
