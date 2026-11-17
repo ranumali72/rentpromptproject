@@ -1,4 +1,5 @@
 import { Suspense, cache } from "react";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import fetchUser from "../../fetchUser";
@@ -146,7 +147,7 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
   // Same encoding as the sitemap entry for this category.
   const path = `/marketplace/category/${encodeURIComponent(categories[0])}`;
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute: categoryTitle,
@@ -163,7 +164,7 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
         ? { robots: { index: false, follow: true } }
         : {
             alternates: { canonical: path },
-            robots: { index: true, follow: true },
+            robots: indexRobots(),
           }),
       openGraph: {
         title: categoryTitle,

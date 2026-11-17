@@ -1,3 +1,4 @@
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import type { Metadata } from "next"
 
 import PromptDebuggerLanding from "@/components/game/promptDebugger/PromptDebuggerLanding"
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const fallbackImage = "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"
   const canonical = `${SITE_URL}/${meta?.canonicalURL || "ai-games/prompt-debugger"}`
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -58,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     }
   }
 

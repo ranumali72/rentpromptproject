@@ -22,8 +22,10 @@ import GoogleOneTap from "@/components/Auth/GoogleOneTap";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 import { PostHogProvider, ConsentGatedScripts, CookieConsentBanner, ActivityTracker } from "./layout.islands";
+// Production URLs on production and on beta with SEO_PREVIEW=true (so the preview shows the
+// exact canonical/og:url production will emit); indexing is still production-only (below).
 const metadataBaseUrl =
-  process.env.SERVER_ENV === "prod"
+  process.env.SERVER_ENV === "prod" || process.env.SEO_PREVIEW === "true"
     ? "https://rentprompts.com"
     : process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 

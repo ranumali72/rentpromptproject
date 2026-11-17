@@ -189,6 +189,12 @@ const nextConfig = {
   // third-party embeds (GTM, Clarity, Meta Pixel, PostHog, R2 assets).
   async headers() {
     return [
+      // Beta SEO preview (SEO_PREVIEW=true at build): pages carry production metadata, so the
+      // whole deploy also sends X-Robots-Tag: noindex. Fails closed: when the variable is absent
+      // nothing is added, so production can never receive this header by accident.
+      ...(process.env.SEO_PREVIEW === 'true' && process.env.SERVER_ENV !== 'prod'
+        ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }]
+        : []),
       {
         source: '/:path*',
         headers: [

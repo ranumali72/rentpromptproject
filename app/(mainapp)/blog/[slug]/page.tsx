@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { seoMetadataOn } from "@/lib/seo/env";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { TracingBeam } from "@/components/ui/tracing-beam";
@@ -148,7 +149,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       },
     };
 
-    if (process.env.SERVER_ENV === "prod") {
+    if (seoMetadataOn()) {
       return {
         ...baseMetadata,
         verification: {

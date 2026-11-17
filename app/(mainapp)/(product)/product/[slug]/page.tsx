@@ -1,4 +1,5 @@
 import React, { cache } from "react";
+import { seoMetadataOn } from "@/lib/seo/env";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -138,7 +139,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     // ever used as a fallback meta/OG/Twitter description.
     const plainDescription = stripHtml(product?.description || "", 160);
 
-    if (process.env.SERVER_ENV !== "prod") {
+    if (!seoMetadataOn()) {
       return {
         title: product?.name || "Product",
         description: plainDescription,

@@ -6,6 +6,7 @@ import { fetchSeoData } from '@/services/seo/fetchSeoData'
 import { jsonLdHtml } from '@/app/utils/jsonLd'
 
 import { BountyFiltersCards } from "./page.islands";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 import CrawlableLinks from "@/components/seo/CrawlableLinks";
 import { buildCrawlLinks } from "@/lib/seo/crawlLinks";
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const fallbackImage = 'https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp'
   const fallbackCanonical = cmsCanonicalPath(meta?.canonicalURL, 'bounties')
 
-  if (process.env.SERVER_ENV === 'prod') {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -62,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     }
   }
 

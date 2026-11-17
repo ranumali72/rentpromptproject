@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadataOn } from "@/lib/seo/env";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Sparkles } from "lucide-react";
@@ -80,7 +81,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     profession ? ` (${profession})` : ""
   }. Browse their approved AI apps, products, blog posts, courses and bounties.`;
 
-  if (process.env.SERVER_ENV !== "prod") return { title, description };
+  if (!seoMetadataOn()) return { title, description };
 
   const cover = imageUrl(u?.coverImage);
   const avatar = getProfileImageUrl(u?.profileImage);

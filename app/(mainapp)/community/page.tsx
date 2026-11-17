@@ -1,4 +1,5 @@
 import React from "react";
+import { seoMetadataOn } from "@/lib/seo/env";
 import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
@@ -43,7 +44,7 @@ const CommunityAcademy = dynamic(
 // Metadata remains unchanged
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("community");
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute:

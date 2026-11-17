@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { Metadata } from "next";
 import fetchUser from "./fetchUser";
 import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
@@ -68,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? meta.metaImage
       : meta?.metaImage?.url ||
         "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute:
@@ -121,10 +122,7 @@ export async function generateMetadata(): Promise<Metadata> {
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: indexRobots(),
     };
   } else {
     return {};

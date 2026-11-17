@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadataOn } from "@/lib/seo/env";
 import { buildDetailMetadata } from "@/lib/seo/metadata";
 
 // Kept importable from here: getPageMetadata and the user profile page use it.
@@ -28,6 +29,6 @@ export async function generatePageMetadata({
     type,
     slug,
     ogType,
-    isProd: process.env.SERVER_ENV === "prod",
+    isProd: seoMetadataOn(),
   });
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import Container from "@/components/ui/container";
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp";
   const canonical = `${SITE_URL}/${meta?.canonicalURL || "generate/image-arena"}`;
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -55,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     };
   }
 

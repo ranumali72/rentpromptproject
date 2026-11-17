@@ -3,6 +3,7 @@ import { fetchSeoData } from "@/services/seo/fetchSeoData"
 import { jsonLdHtml } from "@/app/utils/jsonLd"
 
 import { AiGamesHub } from "./page.islands";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 // ── Metadata ──────────────────────────────────────────────────────────────────
 // Mirrors the project-standard pattern (see bounties/marketplace): CMS-driven SEO
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"
   const canonical = cmsCanonicalPath(meta?.canonicalURL, "ai-games")
 
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: { absolute: meta?.metaTitle || fallbackTitle },
       description: meta?.metaDescription || fallbackDescription,
@@ -58,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description: meta?.metaDescription || fallbackDescription,
         images: [{ url: meta?.metaImage?.url || fallbackImage }],
       },
-      robots: { index: true, follow: true },
+      robots: indexRobots(),
     }
   }
 

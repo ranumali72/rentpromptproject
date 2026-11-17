@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import Container from "@/components/ui/container";
 import { Metadata } from "next";
 import BlogChild, {
@@ -38,7 +39,7 @@ async function fetchBlogCrawlLinks(): Promise<CrawlLink[]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("blog");
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute:
@@ -96,10 +97,7 @@ export async function generateMetadata(): Promise<Metadata> {
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: indexRobots(),
     };
   } else {
     return {};

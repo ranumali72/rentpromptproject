@@ -1,10 +1,11 @@
 import fetchUser from "./fetchUser";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { Metadata } from "next";
 import RentPlaceProduct from "@/components/ui/rentplace-product";
 import { SITE_URL } from "@/lib/seo/metadata";
 
 export const metadata: Metadata =
-  process.env.SERVER_ENV === "prod"
+  seoMetadataOn()
     ? {
         title: {
           absolute: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
@@ -55,10 +56,7 @@ export const metadata: Metadata =
         verification: {
           google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
         },
-        robots: {
-          index: true,
-          follow: true,
-        },
+        robots: indexRobots(),
       }
     : null;
 

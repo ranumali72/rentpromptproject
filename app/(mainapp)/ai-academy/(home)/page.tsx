@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import dynamic from "next/dynamic";
 import { cookies } from "next/headers";
 import { getServerSideUser } from "../../../../lib/payload-utils";
@@ -28,7 +29,7 @@ const AcademyFooter = dynamic(() => import("@/components/academy/AcademyFooter")
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("ai-academy");
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute: meta?.metaTitle || "Academy - Learn & Advance Your Skills | Rentprompts",
@@ -81,10 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
       verification: {
         google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
       },
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: indexRobots(),
     };
   } else {
     return {};
