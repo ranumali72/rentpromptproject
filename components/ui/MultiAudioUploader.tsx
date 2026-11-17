@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Music, RefreshCw } from "lucide-react";
+import { Upload, Music, RefreshCw } from "lucide-react";
 import { MediaUploadEntry } from "@/hooks/useMediaUploadState";
 
 // No trailing `audio/*` wildcard: on some browser/OS combos a wildcard main-type
@@ -64,69 +64,72 @@ export function MultiAudioUploader({
       </label>
 
       {uploadEntries.length > 0 && (
-        <div className="flex flex-col gap-2 mb-3">
+        <div className="flex flex-col gap-2 mb-2">
           {uploadEntries.map((entry, i) => (
             <div
               key={entry._abortKey ?? i}
-              className="relative flex items-center gap-2 rounded-lg border border-border/50 bg-card px-3 py-2"
+              className="flex items-center gap-2.5 bg-secondary/30 rounded-lg p-2 text-xs"
             >
-              <Music className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-              <audio src={entry.localPreview} controls className="w-full h-8" />
+              {entry.status === "uploading" ? (
+                <div className="h-10 w-10 rounded bg-secondary flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />
+                </div>
+              ) : entry.status === "failed" ? (
+                <div className="h-10 w-10 rounded bg-red-500/10 flex items-center justify-center shrink-0">
+                  <span className="text-red-400 text-xs">!</span>
+                </div>
+              ) : (
+                <div className="h-10 w-10 rounded bg-secondary/50 flex items-center justify-center shrink-0">
+                  <Music className="w-5 h-5 text-muted-foreground" />
+                </div>
+              )}
+              <span
+                className={`truncate flex-1 font-medium ${
+                  entry.status === "uploading"
+                    ? "text-muted-foreground animate-pulse"
+                    : "text-foreground"
+                }`}
+              >
+                {entry.status === "uploading"
+                  ? "Uploading…"
+                  : entry.fileName || "Audio uploaded"}
+              </span>
               <button
                 type="button"
                 onClick={() => onRemove(i)}
-                className="p-0.5 rounded-full bg-red-500/90 hover:bg-red-600 transition-colors flex-shrink-0"
+                className="text-red-500 hover:text-red-600 transition-colors px-1 text-xs shrink-0"
               >
-                <X className="w-3 h-3 text-white" />
+                Remove
               </button>
-              {entry.status === "uploading" && (
-                <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] flex items-center justify-center rounded-lg">
-                  <RefreshCw className="w-5 h-5 text-primary animate-spin" />
-                </div>
-              )}
-              {entry.status === "failed" && (
-                <div className="absolute inset-0 bg-red-500/10 flex items-center justify-center border-2 border-red-500/50 rounded-lg">
-                  <X className="w-5 h-5 text-red-500" />
-                </div>
-              )}
             </div>
           ))}
         </div>
       )}
 
       {!isFull && (
-        <div
-          className={`card-border-enhanced bg-card flex items-center justify-center w-full h-32 border border-dashed rounded-xl transition-all duration-200 ${
-            isDragOver
-              ? "border-primary bg-primary/5 shadow-lg"
-              : "border-border/50"
-          }`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragLeave={() => setIsDragOver(false)}
-          onDrop={handleDrop}
-        >
+        <div>
+          <input
+            id="multi-audio-upload"
+            type="file"
+            accept={AUDIO_ACCEPT}
+            multiple
+            onChange={handleChange}
+            className="hidden"
+          />
           <label
             htmlFor="multi-audio-upload"
-            className="flex flex-col items-center gap-2 cursor-pointer w-full h-full justify-center"
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragOver(true);
+            }}
+            onDragLeave={() => setIsDragOver(false)}
+            onDrop={handleDrop}
+            className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed bg-background text-xs text-white cursor-pointer transition-all hover:border-primary/50 ${
+              isDragOver ? "border-primary bg-primary/5" : "border-border"
+            }`}
           >
-            <Music className="w-7 h-7 text-muted-foreground" />
-            <p className="card-subtitle text-card-foreground text-sm text-center">
-              {isDragOver
-                ? "Drop here!"
-                : `Tap or drag to add audio (max ${maxCount})`}
-            </p>
-            <p className="text-xs text-muted-foreground">MP3, WAV, OGG, M4A</p>
-            <input
-              id="multi-audio-upload"
-              type="file"
-              accept={AUDIO_ACCEPT}
-              multiple
-              onChange={handleChange}
-              className="hidden"
-            />
+            <Upload className="w-3.5 h-3.5 text-white" />
+            Add audio
           </label>
         </div>
       )}

@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import DownloadButton from "@/app/(mainapp)/thank-you/DownloadButton";
-import Loader from "@/components/Loader";
 import Link from "next/link";
 import { Purchase } from "@/server/payload-types";
 import { SpaceModal } from "@/components/SpaceModal";
@@ -54,9 +53,6 @@ const PurchaseProduct = ({
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getUserPurchases?purchaseType=assets&page=${nextPage}&limit=10`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
           credentials: 'include',
         }
       );
@@ -117,7 +113,6 @@ const PurchaseProduct = ({
 
   return (
     <>
-      <Loader />
       <div className="mx-auto">
         {/* Section header */}
         <div className="flex items-center justify-between gap-4 mb-6">
@@ -156,13 +151,9 @@ const PurchaseProduct = ({
               {purchases.map((purchase: any) => (
                 <div
                   key={purchase.id}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/40 p-5 shadow-sm backdrop-blur-sm transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/20"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/40 p-5 shadow-sm backdrop-blur-sm transition-all duration-300 cursor-pointer hover:-translate-y-1 hover:border-border hover:shadow-xl hover:shadow-black/30"
                   onClick={() => handleCardClick(purchase)}
                 >
-                  {/* Hover accents */}
-                  <div className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
                   <div className="relative flex flex-1 flex-col text-foreground">
                     {/* Top row: label + price */}
                     <div className="mb-3 flex items-center justify-between gap-2">
@@ -189,7 +180,7 @@ const PurchaseProduct = ({
                     </div>
 
                     {/* Product Name */}
-                    <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                    <h3 className="line-clamp-2 min-h-[2.75rem] text-base font-semibold leading-snug text-foreground sm:text-lg">
                       {purchase?.product?.name}
                     </h3>
 

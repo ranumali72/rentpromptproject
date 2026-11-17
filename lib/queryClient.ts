@@ -1,4 +1,20 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, focusManager } from '@tanstack/react-query';
+
+// React Query 5 refetches "on window focus" only on `visibilitychange`; v4 also
+// listened to the window `focus` event (e.g. switching back from another app
+// while the tab stayed visible). Keep v4's behaviour so queries such as the
+// session-status liveness check (refetchOnWindowFocus: true) still re-check then.
+if (typeof window !== 'undefined' && window.addEventListener) {
+  focusManager.setEventListener((handleFocus) => {
+    const listener = () => handleFocus();
+    window.addEventListener('visibilitychange', listener, false);
+    window.addEventListener('focus', listener, false);
+    return () => {
+      window.removeEventListener('visibilitychange', listener);
+      window.removeEventListener('focus', listener);
+    };
+  });
+}
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({

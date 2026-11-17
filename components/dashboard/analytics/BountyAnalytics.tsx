@@ -9,6 +9,8 @@ import {
 import Link from 'next/link'
 import { Skeleton } from '@/components/ui/skeleton'
 import Image from 'next/image'
+import { addDays, browserTz, dateTimeInTz, dayInTz } from '@/app/hooks/use-analytics'
+import { downloadCsv, toCsv, type CsvValue } from '@/lib/csv'
 
 const API = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || ''
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
@@ -127,11 +129,17 @@ interface CreatorStats {
 }
 
 export const BountyPerformanceTable = ({
-  userId, isDetailView, dateRange = 'all', onExportReady,
+  userId, isDetailView, dateRange = 'all', tz: tzProp, from, to, onExportReady,
 }: {
   userId?: string; isDetailView?: boolean; dateRange?: string
+  /** Zone the window's calendar days are cut in (defaults to the browser's). */
+  tz?: string
+  /** Inclusive YYYY-MM-DD bounds, for dateRange === 'custom'. */
+  from?: string
+  to?: string
   onExportReady?: (exportFn: (() => void) | null) => void
 }) => {
+  const tz = tzProp || browserTz()
   const [stats, setStats] = useState<CreatorStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -146,23 +154,39 @@ export const BountyPerformanceTable = ({
     setPage(1)
   }
 
-  // Filter bounties by createdAt based on selected date range
+  // Filter bounties by createdAt with the same window as the rest of the dashboard: N whole calendar days INCLUDING
+  // today in `tz` (not a rolling N x 24h), or the inclusive custom from..to days.
   const filterByDate = useMemo(() => (bounties: any[]) => {
     if (!dateRange || dateRange === 'all') return bounties
-    const days = parseInt(dateRange.replace('d', ''), 10)
-    if (isNaN(days)) return bounties
-    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
-    return bounties.filter((b) => new Date(b.createdAt) >= cutoff)
-  }, [dateRange])
+    let firstDay: string | null = null
+    let lastDay: string | null = null
+    if (dateRange === 'custom') {
+      if (!from || !to) return bounties
+      firstDay = from
+      lastDay = to
+    } else {
+      const days = parseInt(dateRange.replace('d', ''), 10)
+      if (isNaN(days)) return bounties
+      firstDay = addDays(dayInTz(new Date(), tz), -(days - 1))
+    }
+    return bounties.filter((b) => {
+      if (!b?.createdAt) return false
+      const day = dayInTz(b.createdAt, tz)
+      return day >= firstDay! && (!lastDay || day <= lastDay)
+    })
+  }, [dateRange, tz, from, to])
 
   useEffect(() => {
     if (!userId) return
-    fetch(`${API}/api/bounties/stats`, { credentials: 'include' })
+    // Same window as the list below: the totals cover bounties created / rewards won in the selected period.
+    const qs = new URLSearchParams({ range: dateRange || 'all', tz: tz || 'Asia/Kolkata', ...(dateRange === 'custom' && from && to ? { from, to } : {}) })
+    setLoading(true)
+    fetch(`${API}/api/bounties/stats?${qs.toString()}`, { credentials: 'include' })
       .then((r) => r.json())
       .then((d) => { if (d.success) setStats(d.data) })
       .catch(() => null)
       .finally(() => setLoading(false))
-  }, [userId])
+  }, [userId, dateRange, tz, from, to])
 
   // ── All hooks must be called before any early return (React rules of hooks) ──
 
@@ -170,6 +194,13 @@ export const BountyPerformanceTable = ({
   const filteredAllBounties = useMemo(
     () => filterByDate(stats?.allBounties || []),
     [filterByDate, stats?.allBounties],
+  )
+
+  // The overview's top list follows the same window as the rest of the dashboard: the window's bounties ranked by
+  // applicants (stats.topBounties is an ALL-TIME top 5, so filtering it by date would drop this window's real leaders).
+  const windowedTop = useMemo(
+    () => [...filteredAllBounties].sort((a: any, b: any) => (b.applicantCount ?? 0) - (a.applicantCount ?? 0)).slice(0, 5),
+    [filteredAllBounties],
   )
 
   const STATUS_SORT_ORDER: Record<string, number> = { approved: 1, completed: 2, pending: 3, expired: 4, denied: 5 }
@@ -190,28 +221,19 @@ export const BountyPerformanceTable = ({
 
   // Export function — signals parent via onExportReady callback
   const handleExportBounties = useMemo(() => async () => {
-    const fileSaver: any = await import('file-saver')
-    const saveAsFn = fileSaver.saveAs || fileSaver.default?.saveAs || (typeof fileSaver.default === 'function' ? fileSaver.default : null)
-    
-    if (!saveAsFn) {
-        console.error('saveAs function not found in file-saver')
-        return
-    }
-
-    const rows = ['Title,Applicants,Reward (Joules),Created via,Status,Created At']
-    filteredAllBounties.forEach((b: any) => {
-      rows.push([
-        `"${(b.title || '').replace(/"/g, '""')}"`,
-        b.applicantCount,
-        b.estimatedPrice,
-        b.agentCreated ? 'AI' : 'Manual',
-        b.status,
-        new Date(b.createdAt).toLocaleDateString(),
-      ].join(','))
-    })
-    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8' })
-    saveAsFn(blob, `my-bounties-${new Date().toISOString().split('T')[0]}.csv`)
-  }, [filteredAllBounties])
+    // Formula-injection-guarded CSV; dates in the window's zone; window + zone in the filename.
+    const headers = ['Title', 'Applicants', 'Reward (Joules)', 'Created via', 'Status', `Created At (${tz})`]
+    const rows: CsvValue[][] = filteredAllBounties.map((b: any) => [
+      b.title || '',
+      b.applicantCount ?? 0,
+      b.estimatedPrice ?? 0,
+      b.agentCreated ? 'AI' : 'Manual',
+      b.status,
+      b.createdAt ? dateTimeInTz(b.createdAt, tz) : '',
+    ])
+    const windowTag = dateRange === 'custom' && from && to ? `${from}_to_${to}` : dateRange || 'all'
+    downloadCsv(`my-bounties_${windowTag}_${tz.replace(/\//g, '-')}_${dayInTz(new Date(), tz)}.csv`, toCsv(headers, rows))
+  }, [filteredAllBounties, tz, dateRange, from, to])
 
   useEffect(() => {
     if (isDetailView && onExportReady) {
@@ -293,10 +315,10 @@ export const BountyPerformanceTable = ({
       {/* Compact Joules & AI strip — financial metrics that live here, not in Inventory */}
       <div className="rounded-xl border border-border bg-card/60 divide-y sm:divide-y-0 sm:divide-x divide-border flex flex-col sm:flex-row overflow-hidden">
         {[
-          { icon: Zap,         label: 'Total Burned',    value: stats.totalBurned,        joule: true,  color: 'text-status-warning' },
-          { icon: Award,       label: 'Distributed',     value: stats.distributedRewards, joule: true,  color: 'text-status-success' },
-          { icon: Clock,       label: 'Pending Rewards', value: stats.pendingRewards,     joule: true,  color: 'text-status-warning' },
-          { icon: Trophy,      label: 'Joules Earned',   value: stats.totalEarned,        joule: true,  color: 'text-status-success' },
+          { icon: Zap,         label: 'Spent on bounties', value: stats.totalBurned,     joule: true,  color: 'text-status-warning' },
+          { icon: Award,       label: 'Paid to winners', value: stats.distributedRewards, joule: true,  color: 'text-status-success' },
+          { icon: Clock,       label: 'In escrow now',   value: stats.pendingRewards,     joule: true,  color: 'text-status-warning' },
+          { icon: Trophy,      label: 'Won as hunter',   value: stats.totalEarned,        joule: true,  color: 'text-status-success' },
           { icon: Bot,         label: 'AI Sessions',     value: stats.aiSessionsUsed,     joule: false, color: 'text-primary' },
         ].map(({ icon: Icon, label, value, joule, color }) => (
           <div key={label} className="flex-1 flex items-center gap-3 px-4 py-3">
@@ -441,10 +463,10 @@ export const BountyPerformanceTable = ({
 
       {/* Top performing bounties */}
       {/* Top performing or All bounties */}
-      {(isDetailView ? (sortedBounties.length > 0) : (stats.topBounties?.length > 0)) && (() => {
+      {(isDetailView ? (sortedBounties.length > 0) : (windowedTop.length > 0)) && (() => {
         const bountiesToShow = isDetailView
           ? sortedBounties.slice((page - 1) * itemsPerPage, page * itemsPerPage)
-          : stats.topBounties
+          : windowedTop
         const totalPages = isDetailView ? Math.ceil(sortedBounties.length / itemsPerPage) : 1
         return (
           <div className="rounded-xl border border-border overflow-hidden">

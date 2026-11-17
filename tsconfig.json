@@ -2,13 +2,11 @@
   "compilerOptions": {
     "esModuleInterop": true,
     "target": "es5",
-
     "lib": [
       "dom",
       "dom.iterable",
       "esnext"
     ],
-
     "allowJs": true,
     "skipLibCheck": true,
     "strict": false,
@@ -18,7 +16,7 @@
     "baseUrl": ".",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
       {
@@ -26,14 +24,16 @@
       }
     ],
     "paths": {
-
       "@/*": [
         "./*"
       ],
-      "socket.io": ["./node_modules/socket.io"]
+      "socket.io": [
+        "./node_modules/socket.io"
+      ]
     },
-    "strictNullChecks": false
-
+    "strictNullChecks": false,
+    "ignoreDeprecations": "6.0",
+    "noUncheckedSideEffectImports": false
   },
   "include": [
     "next-env.d.ts",
@@ -42,10 +42,11 @@
     ".next/types/**/*.ts",
     "node_modules/webhooks.ts",
     "declarations.d.ts",
-
     "",
     "payload/ForceThemeProvider.jsx",
-    "types", "src"
+    "types",
+    "src",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
@@ -56,6 +57,5 @@
     "require": [
       "tsconfig-paths/register"
     ]
-
   }
 }

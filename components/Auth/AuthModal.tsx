@@ -31,6 +31,8 @@ import {
 } from "@/lib/validators/account-credentials-validator.ts";
 import { ForgotPasswordValidator, TForgotPasswordValidator } from "@/lib/validators/forgot-password-validator";
 import { persistAuthFormSnapshot } from "@/lib/authFormPersistence";
+import { activityCheckpoint, trackActivity } from "@/lib/activity/client";
+import { normalizePath } from "@/lib/activity/normalize";
 
 // ─────────────────────────────────────────────
 // Slide data (shared with AuthSplitShell)
@@ -146,6 +148,8 @@ function AuthModalContent({
   const [referralCode, setReferralCode] = useState("");
   const [referralStatus, setReferralStatus] = useState<"idle" | "valid" | "invalid" | "checking">("idle");
   const [referrerName, setReferrerName] = useState("");
+  // Extra benefit the partner's code carries (referral offer), shown under the code field; null when it has none.
+  const [referralOffer, setReferralOffer] = useState<{ refereeBonus: number; message: string } | null>(null);
   const [referrerId, setReferrerId] = useState("");
 
   // Slideshow
@@ -239,6 +243,7 @@ function AuthModalContent({
       return;
     }
     setReferralStatus("checking");
+    setReferralOffer(null);
     try {
       const res = await axios.get(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/check-referral-code?code=${code}`
@@ -246,6 +251,7 @@ function AuthModalContent({
       if (res.data.isValid) {
         setReferralStatus("valid");
         setReferrerName(res.data.referrerName);
+        setReferralOffer(res.data.offer && res.data.offer.refereeBonus > 0 ? res.data.offer : null);
         setReferrerId(res.data.referrerId);
         document.cookie = `referralCode=${code}; path=/; max-age=604800`;
       } else {
@@ -263,6 +269,7 @@ function AuthModalContent({
   const onSignIn = async ({ email, password }: TAuthCredentialsValidator) => {
     setIsLoading(true);
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const response = await axios.post(`/api/auth/login`, { email, password });
       const data = response.data;
       if (data.success === false) {
@@ -304,6 +311,7 @@ function AuthModalContent({
     setIsLoading(true);
     const nameFromEmail = `${email.split("@")[0]}-${Date.now()}`;
     try {
+      activityCheckpoint(); // report the page so far under the current identity
       const signupRes = await axios.post(
         "/api/auth/signup",
         { email, password, user_name: nameFromEmail, role: "user", referredBy: referrerId || undefined },
@@ -658,6 +666,9 @@ function AuthModalContent({
                 {referralStatus === "valid" && referrerName && (
                   <p className="text-xs text-muted-foreground">Referred by: <span className="font-semibold text-foreground">{referrerName}</span></p>
                 )}
+                {referralStatus === "valid" && referralOffer && (
+                  <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">🎁 {referralOffer.message}</p>
+                )}
               </div>
 
               {/* Terms */}
@@ -845,6 +856,9 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
     setInitialSignup(defaultView === "signup");
     setOnLoginSuccess(() => callback); // Wrapped in a function because it's a function state
     setIsOpen(true);
+    // Who hit the sign-in wall, and where (the route pattern, never the raw URL).
+    const route = pathname ? normalizePath(pathname)?.route : undefined;
+    if (route) trackActivity("engage.auth_wall_shown", { route });
   }, [pathname]);
 
   const closeModal = useCallback(() => {

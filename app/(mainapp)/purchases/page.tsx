@@ -1,7 +1,6 @@
 import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Loader from "@/components/Loader";
 import PurchaseProduct from "@/components/PurchaseProduct";
 import PurchaseCourse from "@/components/PurchaseCourse";
 import { OrderHistoryTable } from "@/components/dashboard/analytics/OrderHistoryTable";
@@ -9,13 +8,14 @@ import { Package, GraduationCap, Coins, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const PurchasesPage = async ({ searchParams }: PageProps) => {
-  const nextCookies = cookies();
+const PurchasesPage = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
   const token = nextCookies.get("payload-token");
   const { user } = response;
@@ -55,7 +55,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           "Content-Type": "application/json",
           'Authorization': `Bearer ${token?.value}`,
         },
-        next: { revalidate: 60 }
+        cache: "no-store", // per-user: a purchase must show up immediately
       }
     );
 
@@ -72,7 +72,7 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
           "Content-Type": "application/json",
           'Authorization': `Bearer ${token?.value}`,
         },
-        next: { revalidate: 60 }
+        cache: "no-store", // per-user: a purchase must show up immediately
       }
     );
 
@@ -89,7 +89,6 @@ const PurchasesPage = async ({ searchParams }: PageProps) => {
 
   return (
     <>
-      <Loader />
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 mt-10 pb-16">
         {/* Hero header */}
         <header className="mb-8">

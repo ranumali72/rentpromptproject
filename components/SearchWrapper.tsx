@@ -2287,7 +2287,7 @@ const PLACEHOLDER_TEXTS = [
   'Ask me anything about RentPrompts...',
 ];
 
-const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
+const Autocomplete = ({ onClose, initialQuery }: { onClose?: () => void; initialQuery?: string }) => {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
@@ -2310,6 +2310,15 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
       router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ''}`, { scroll: false });
     }
   }, [urlQuery, pathname, router, searchParams]);
+
+  // Prefill and run a search when opened with a query (e.g. from a banner tag)
+  useEffect(() => {
+    if (initialQuery) {
+      setQuery(initialQuery);
+      setDebouncedQuery(initialQuery);
+      setIsDropdownOpen(true);
+    }
+  }, [initialQuery]);
 
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -2375,7 +2384,7 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
                .filter((s: any) => s.isActive)
                .map((s: any) => s.phrase);
              if (activeSuggs.length > 0) {
-                setTrending(activeSuggs as any);
+                // Phrases, not SearchResults — `trending` is rendered as result items.
                 setCmsPhrases(activeSuggs);
              }
           }
@@ -2521,11 +2530,20 @@ const Autocomplete = ({ onClose }: { onClose?: () => void }) => {
     }
   };
 
-  // Load trending items and dynamic navigation once on mount
+  // Load dynamic navigation once on mount
   useEffect(() => {
-    fetchTrending().then(setTrending);
     loadNavMap();
   }, [loadNavMap]);
+
+  // Trending items only appear in the "no results" card, so fetch them (4 global
+  // searches) the first time the user types — not on every page load, since this
+  // search bar is on every page.
+  const trendingRequestedRef = useRef(false);
+  useEffect(() => {
+    if (!query.trim() || trendingRequestedRef.current) return;
+    trendingRequestedRef.current = true;
+    fetchTrending().then(setTrending);
+  }, [query]);
 
   // --- ANALYTICS HELPERS (unchanged from original) ---
   const isGibberish = (text: string) => {

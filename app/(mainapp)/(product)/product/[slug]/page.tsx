@@ -1,5 +1,4 @@
 import React, { cache } from "react";
-import dynamic from "next/dynamic";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -10,38 +9,27 @@ import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
-const CARD_IMAGES: Record<string, string> = {
-  "model-apis": "https://assets.rentprompts.com/model-apis-af241b45fab0.webp",
-  "infrastructure": "https://assets.rentprompts.com/infrastructure-6448cdf538a7.webp",
-  "hiringant": "https://assets.rentprompts.com/hiringant-195aa573a5fc.webp",
-  "edge-ai-box": "https://assets.rentprompts.com/edge-ai-box-457f38cdc9e2.webp",
-  "core-ml": "https://assets.rentprompts.com/core-ml-eeec30e8a085.webp",
-  "content": "https://assets.rentprompts.com/content-ad97dcd9c133.webp",
-  "channel-agents": "https://assets.rentprompts.com/channel-agents-cf52f56d901b.webp",
-  "automations": "https://assets.rentprompts.com/automations-83e6f930da02.webp",
-  "ai-studio": "https://assets.rentprompts.com/ai-studio-3399b6e0d534.webp",
-  "agentic-ai": "https://assets.rentprompts.com/agentic-ai-4d196a33d928.webp",
-  "prepowl": "https://assets.rentprompts.com/prepowl-image-fe1e3a70aff0.webp",
-  "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
-};
+import { CARD_IMAGES } from "@/app/utils/cardImages";
 
 import ProductDetailsClient from "@/components/ProductDetailsClient";
 import EbookProductDetailsClient from "@/components/EbookProductDetailsClient";
 
+import { ProductReel } from "./page.islands";
 // Stays ssr:false — data loads client-side anyway (ProductReel.tsx), so SSR would only emit empty skeletons.
-const ProductReel = dynamic(() => import("@/components/ProductReel"), {
-  ssr: false,
-});
 
-// Fetch product data from external API. Wrapped in React's cache() so the
-// two callers below (generateMetadata + the page body) share ONE network
-// request per page render instead of two — the response is cookie-scoped
-// (draft/pending products are only visible to their owner) so it is NOT
-// safe to cache across requests/users, only deduped within this one request.
-const fetchProductData = cache(async (slug: string) => {
-  // Pass the auth cookie so the backend can identify the owner. Non-approved
-  // products (draft/pending/denied) are only returned to their owner/admin —
-  // everyone else gets a 404 — matching the AI App slug behavior.
+// The visitor's session token, forwarded to the backend as an Authorization
+// header on the few server-side calls that need to know who is asking.
+//
+// It used to be forwarded as a `Cookie:` header, but Payload 3.90 only honours a
+// cookie token when the request carries a browser Origin / Sec-Fetch-Site header
+// (CSRF protection) — server-to-server fetches have neither, so those calls were
+// silently treated as anonymous: the viewer's like state/count and own rating
+// never reached the page, and owners got a 404 on their own unapproved products.
+async function getSessionToken(): Promise<string | undefined> {
+  return (await cookies()).get("payload-token")?.value || undefined;
+}
+
+async function requestProductBySlug(slug: string, token?: string) {
   const response = await fetch(
     `${
       process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
@@ -50,7 +38,7 @@ const fetchProductData = cache(async (slug: string) => {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Cookie: cookies().toString(),
+        ...(token ? { Authorization: `JWT ${token}` } : {}),
       },
       cache: "no-store",
     }
@@ -60,16 +48,37 @@ const fetchProductData = cache(async (slug: string) => {
   const data = await response.json().catch(() => null);
   const product = data?.data;
   return product ?? null;
+}
+
+// Fetch product data from external API. Wrapped in React's cache() so the
+// two callers below (generateMetadata + the page body) share ONE network
+// request per page render instead of two. Not cached across requests: an
+// owner/admin can receive a product that other visitors get a 404 for.
+const fetchProductData = cache(async (slug: string) => {
+  // The product payload is identical for every visitor (the backend caches it by
+  // slug and adds no per-user fields), so it is requested WITHOUT credentials —
+  // the fast, edge-cacheable path for every approved product. Non-approved
+  // products (draft/pending/denied) are only returned to their owner/admin —
+  // everyone else gets a 404, matching the AI App slug behavior — so only when
+  // that anonymous lookup finds nothing is it retried as the signed-in viewer.
+  const product = await requestProductBySlug(slug);
+  if (product) return product;
+  const token = await getSessionToken();
+  return token ? requestProductBySlug(slug, token) : null;
 });
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 // Performance: Optimized metadata generation
-export async function generateMetadata({
-  params: { slug },
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
   try {
     if (!slug) {
       return {
@@ -106,9 +115,14 @@ export async function generateMetadata({
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
     const overrideImage = CARD_IMAGES[product.slug];
+    // /productbyslug flattens each image to `{ id, url, sizes }` (getProductBySlug.ts),
+    // so the cover lives at images[0].url. Reading images[0].image.url (the raw Payload
+    // shape) always missed, and every product without an admin-set meta.image was
+    // shared with the placeholder logo. The raw shape is kept as a last resort.
     const firstImage =
       overrideImage ||
       product?.meta?.image?.url ||
+      product?.images?.[0]?.url ||
       product?.images?.[0]?.image?.url ||
       fallbackImage;
 
@@ -148,8 +162,9 @@ export async function generateMetadata({
         images: validUrls.map((url) => ({
           url: url.startsWith("/") ? `${baseUrl}${url}` : url,
           alt: `${product?.name || "Product"} image`,
-          width: 1200,
-          height: 630,
+          // Only the placeholder is known to be 1200×630; seller covers are often square,
+          // and a wrong size hint makes Facebook/LinkedIn crop or letterbox the preview.
+          ...(url === fallbackImage ? { width: 1200, height: 630 } : {}),
         })),
       },
 
@@ -179,11 +194,69 @@ export async function generateMetadata({
   }
 }
 
-const Page = async ({ params: { slug } }: PageProps) => {
-  // Performance: Parallel data fetching
+// The signed-in viewer's own rating + like state for one product. Neither call
+// rejects (each degrades to null), so the promise is safe to start early and
+// await later.
+async function fetchViewerProductState(productId: string) {
+  const token = await getSessionToken();
+  const authHeader: Record<string, string> = token
+    ? { Authorization: `JWT ${token}` }
+    : {};
+  return Promise.all([
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${productId}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeader,
+        },
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((error) => {
+        console.error("Error fetching product rating in Page:", error);
+        return null;
+      }),
+    fetch(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeader,
+        },
+        body: JSON.stringify({ ids: [productId] }),
+        cache: "no-store",
+      }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((error) => {
+        console.error("Error fetching product like state in Page:", error);
+        return null;
+      }),
+  ]);
+}
+
+const Page = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  // Performance: the viewer's rating/like calls need only product.id, so for a
+  // request carrying a session they start the moment the product resolves —
+  // overlapping the meapi round trip instead of queueing behind it. The results
+  // are still only applied once meapi confirms the user (below).
+  const productPromise = fetchProductData(slug);
+  const viewerStatePromise = (await cookies()).get("payload-token")?.value
+    ? productPromise.then((p) => (p ? fetchViewerProductState(p.id) : null))
+    : null;
   const [userResponse, product] = await Promise.all([
-    getServerSideUser(cookies()),
-    fetchProductData(slug),
+    getServerSideUser(await cookies()),
+    productPromise,
   ]);
   const { user } = userResponse;
   if (!product) return notFound();
@@ -191,7 +264,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
   // Guest price localization (display-only, Product Slug Page): detect the
   // visitor's country from CDN geo headers when available. Guests in India see
   // INR, guests elsewhere see USD; logged-in users are unaffected (Joules).
-  const requestHeaders = headers();
+  const requestHeaders = await headers();
   const guestCountry =
     requestHeaders.get("cf-ipcountry") ||
     requestHeaders.get("x-vercel-ip-country") ||
@@ -202,10 +275,7 @@ const Page = async ({ params: { slug } }: PageProps) => {
     permanentRedirect(`/product/${product.canonicalSlug}`);
   }
 
-  // Performance: these two per-user calls only depend on user.id + product.id
-  // (both already known here) and don't depend on each other's results, so they
-  // run concurrently instead of one-after-another — halves this part of the
-  // server-side waterfall for logged-in visitors. Guests skip both entirely.
+  // Per-user state for logged-in visitors (started above); guests skip it.
   let userRating = 0;
   let isInitiallyLiked = false;
   // Cached fallback count from the (CDN-cached) product payload; refreshed below
@@ -213,42 +283,8 @@ const Page = async ({ params: { slug } }: PageProps) => {
   let likes = product?.likesCount || 0;
 
   if (user?.id) {
-    const nextCookies = cookies();
-    const [ratingJson, likeJson] = await Promise.all([
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/rating/${product.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch((error) => {
-          console.error("Error fetching product rating in Page:", error);
-          return null;
-        }),
-      fetch(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/my-likes`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Cookie: nextCookies.toString(),
-          },
-          body: JSON.stringify({ ids: [product.id] }),
-          cache: "no-store",
-        }
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .catch((error) => {
-          console.error("Error fetching product like state in Page:", error);
-          return null;
-        }),
-    ]);
+    const [ratingJson, likeJson] =
+      (await viewerStatePromise) ?? (await fetchViewerProductState(product.id));
 
     if (ratingJson?.rating !== undefined) {
       userRating = ratingJson.rating;

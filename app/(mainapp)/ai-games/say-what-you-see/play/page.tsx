@@ -3,7 +3,8 @@
 import React, { useState, useCallback, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { generateGameImage, compareGameRound, getGameHint } from "@/services/game/gameService"
+import { generateGameImage, compareGameRound, getGameHint, checkStartStatus, checkGenerateStatus } from "@/services/game/gameService"
+import { pollGameStatus } from "@/lib/game/pollGameStatus"
 import CountdownTimer from "@/components/game/CountdownTimer"
 import { toast } from "sonner"
 import { Sparkles, Send, ChevronRight, Eye, Info, Lightbulb, Square, Mic, Volume2 } from "lucide-react"
@@ -80,8 +81,11 @@ const DIFFICULTY_THEMES: Record<string, {
 
 interface RoundData {
   roundId: string
-  targetImageUrl: string
-  timeLimit: number
+  // Absent while the target image is still generating (async /game/start) —
+  // the mount effect polls start-status and fills these in before the round
+  // actually becomes playable.
+  targetImageUrl?: string
+  timeLimit?: number
   difficulty: "easy" | "medium" | "hard" | "extreme"
   category?: string
   guestToken?: string
@@ -95,7 +99,7 @@ export default function GamePlayPage() {
   const [roundData, setRoundData] = useState<RoundData | null>(null)
   const [userPrompt, setUserPrompt] = useState("")
   const [userImageUrl, setUserImageUrl] = useState<string | null>(null)
-  const [phase, setPhase] = useState<"writing" | "generating" | "ready" | "comparing">("writing")
+  const [phase, setPhase] = useState<"preparing" | "writing" | "generating" | "ready" | "comparing">("writing")
   const [showHint, setShowHint] = useState(false)
   const [hintText, setHintText] = useState<string | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
@@ -146,12 +150,51 @@ export default function GamePlayPage() {
       router.replace("/ai-games/say-what-you-see")
       return
     }
-    
+
     const parsedData = JSON.parse(raw) as RoundData
-    if (parsedData.startedAt) {
+
+    // Target image is still generating (async /game/start) — poll until
+    // it's ready. The round's play-time countdown only starts once the
+    // target is actually shown, so this wait never eats into it.
+    if (!parsedData.targetImageUrl) {
+      setRoundData(parsedData)
+      setPhase("preparing")
+      let cancelled = false
+      ;(async () => {
+        const outcome = await pollGameStatus({
+          fetchStatus: () => checkStartStatus(parsedData.roundId, parsedData.guestToken),
+          inProgressStatus: "starting",
+          intervalMs: 2000,
+          maxAttempts: 60,
+          isCancelled: () => cancelled,
+        })
+        if (cancelled) return
+
+        if (outcome.ok && outcome.data) {
+          const ready: RoundData = {
+            ...parsedData,
+            targetImageUrl: outcome.data.targetImageUrl as string,
+            timeLimit: outcome.data.timeLimit as number,
+            startedAt: outcome.data.startedAt as string,
+          }
+          sessionStorage.setItem("gameRound", JSON.stringify(ready))
+          setRoundData(ready)
+          setPhase("writing")
+        } else {
+          toast.error((outcome.error as string) || "Couldn't prepare your target image. Please try again.")
+          sessionStorage.removeItem("gameRound")
+          router.replace(parsedData.isDailyChallenge ? "/ai-games/daily-challenge" : "/ai-games/say-what-you-see")
+        }
+      })()
+      return () => {
+        cancelled = true
+      }
+    }
+
+    if (parsedData.startedAt && parsedData.timeLimit != null) {
       const elapsed = (Date.now() - new Date(parsedData.startedAt).getTime()) / 1000
       const remaining = Math.max(0, Math.floor(parsedData.timeLimit - elapsed))
-      
+
       if (remaining <= 0) {
         hasExpiredRef.current = true
         // Only run routing once the effect completes
@@ -269,8 +312,17 @@ export default function GamePlayPage() {
     })
     setPhase("generating")
     try {
-      const data = await generateGameImage(roundData.roundId, userPrompt, roundData.guestToken)
-      setUserImageUrl(data.userImageUrl)
+      await generateGameImage(roundData.roundId, userPrompt, roundData.guestToken)
+      const outcome = await pollGameStatus({
+        fetchStatus: () => checkGenerateStatus(roundData.roundId, roundData.guestToken),
+        inProgressStatus: "submitting",
+        intervalMs: 2000,
+        maxAttempts: 60,
+      })
+      if (!outcome.ok || !outcome.data?.userImageUrl) {
+        throw new Error((outcome.error as string) || "Image generation failed")
+      }
+      setUserImageUrl(outcome.data.userImageUrl as string)
       handleCompare()
     } catch (err: any) {
       toast.error(err.message || "Image generation failed")
@@ -290,6 +342,30 @@ export default function GamePlayPage() {
     return (
       <div className="min-h-screen bg-[#070010] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-violet-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    )
+  }
+
+  // Target image is still generating — render nothing round-specific yet.
+  // In particular, CountdownTimer must not mount until timeLimit/startedAt
+  // are final: it seeds its countdown from `totalSeconds` only once, on
+  // mount, with no effect that reacts to the prop changing later.
+  if (phase === "preparing") {
+    const prepTheme = DIFFICULTY_THEMES[roundData.difficulty] || DIFFICULTY_THEMES.medium
+    return (
+      <div className="min-h-screen bg-[#070010] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative">
+            <Sparkles className={`h-12 w-12 ${prepTheme.icon} animate-spin`} style={{ animationDuration: '2s' }} />
+            <div className="absolute inset-0 animate-ping opacity-20">
+              <Sparkles className={`h-12 w-12 ${prepTheme.icon}`} />
+            </div>
+          </div>
+          <div className="text-center px-4">
+            <p className="font-semibold text-white text-base">Preparing your target image...</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">This only takes a few seconds</p>
+          </div>
+        </div>
       </div>
     )
   }

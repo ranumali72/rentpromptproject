@@ -24,6 +24,8 @@ const ReactQuill = dynamic(
         }
         try {
           const Parchment = Quill.import("parchment");
+          // Quill 1.x bundles Parchment 1.x (Attributor.Style); Parchment 2 renamed it StyleAttributor.
+          const StyleAttr = Parchment.StyleAttributor || Parchment.Attributor.Style;
           const BaseImage = Quill.import("formats/image");
           class ExtendedImage extends BaseImage {
             static formats(domNode) {
@@ -60,11 +62,11 @@ const ReactQuill = dynamic(
           ExtendedImage.tagName = "IMG";
           Quill.register(ExtendedImage, true);
 
-          const FloatStyle = new Parchment.StyleAttributor("float", "float", {
+          const FloatStyle = new StyleAttr("float", "float", {
             scope: Parchment.Scope.INLINE,
             whitelist: ["left", "right", "none"],
           });
-          const DisplayStyle = new Parchment.StyleAttributor(
+          const DisplayStyle = new StyleAttr(
             "display",
             "display",
             {
@@ -72,15 +74,15 @@ const ReactQuill = dynamic(
               whitelist: ["inline", "inline-block", "block"],
             },
           );
-          const MarginStyle = new Parchment.StyleAttributor(
+          const MarginStyle = new StyleAttr(
             "margin",
             "margin",
             { scope: Parchment.Scope.INLINE },
           );
-          const WidthStyle = new Parchment.StyleAttributor("width", "width", {
+          const WidthStyle = new StyleAttr("width", "width", {
             scope: Parchment.Scope.INLINE,
           });
-          const HeightStyle = new Parchment.StyleAttributor(
+          const HeightStyle = new StyleAttr(
             "height",
             "height",
             { scope: Parchment.Scope.INLINE },
@@ -397,7 +399,6 @@ export const Step2 = ({
               {
                 method: "GET",
                 credentials: "include",
-                headers: { "Content-Type": "application/json" },
               },
             );
             if (res.ok) {

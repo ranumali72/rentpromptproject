@@ -49,12 +49,18 @@ const CATEGORY_LABELS: Record<string, string> = {
     referral: 'Referral Reward',
     referral_bonus: 'Referral Bonus',
     referee_bonus: 'Referral Bonus',
+    referral_offer_bonus: 'Referral Bonus',
     bounty_reward: 'Bounty Reward',
     bounty_fee: 'Bounty Burn',
     bounty_burn: 'Bounty Burn', // alias
     bounty_refund: 'Bounty Refund',
+    bounty_commission: 'Bounty Commission',
+    reveal_reward: 'Prompt Reveal Reward',
     storage_purchase: 'Storage Purchase'
 }
+
+/** Statuses that are still in progress (payout requests: submitted / processed; ledger rows: pending). */
+const IN_PROGRESS_STATUSES = ['pending', 'ordered', 'submitted', 'processing', 'processed']
 
 interface TransactionsTableProps {
     initialCategory?: string
@@ -67,7 +73,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
   const [search, setSearch] = useState('')
   
   const debouncedSearch = useDebounce(search, 500)
-  const observerTarget = useRef<HTMLDivElement>(null)
+  const observerTarget = useRef<HTMLTableRowElement>(null)
 
   const buildQuery = () => {
       const q: any = {}
@@ -89,7 +95,9 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
       fetchNextPage, 
       hasNextPage, 
       isFetchingNextPage, 
-      isLoading 
+      isPending: isLoading,
+      isError,
+      refetch,
   } = useInfiniteTransactionHistory(20, buildQuery())
 
   // Flatten pages
@@ -136,7 +144,11 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
              {/* Use Link if Widget */}
              {isWidget && (
                  <div className="flex items-center justify-between w-full gap-4">
-                     <h3 className="text-lg font-semibold">Recent Transactions</h3>
+                     <div>
+                         <h3 className="text-lg font-semibold">Latest Transactions</h3>
+                         {/* Not limited to the dashboard's date range: always your 5 newest rows. */}
+                         <p className="text-xs text-muted-foreground">Your 5 most recent, any date</p>
+                     </div>
                      <Link href="/dashboard/analytics/view/my-transactions">
                         <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center">
                                 See Full History <ArrowRight className="w-3 h-3 ml-1" />
@@ -191,6 +203,8 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                     <SelectItem value="purchase_joules">Purchase Coins</SelectItem>
                     <SelectItem value="battle_reward">Battle Reward</SelectItem>
                     <SelectItem value="remix_reward">Remix Reward</SelectItem>
+                    <SelectItem value="reveal_reward">Prompt Reveal Reward</SelectItem>
+                    <SelectItem value="royalty">Royalty</SelectItem>
                     <SelectItem value="bounty_reward">Bounty Reward</SelectItem>
                     <SelectItem value="bounty_fee">Bounty Burn</SelectItem>
                     <SelectItem value="bounty_refund">Bounty Refund</SelectItem>
@@ -216,7 +230,16 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
               </tr>
             </thead>
             <tbody className="[&_tr:last-child]:border-0">
-              {isLoading && transactions.length === 0 ? (
+              {isError && transactions.length === 0 ? (
+                <tr>
+                   <td colSpan={5} className="h-24 text-center text-muted-foreground">
+                     <div className="flex flex-col items-center gap-2">
+                       <span>Could not load transactions.</span>
+                       <button type="button" onClick={() => refetch()} className="text-xs font-medium text-primary hover:underline">Retry</button>
+                     </div>
+                   </td>
+                </tr>
+              ) : isLoading && transactions.length === 0 ? (
                 [...Array(isWidget ? 5 : 10)].map((_, i) => (
                    <tr key={i} className="border-b h-16">
                      <td className="p-4"><Skeleton className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700" /></td>
@@ -248,7 +271,7 @@ export const TransactionsTable = ({ initialCategory = 'all', isWidget = false }:
                             <Badge variant="outline" className={cn(
                                 "capitalize px-2 py-0.5 w-fit mx-auto",
                                 (txn.status === 'completed' || txn.status === 'paid') ? "bg-transparent text-green-700 dark:text-green-400" :
-                                (txn.status === 'pending' || txn.status === 'ordered' || txn.status === 'submitted' || txn.status === 'proc essing') ? "bg-transparent text-amber-500 dark:text-amber-400" :
+                                IN_PROGRESS_STATUSES.includes(txn.status) ? "bg-transparent text-amber-500 dark:text-amber-400" :
                                 "bg-transparent text-red-500 dark:text-red-400"
                             )}>
                                 {txn.status || 'completed'}

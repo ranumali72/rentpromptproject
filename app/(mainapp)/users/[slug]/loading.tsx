@@ -1,8 +1,9 @@
 import React from "react";
 import ProfileSkeleton from "@/components/ui/userprofile/ProfileSkeleton";
 import Container from "@/components/ui/container";
+import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 
-export default function Loading() {
+function Loading() {
   return (
     <div className="relative min-h-screen bg-background">
       <Container className="relative">
@@ -15,5 +16,14 @@ export default function Loading() {
         </div>
       </Container>
     </div>
+  );
+}
+
+export default function RouteLoading() {
+  return (
+    <>
+      <ScrollToTopOnMount />
+      <Loading />
+    </>
   );
 }

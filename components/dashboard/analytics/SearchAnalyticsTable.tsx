@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import { TrendingUp, Search, ArrowLeft, ArrowRight } from 'lucide-react'
+import { TrendingUp, Search, ArrowLeft, ArrowRight, AlertTriangle } from 'lucide-react'
 import Link from 'next/link'
+import { useWindowParams } from '@/app/hooks/use-analytics'
 
 interface SearchStat {
     id: string
@@ -18,45 +20,63 @@ interface SearchStat {
 import { Button } from "@/components/ui/button"
 
 interface SearchAnalyticsTableProps {
-    dateRange: string
     isWidget?: boolean
 }
 
-export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnalyticsTableProps) => {
-    const [data, setData] = useState<SearchStat[]>([])
-    const [loading, setLoading] = useState(true)
+export const SearchAnalyticsTable = ({ isWidget = false }: SearchAnalyticsTableProps) => {
+    const w = useWindowParams()
+    const windowKey = JSON.stringify(w)
     const [page, setPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(1)
+    const limit = isWidget ? 5 : 10
 
-    // Reset page when date range changes
-    useEffect(() => {
+    // Reset page when date range changes (adjusting state during render, React's alternative to a syncing effect).
+    const [seenWindowKey, setSeenWindowKey] = useState(windowKey)
+    if (windowKey !== seenWindowKey) {
+        setSeenWindowKey(windowKey)
         setPage(1)
-    }, [dateRange])
+    }
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true)
-            try {
-                const limit = isWidget ? 5 : 10
-                const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin?range=${dateRange}&page=${page}&limit=${limit}`, {
-                    withCredentials: true
-                })
-                if (res.data) {
-                    if (Array.isArray(res.data.docs)) {
-                        setData(res.data.docs)
-                        setTotalPages(res.data.totalPages || 1)
-                    } else if (Array.isArray(res.data.data)) {
-                        setData(res.data.data.slice(0, limit))
-                    }
-                }
-            } catch (e) {
-                console.error("Failed to fetch search stats", e)
-            } finally {
-                setLoading(false)
-            }
-        }
-        fetchData()
-    }, [dateRange, page, isWidget])
+    // react-query (not a bare effect): each window/page has its own cache entry, so a slow response for an old
+    // window can never overwrite a newer one; the request is aborted when it is superseded; the admin Refresh
+    // button (which invalidates every 'admin*' query) reloads it; and a failure is an error, not "no searches".
+    const q = useQuery({
+        queryKey: ['admin-search-table', w, page, limit],
+        queryFn: async ({ signal }) => {
+            const res = await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/analytics/search/admin`, {
+                params: { ...w, page, limit },
+                withCredentials: true,
+                signal,
+            })
+            const d = res.data
+            if (Array.isArray(d?.docs)) return { docs: d.docs as SearchStat[], totalPages: Number(d.totalPages) || 1 }
+            if (Array.isArray(d?.data)) return { docs: (d.data as SearchStat[]).slice(0, limit), totalPages: 1 }
+            throw new Error('Unexpected search analytics response')
+        },
+        retry: false,
+        placeholderData: keepPreviousData,
+        staleTime: 30_000,
+    })
+    const data: SearchStat[] = q.data?.docs ?? []
+    const totalPages = q.data?.totalPages ?? 1
+    const loading = q.isPending
+    // Previous window/page still on screen while the next one loads: dim it so it is not read as the new one.
+    const stale = q.isPlaceholderData || (q.isFetching && !q.isPending)
+
+    if (q.isError) {
+        return (
+            <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Search className="w-5 h-5 text-purple-500" />
+                    {isWidget ? "Top Search Queries" : "All Search Queries"}
+                </h3>
+                <div role="alert" className="rounded-xl border bg-card shadow-sm p-8 flex flex-col items-center gap-2 text-center text-sm text-destructive">
+                    <AlertTriangle className="w-5 h-5 opacity-70" />
+                    Could not load search analytics.
+                    <Button variant="outline" size="sm" onClick={() => q.refetch()}>Retry</Button>
+                </div>
+            </div>
+        )
+    }
 
     // No Data State (Only if not loading)
     if (!loading && data.length === 0 && page === 1) {
@@ -85,19 +105,19 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
     if (isWidget) {
         return (
              <Card className="h-full border-purple-500/20 overflow-hidden flex flex-col">
-                <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                    <div>
+                <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 p-4 pb-3 sm:p-6 sm:pb-3">
+                    <div className="min-w-0">
                          <CardTitle className="flex items-center gap-2 text-base text-purple-600 dark:text-purple-400">
                              <Search className="w-4 h-4" />
                              Top Search Queries
                          </CardTitle>
                          <CardDescription>Most searched terms on the platform.</CardDescription>
                     </div>
-                    <Link href="/dashboard/analytics/admin/view/search" className="text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
+                    <Link href="/dashboard/analytics/admin/view/search" className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground hover:text-primary flex items-center gap-1">
                         View All <ArrowRight className="w-3 h-3" />
                     </Link>
                 </CardHeader>
-                <CardContent className="p-0 overflow-hidden flex-1">
+                <CardContent className={`p-0 overflow-hidden flex-1 transition-opacity ${stale ? 'opacity-50' : ''}`}>
                      <Table>
                         <TableHeader>
                             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -158,7 +178,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
                 </h3>
             </div>
 
-            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+            <div className={`rounded-xl border bg-card shadow-sm overflow-hidden transition-opacity ${stale ? 'opacity-50' : ''}`}>
                 <Table containerClassName="scrollbar-hide">
                     <TableHeader>
                         <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -207,7 +227,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
                         variant="outline" 
                         size="icon" 
                         onClick={() => setPage(p => Math.max(1, p - 1))}
-                        disabled={page === 1 || loading}
+                        disabled={page === 1 || q.isFetching}
                         className="rounded-full shadow-sm"
                     >
                         <ArrowLeft className="w-4 h-4" /> 
@@ -219,7 +239,7 @@ export const SearchAnalyticsTable = ({ dateRange, isWidget = false }: SearchAnal
                         variant="outline" 
                         size="icon" 
                         onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                        disabled={page === totalPages || loading}
+                        disabled={page === totalPages || q.isFetching}
                         className="rounded-full shadow-sm"
                     >
                         <ArrowRight className="w-4 h-4" />
@@ -235,7 +255,7 @@ export const MarketOpportunities = () => {
     const [loading, setLoading] = useState(true)
 
     // 🔧 PREVIEW MODE: Set to true to see dummy data, false for production
-    const PREVIEW_MODE = true
+    const PREVIEW_MODE = false
     const DUMMY_DATA = [
         { query: "midjourney character design", totalCount: 47, avgResults: 2 },
         { query: "stable diffusion anime", totalCount: 35, avgResults: 1 },

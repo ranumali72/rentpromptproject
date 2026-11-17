@@ -1,6 +1,6 @@
 "use client";
 // Ebook-only PDP — other categories use the untouched shared template (see isEbook in product/[slug]/page.tsx).
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Star, X, Download, FileText, BookOpen, PenTool, FolderOpen, Calendar, Link2, Package, ShieldCheck } from "lucide-react";
 import { CheckCircleIcon } from "@heroicons/react/outline";
 import Image from "next/image";
@@ -26,6 +26,7 @@ import ImageSlider from "@/components/ImageSlider";
 import ProductLikeButton from "@/components/ProductLikeButton";
 import StarRating from "@/components/RatingStar";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import MobileStickyCtaBar, { CtaPriceLabel, effectiveProductPrice } from "@/components/MobileStickyCta";
 import DescriptionToggle from "./DescriptionToggle";
 
 // Below-the-fold / interaction-triggered — no first-paint benefit from SSR.
@@ -248,6 +249,30 @@ function EbookRelatedList({
   isGuest: boolean;
   guestCurrency: GuestCurrency;
 }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateArrows = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateArrows();
+    window.addEventListener("resize", updateArrows);
+    return () => window.removeEventListener("resize", updateArrows);
+  }, [updateArrows, items, loaded]);
+
+  // Scrolls by ~80% of the visible width so the previous last card stays in view as an anchor.
+  const scrollByPage = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   if (loaded && items.length === 0) return null;
 
   return (
@@ -264,7 +289,11 @@ function EbookRelatedList({
 
       {/* Card width steps up per breakpoint so a partial card always peeks at the trailing edge. */}
       <div className="relative -mx-4 sm:mx-0">
-        <div className="flex overflow-x-auto gap-3 sm:gap-4 pt-1 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0">
+        <div
+          ref={scrollerRef}
+          onScroll={updateArrows}
+          className="flex overflow-x-auto gap-3 sm:gap-4 pt-1 pb-4 snap-x snap-mandatory hide-scrollbar px-4 sm:px-0"
+        >
           {(loaded ? items : Array.from({ length: 5 })).map((item: RelatedProduct | undefined, i) => {
             if (!item) {
               return (
@@ -350,7 +379,31 @@ function EbookRelatedList({
           })}
         </div>
         {/* Fades the trailing edge to reinforce that more cards sit off-screen */}
-        <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent" />
+        {canScrollRight && (
+          <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent" />
+        )}
+        {/* Arrows sit over the card art (aligned to the cover, not the title/price rows).
+            Hidden on touch widths, where swiping is the natural gesture. */}
+        {canScrollLeft && (
+          <button
+            type="button"
+            onClick={() => scrollByPage(-1)}
+            aria-label="Scroll left"
+            className="hidden sm:flex absolute left-2 top-[35%] -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-background hover:scale-105"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
+        {canScrollRight && (
+          <button
+            type="button"
+            onClick={() => scrollByPage(1)}
+            aria-label="Scroll right"
+            className="hidden sm:flex absolute right-2 top-[35%] -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:bg-background hover:scale-105"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -1030,8 +1083,25 @@ const EbookProductDetailsClient = ({
         </div>
       </div>
 
-      {/* Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-t border-border p-2.5 sm:p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+      {/* Mobile: the same full-width "Buy Now - price" bar as every other product page. */}
+      <MobileStickyCtaBar>
+        <BuyNowProductWrapper
+          product={product}
+          user={user}
+          size="xl"
+          className="btn-shake w-full"
+          mobileLabel={
+            <CtaPriceLabel
+              verb="Buy Now"
+              price={effectiveProductPrice(product)}
+              guestCurrency={isGuest ? guestCurrency : null}
+            />
+          }
+        />
+      </MobileStickyCtaBar>
+
+      {/* Sticky Bottom Action Bar (tablet / desktop) */}
+      <div className="hidden md:block fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-t border-border p-2.5 sm:p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
 
           {/* Thumbnail hidden below sm: to leave room for the title on narrow phones; min-w-0 is required for truncate to work in a flex row. */}
@@ -1042,6 +1112,7 @@ const EbookProductDetailsClient = ({
                   src={validUrls[0]}
                   alt={product?.name || "Product Image"}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>

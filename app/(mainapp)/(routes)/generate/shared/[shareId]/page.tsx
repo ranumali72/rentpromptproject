@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import SharedChatView from "@/components/generate/SharedChatView";
 import SharedChatUnavailable from "@/components/generate/SharedChatUnavailable";
 import type { PublicShareFetch } from "@/services/chats/sharedChatServices";
+import { imageUrl } from "@/app/utils/metadataforslug";
 
 interface PageProps {
-  params: { shareId: string };
+  params: Promise<{ shareId: string }>;
 }
 
 const FALLBACK_SHARE_IMAGE =
@@ -45,7 +46,24 @@ const firstTextSnippet = (messages: any[]): string => {
   return raw.slice(0, 160) || "An AI conversation shared from RentPrompts.";
 };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+/**
+ * The chat's own picture for the preview card: the first AI-GENERATED image. Photos the user
+ * attached are deliberately never used — WhatsApp/Slack/Discord cache the unfurled image, so a
+ * personal photo would stay visible in those chats even after the owner revokes the share.
+ * Video/audio are skipped (og:image must be an image); text-only chats keep the brand banner.
+ */
+const firstShareImage = (messages: any[]): string | undefined => {
+  const list = Array.isArray(messages) ? messages : [];
+  for (const m of list) {
+    if (m?.type !== "image") continue;
+    const url = imageUrl(m?.contentUrls?.[0]) || imageUrl(m?.content);
+    if (url) return url;
+  }
+  return undefined;
+};
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   const result: PublicShareFetch = await fetchShared(params.shareId);
 
   // Kept noindex unconditionally — these are private-by-link conversations, and
@@ -56,14 +74,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 
   if (!result.ok) {
-    return { ...base, title: "Shared chat unavailable — RentPrompts" };
+    return { ...base, title: "Shared chat unavailable" };
   }
 
   const title = result.chat.title
-    ? `${result.chat.title} — RentPrompts AI Chat`
-    : "Shared AI Chat — RentPrompts";
+    ? `${result.chat.title} — Shared AI Chat`
+    : "Shared AI Chat";
   const description = firstTextSnippet(result.chat.messages);
   const url = `${process.env.NEXT_PUBLIC_SERVER_URL}/generate/shared/${params.shareId}`;
+  const image = firstShareImage(result.chat.messages) || FALLBACK_SHARE_IMAGE;
 
   return {
     ...base,
@@ -75,13 +94,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url,
       siteName: "Rentprompt.com",
-      images: [FALLBACK_SHARE_IMAGE],
+      images: [image],
     },
-    twitter: { title, description, images: [FALLBACK_SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
-export default async function SharedChatPage({ params }: PageProps) {
+export default async function SharedChatPage(props: PageProps) {
+  const params = await props.params;
   const result: PublicShareFetch = await fetchShared(params.shareId);
 
   if (result.ok === false) {

@@ -2,12 +2,10 @@ import { cache } from "react";
 import Link from "next/link";
 import RichText from "@/components/RichText";
 import { TracingBeam } from "@/components/ui/tracing-beam";
-import Loader from "@/components/Loader";
 import { Metadata } from "next";
 import Image from "next/image";
 import { User } from "@/server/payload-types";
 import { Badge } from "@/components/ui/badge";
-import { getServerSideUser } from "../../../../lib/payload-utils";
 import { cookies } from "next/headers";
 import BlogDetailButtons from "@/components/BlogDetailButtons";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -22,9 +20,9 @@ import BlogTableOfContents, { TocHeading } from "@/components/BlogTableOfContent
 import { BlogCommentsSection } from "@/components/Blogs/BlogCommentsSection";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 type BlogResponse = {
@@ -55,10 +53,12 @@ const FALLBACK_BLOG_IMAGE =
 // it's not safe to share across different requests/users, only deduped
 // within this one request.
 const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
-  let cookieHeader = "";
+  // Sent as an Authorization header, not a forwarded Cookie: Payload 3.90 ignores a
+  // cookie token on requests without a browser Origin / Sec-Fetch-Site (CSRF check),
+  // so a server-side fetch forwarding the cookie was silently anonymous.
+  let token: string | undefined;
   try {
-    const cookieStore = cookies();
-    cookieHeader = cookieStore.toString();
+    token = (await cookies()).get("payload-token")?.value || undefined;
   } catch {
     // Gracefully handle environments (like build time) where cookies() is not available
   }
@@ -70,7 +70,7 @@ const fetchBlogData = cache(async (slug: string): Promise<BlogResponse> => {
     {
       method: "GET",
       cache: "no-store", // Disable caching for large blog responses (>2MB)
-      headers: cookieHeader ? { Cookie: cookieHeader } : undefined,
+      headers: token ? { Authorization: `JWT ${token}` } : undefined,
     }
   );
 
@@ -92,7 +92,7 @@ async function fetchAbstractThumbnails(): Promise<string[]> {
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/media/getBlogThumbnails`,
-      { next: { revalidate: 300 } }
+      { next: { revalidate: 60 } }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -102,9 +102,8 @@ async function fetchAbstractThumbnails(): Promise<string[]> {
   }
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   try {
     const blogData = await fetchBlogData(params.slug);
     const blogUrl = `${process.env.NEXT_PUBLIC_SERVER_URL}/blog/${params.slug}`;
@@ -198,9 +197,17 @@ function extractTocHeadings(richText: any): TocHeading[] {
   return headings;
 }
 
-const BlogDetails = async ({ params: { slug } }: PageProps) => {
-  const nextCookies = cookies();
-  const { user } = await getServerSideUser(nextCookies);
+const BlogDetails = async (props: PageProps) => {
+  const params = await props.params;
+
+  const {
+    slug
+  } = params;
+
+  // No server-side viewer lookup (meapi) here: the only viewer-dependent UI, the
+  // author's Edit/Delete buttons, reads the verified profile UserContext already
+  // fetches in the browser. So the article no longer waits for meapi, and a
+  // logged-in view costs one meapi request instead of two (server + browser).
 
   let blogData: BlogResponse | undefined;
   let abstractThumbnails: string[] = [];
@@ -278,7 +285,6 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
         description={blogSummary}
       />
       {blogId && <BlogViewTracker blogId={blogId} />}
-      <Loader />
       <div className="w-full relative mx-auto mt-20 px-3 md:px-10">
         {/* Back button — absolutely positioned top-left, floating above content */}
         <div className="absolute top-3 left-4 md:left-6 z-10">
@@ -366,7 +372,6 @@ const BlogDetails = async ({ params: { slug } }: PageProps) => {
                     {blogId && (
                       <div className="flex flex-wrap items-center gap-2 md:ml-auto">
                         <BlogDetailButtons
-                          user={user}
                           userId={userId ?? undefined}
                           blogId={blogId}
                           status={status}

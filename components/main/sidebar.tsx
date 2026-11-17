@@ -1,21 +1,18 @@
 "use client";
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Trophy,
   Zap,
   ShoppingCart,
   Sparkles,
-  GraduationCap,
   BookOpen,
   Users,
   CircleDollarSign,
-  LifeBuoy,
   PanelLeftClose,
   PanelLeftOpen,
   PanelLeft,
   PanelRight,
   Gamepad2,
-  Briefcase,
+  Award,
 } from "lucide-react";
 
 import { Sidebar, SidebarBody, SidebarLink } from "../ui/siderbar";
@@ -59,51 +56,33 @@ export function SidebarComponent() {
         icon: <ShoppingCart className="h-4 w-4" />,
       },
       {
-        label: "Generate",
-        href: "/generate",
-        icon: <Sparkles className="h-4 w-4" />,
+        label: "Blogs",
+        href: "/blog",
+        icon: <BookOpen className="h-4 w-4" />,
       },
       {
         label: "Bounties",
         href: "/bounties",
-        icon: <Trophy className="h-4 w-4" />,
-      },
-      {
-        label: "Academy",
-        href: "/ai-academy",
-        icon: <GraduationCap className="h-4 w-4" />,
-        target: "_blank",
-        rel: "noopener noreferrer",
-      },
-      {
-        label: "Blogs",
-        href: "/blog",
-        icon: <BookOpen className="h-4 w-4" />,
+        icon: <Award className="h-4 w-4" />,
       },
       {
         label: "Pricing",
         href: "/pricing",
         icon: <CircleDollarSign className="h-4 w-4" />,
       },
-      {
-        label: "Support",
-        href: "/contact-us",
-        icon: <LifeBuoy className="h-4 w-4" />,
-      },
+      
     ],
     [],
   );
 
-  const businessLink = {
+  const generateLink = {
     label: (
       <span className="text-sm font-semibold whitespace-nowrap overflow-hidden">
-        Business
+        Generate
       </span>
     ),
-    href: "/business",
-    icon: <Briefcase className="h-4 w-4" />,
-    target: "_blank",
-    rel: "noopener noreferrer",
+    href: "/generate",
+    icon: <Sparkles className="h-4 w-4" />,
   };
 
   useEffect(() => {
@@ -125,15 +104,16 @@ export function SidebarComponent() {
     <>
       {/* ✅ Sidebar (fixed and no page scroll) */}
       <div
-        className={`fixed top-[70px] left-0 h-[calc(100vh-70px)] transition-all duration-300 z-30 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
+        className={`fixed top-[calc(70px+var(--rp-announcement-h,0px))] left-0 h-[calc(100vh-70px-var(--rp-announcement-h,0px))] transition-all duration-300 z-30 ${open ? "w-[170px] bg-sidebar/80 backdrop-blur-sm" : "w-0"
           } overflow-hidden`}
       >
         {open && (
           <Sidebar open={open} setOpen={setOpen}>
             <SidebarBody className="flex flex-col h-full bg-sidebar/80 backdrop-blur-sm">
-              {/* Scrollable links */}
-              <div className="flex-1 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] mt-24 md:mt-32 lg:mt-24 px-2">
-                <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto">
+              {/* Scrollable links — spans the full sidebar height with symmetric padding
+                  so the menu is centred on the whole left side, not just the space above Generate */}
+              <div className="absolute inset-0 flex flex-col overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] px-2 py-20">
+                <div className="flex flex-col gap-1 relative w-full max-w-[210px] mx-auto my-auto">
                   {/* Hover line indicator */}
                   <div
                     className="absolute -left-1 w-0.5 bg-foreground transition-all duration-300 ease-out rounded-full z-20"
@@ -169,10 +149,10 @@ export function SidebarComponent() {
                 </div>
               </div>
 
-              {/* Fixed Business Button — always visible */}
-              <div className="flex-shrink-0 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1 mt-16">
+              {/* Fixed Generate Button — always visible */}
+              <div className="absolute inset-x-0 bottom-6 z-20 border-t border-sidebar-border/20 bg-sidebar/90 backdrop-blur-sm px-3.5 py-1">
                 <SidebarLink
-                  link={businessLink}
+                  link={generateLink}
                   className="py-2 text-sm text-sidebar-foreground hover:text-sidebar-primary transition-colors duration-200"
                 />
               </div>
@@ -188,7 +168,7 @@ export function SidebarComponent() {
           <button
             onClick={toggleSidebar}
             data-sidebar="trigger"
-            className="fixed top-[100px] left-4 z-40 flex items-center justify-center 
+            className="fixed top-[calc(100px+var(--rp-announcement-h,0px))] left-4 z-40 flex items-center justify-center 
           bg-background text-muted-foreground hover:text-foreground 
           rounded-full shadow-md w-6 h-6 transition-all duration-200"
             aria-label="Toggle sidebar"

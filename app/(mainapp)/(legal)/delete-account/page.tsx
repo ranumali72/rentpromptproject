@@ -1,10 +1,8 @@
-import Loader from "@/components/Loader";
 import { Mail, Clock, CheckCircle } from "lucide-react";
 
 const DeleteAccountPage = () => {
   return (
     <>
-      <Loader />
       <div className="px-4 py-8 md:mt-10">
         <div className="max-w-3xl mx-auto py-6">
           <h1 className="text-4xl font-bold mb-6">Delete Account Request</h1>

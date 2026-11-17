@@ -1,3 +1,4 @@
+import { SITE_STATS } from "@/lib/siteStats";
 import Link from "next/link";
 import { Icons } from "@/components/Icons";
 import { PRODUCTS, SERVICES } from "../_data";
@@ -28,7 +29,7 @@ export default function BusinessFooter() {
             </Link>
             <div className="flex lg:items-center lg:justify-start items-center justify-center">
               <p className="max-w-xs mt-4 lg:mt-2 text-sm text-center lg:text-left text-muted-foreground leading-snug">
-                Community-built AI products and a full-stack execution partner. Trusted by 40,000+ individuals and businesses. Run on your cloud or ours — you own everything.
+                Community-built AI products and a full-stack execution partner. Trusted by {SITE_STATS.membersFull} individuals and businesses. Run on your cloud or ours — you own everything.
               </p>
             </div>
             <div className="flex mt-8 lg:mt-4 items-center lg:items-center lg:justify-start justify-center space-x-6 text-primary">

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import fetchUser from "./fetchUser";
 import MarketplaceSkeleton from "@/components/MarketplaceSkeleton";
@@ -9,14 +8,29 @@ import CrawlableLinks, {
   type CrawlLink,
 } from "@/components/seo/CrawlableLinks";
 
+import { fetchInitialMarketplaceLists } from "@/components/ui/fetchInitialMarketplaceLists";
+
+import { RentPlace } from "./page.islands";
+
+type MarketplaceSearchParams = Record<string, string | string[] | undefined>;
+
+// The grid island, rendered with the first page of each of its reels already
+// fetched (see fetchInitialMarketplaceLists). Inside the page's Suspense boundary,
+// so the rest of the page streams without waiting for it.
+async function MarketplaceGrid({
+  user,
+  searchParams,
+}: {
+  user: any;
+  searchParams: Promise<MarketplaceSearchParams>;
+}) {
+  const initialLists = await fetchInitialMarketplaceLists(await searchParams);
+  return <RentPlace user={user} initialLists={initialLists} />;
+}
 // `loading` is rendered on the server even with ssr:false, so it reserves the grid's
 // height in the initial HTML. Without it the document had no visible content at all
 // (the h1, intro and CrawlableLinks are all sr-only) and the footer painted directly
 // under the header until the client chunk mounted.
-const RentPlace = dynamic(() => import("@/components/ui/rentplace"), {
-  ssr: false,
-  loading: () => <MarketplaceSkeleton />,
-});
 
 // Server-side crawl path: the marketplace grid is a client-only island, so we
 // render a bounded set of real <a href> links to product + app detail pages in
@@ -120,7 +134,9 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function ExplorePage() {
+export default async function ExplorePage(props: {
+  searchParams: Promise<MarketplaceSearchParams>;
+}) {
   const [user, crawlLinks] = await Promise.all([
     fetchUser(),
     fetchCrawlLinks(),
@@ -143,7 +159,7 @@ export default async function ExplorePage() {
         links={crawlLinks}
       />
       <Suspense fallback={<MarketplaceSkeleton />}>
-        <RentPlace user={user} />
+        <MarketplaceGrid user={user} searchParams={props.searchParams} />
       </Suspense>
     </>
   );

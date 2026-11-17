@@ -78,17 +78,19 @@ export default function AllModelsPageContent() {
     <div className="w-full min-h-screen relative pb-20">
       {/* Back Button + Hero Header — left aligned */}
       <div className="px-4 py-8 relative mt-10 md:mt-12">
-        <BackButton className="mb-4 sm:mb-4" fallbackUrl="/generate" />
+        <div className="flex flex-wrap items-center gap-4 mb-4">
+          <BackButton fallbackUrl="/generate" />
 
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 border rounded-full bg-secondary-foreground/10 border-secondary-foreground mb-4"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-secondary-foreground" />
-          <span className="text-xs font-medium text-secondary-foreground">All AI Models</span>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 border rounded-full bg-secondary-foreground/10 border-secondary-foreground"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-secondary-foreground" />
+            <span className="text-xs font-medium text-secondary-foreground">All AI Models</span>
+          </motion.div>
+        </div>
 
         <motion.h1
           initial={{ opacity: 0, y: -8 }}

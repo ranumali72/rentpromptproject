@@ -1,4 +1,6 @@
 "use client";
+import { SITE_STATS } from "@/lib/siteStats";
+import type { JSX } from "react";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useInView } from "framer-motion";
@@ -406,7 +408,7 @@ function PrepOwlScene() {
 function AIStudioScene() {
   return (
     <div className="relative w-full max-w-[300px] text-center">
-      <BigStat value="63" label="MODELS · ONE KEY" size="xl" countTo={63} />
+      <BigStat value="100" label="MODELS · ONE KEY" size="xl" countTo={100} />
 
       {/* Beautiful centered physical key (CSS + SVG for premium feel) */}
       <div className="mx-auto mt-5 flex justify-center">
@@ -626,7 +628,7 @@ function TalentScene() {
   const monograms = ["AK", "RS", "MN", "JP", "TV"];
   return (
     <div className="relative w-full max-w-[300px] text-center">
-      <BigStat value="31K+" label="VETTED BUILDERS" size="xl" />
+      <BigStat value={SITE_STATS.members} label="VETTED BUILDERS" size="xl" />
 
       {/* Physical monogram tokens arranging into community */}
       <div className="mx-auto mt-4 flex w-fit -space-x-2">

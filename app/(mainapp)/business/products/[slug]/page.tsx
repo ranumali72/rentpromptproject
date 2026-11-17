@@ -8,20 +8,24 @@ export function generateStaticParams() {
 }
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
+import { CARD_IMAGES } from "@/app/utils/cardImages";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const item = PRODUCTS.find((p) => p.slug === params.slug);
-  if (!item) return { title: "Product not found — RentPrompts" };
-  
+  if (!item) return { title: "Product not found" };
+
   return await getPageMetadata(
     params.slug,
-    item.seoTitle || `${item.name}${item.nameEm} — RentPrompts`,
+    item.seoTitle || `${item.name}${item.nameEm}`,
     item.seoDescription || item.short,
-    `/business/products/${params.slug}`
+    `/business/products/${params.slug}`,
+    CARD_IMAGES[params.slug]
   );
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
+export default async function ProductPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const item = PRODUCTS.find((p) => p.slug === params.slug);
   if (!item) notFound();
   return <LandingPage item={item} kind="products" />;

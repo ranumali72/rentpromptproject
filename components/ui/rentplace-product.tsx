@@ -508,7 +508,7 @@ const RentPlaceProduct: React.FC<RentPlaceProductProps> = ({ user }) => {
       <BackgroundBeams className="flex items-center -z-10 flex-col justify-center px-2 md:px-10 w-full h-full"></BackgroundBeams>
 
       <div className="w-full mx-auto flex min-h-screen px-4">
-        <aside className="sticky top-16 hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">
+        <aside className="sticky top-[calc(4rem+var(--rp-announcement-h,0px))] hidden lg:flex flex-col px-8 w-60 overflow-y-auto mt-4">
           {!isFilterOptionsLoaded ? (
             <Loader />
           ) : (

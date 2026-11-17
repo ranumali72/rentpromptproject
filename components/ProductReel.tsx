@@ -4,7 +4,6 @@ import { TQueryValidator } from "@/lib/validators/query-validator";
 import { Product, User } from "@/server/payload-types";
 import GlobalCard from "@/app/card";
 import { useMyLikes, getCachedLikeCount } from "@/hooks/useMyLikes";
-import HorizontalScrollContainer from "./ui/HorizontalScrollContainer"; // Import the new component
 import { useUser } from "@/app/context/UserContext";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import { guestCurrencyForCountry } from "@/lib/utils/guestCurrency";
@@ -25,12 +24,13 @@ interface ProductReelProps {
   query: TQueryValidator;
   user: User;
   mobileSingleCard?: boolean;
+  compactGap?: boolean;
 }
 
 const FALLBACK_LIMIT = 8; // Show 8 products for landing page
 
 const ProductReel = (props: ProductReelProps) => {
-  const { title, subtitle, href, query, filters, user, mobileSingleCard } =
+  const { title, subtitle, href, query, filters, user, mobileSingleCard, compactGap } =
     props;
 
   // Guest price localization (display-only): same mechanism as the Product
@@ -139,10 +139,10 @@ const ProductReel = (props: ProductReelProps) => {
   let map: (Product | null)[] = [];
 
   if (products && products.length) {
-    // Force limit to 8 for landing page
-    map = products.slice(0, 8);
+    // Force limit to 12 for landing page
+    map = products.slice(0, 12);
   } else if (isLoading) {
-    map = new Array<null>(8).fill(null);
+    map = new Array<null>(12).fill(null);
   }
   if (!isLoading && hasInitiallyLoaded && products.length === 0) {
     return (
@@ -165,7 +165,7 @@ const ProductReel = (props: ProductReelProps) => {
 
   return (
     <section ref={sectionRef} className="py-8 sm:py-16 md:py-20">
-      <div className="max-w-7xl mx-auto max-md:px-12 sm:px-6 mb-6 sm:mb-8">
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6 mb-6 sm:mb-8">
         <PageHeader
           title={title}
           subtitle={subtitle}
@@ -173,45 +173,45 @@ const ProductReel = (props: ProductReelProps) => {
           titleVariant="default"
           className="space-y-1 max-md:pl-3"
           action={
-            href && (
-              <Link href={href}>
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-transparent px-2.5 py-1 text-[13px] font-medium text-white/75 shadow-none transition-colors hover:text-white sm:hidden">
-                    View all <ChevronRight className="h-4 w-4" />
-                  </span>
-                  <Badge
-                    className="hidden items-center gap-1 px-4 py-1.5 text-sm font-medium shadow-sm sm:flex"
-                    variant="default"
-                  >
-                    View all <ChevronRight className="h-4 w-4" />
-                  </Badge>
-                </>
+            href ? (
+              <Link href={href} className="sm:hidden">
+                <Badge
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm"
+                  variant="default"
+                >
+                  View All <ChevronRight className="h-3.5 w-3.5" />
+                </Badge>
               </Link>
-            )
+            ) : undefined
           }
         />
       </div>
 
-      {/* Redesigned Horizontal Scroller */}
-      <div className="mt-4">
-        <div className="relative bg-background">
-          <HorizontalScrollContainer
-            cardWidth={320}
-            gap={16}
-            showGradients={true}
-            autoScroll={true}
-            autoScrollSpeed={0.8}
-            pauseOnHover={true}
-            infiniteScroll={true}
-            className="relative"
+      {/* Card grid with the "View all" button below it, so the last row stays
+          readable and clickable. */}
+      <div className="max-w-[80rem] mx-auto max-md:px-4 sm:px-6">
+        <div>
+          <div
+            className={`${compactGap ? "gap-2.5 sm:gap-3.5" : "gap-4 sm:gap-6"} ${
+              mobileSingleCard
+                ? "flex overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4"
+                : "grid grid-cols-2 lg:grid-cols-4"
+            }`}
           >
-            {map.map((product, i) => {
+            {map.slice(0, 12).map((product, i) => {
+              const itemWrapperClass = mobileSingleCard
+                ? "shrink-0 w-[78%] max-w-[320px] snap-start sm:w-auto sm:max-w-none sm:shrink"
+                : "";
+              const hiddenClass =
+                !mobileSingleCard && i >= 8 ? "hidden sm:block" : "";
               if (!product) {
                 return (
                   <div
                     key={`product-placeholder-${i}`}
-                    className="flex-none w-[calc((100vw-2rem)/2)] min-w-[calc((100vw-2rem)/2)] sm:w-[300px] sm:min-w-[300px] h-[350px] bg-card/30 animate-pulse rounded-xl border border-border/50 horizontal-scroll-item justify-center"
-                  />
+                    className={`${itemWrapperClass} ${hiddenClass}`}
+                  >
+                    <div className="h-[350px] w-full bg-card/30 animate-pulse rounded-xl border border-border/50" />
+                  </div>
                 );
               }
 
@@ -236,12 +236,7 @@ const ProductReel = (props: ProductReelProps) => {
               return (
                 <div
                   key={`product-${i}`}
-                  // className="flex-none w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))] sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item overflow-hidden"
-                  className={`flex-none ${
-                    mobileSingleCard
-                      ? "w-[80vw] min-w-[80vw] max-w-[300px]" // mobile-friendly card, same size as desktop
-                      : "w-[calc(0.7*(100vw))] min-w-[calc(0.7*(100vw-2rem))]" // default multiple cards
-                  } sm:w-[300px] sm:min-w-[300px] horizontal-scroll-item`}
+                  className={`${itemWrapperClass} ${hiddenClass}`}
                 >
                   <GlobalCard
                     id={product.id}
@@ -249,7 +244,6 @@ const ProductReel = (props: ProductReelProps) => {
                     name={product.name}
                     description={product.description}
                     price={product.price}
-                    discountedPrice={product.discountedPrice}
                     discountedPrice={(product as any).discountedPrice}
                     images={product.images}
                     listingCategory={product.listingCategory}
@@ -268,16 +262,30 @@ const ProductReel = (props: ProductReelProps) => {
                     buybtn={true}
                     tags={tagsData}
                     className="h-full"
-                    profilecard={false} 
+                    profilecard={false}
                     isAiApp={true}
                     useCompactBadgeLayout
                     useLegacyMetaBadge
                     productCard={true}
+                    disableHoverLift
                   />
                 </div>
               );
             })}
-          </HorizontalScrollContainer>
+          </div>
+
+          {href && (
+            <div className="mt-8 hidden sm:flex justify-center">
+              <Link href={href}>
+                <Badge
+                  className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium shadow-sm"
+                  variant="default"
+                >
+                  View All Products <ChevronRight className="h-4 w-4" />
+                </Badge>
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </section>

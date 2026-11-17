@@ -16,7 +16,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com"
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("prompt-debugger")
 
-  const fallbackTitle = "Prompt Debugger — Fix Broken Prompts & Learn AI Prompting | RentPrompts"
+  const fallbackTitle = "Prompt Debugger — Fix Broken Prompts & Learn AI Prompting"
   const fallbackDescription =
     "Spot the bug in a broken AI prompt, rewrite it, and watch your score improve in real time. Ten-plus levels of free, hands-on prompt-engineering training that teaches you what actually makes prompts work."
   const fallbackImage = "https://assets.rentprompts.com/Group%2048095914-c4de663558c0.webp"

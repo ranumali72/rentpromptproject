@@ -67,7 +67,7 @@ const BuyNowProducts = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const setCoinBalance = useSetCoinBalance();
   const redirectToSignIn = useRedirectToSignIn();
-  const { user: contextUser } = useUser();
+  const { user: contextUser, refreshUser } = useUser();
   const activeUser = contextUser || user;
 
   const router = useRouter();
@@ -170,29 +170,24 @@ const BuyNowProducts = ({
       } else {
         setLoading(false);
         toast.error(result.message);
+        // Stale client balance: the server is the source of truth, so send
+        // the user to top up just like the client-side check does.
+        if (/insufficient/i.test(result?.message ?? "")) {
+          setIsModalOpen(false);
+          router.push(`/pricing`);
+        }
       }
 
       try {
-        const storedToken = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (storedToken) {
-          headers["Authorization"] = `Bearer ${storedToken}`;
-        }
-        const userRes = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`,
-          {
-            credentials: "include",
-            headers,
-          }
-        );
+        // Fresh profile via the shared UserContext query (same /meapi request,
+        // same stored-token header, and it updates `user` everywhere).
+        const userData = await refreshUser();
 
-        if (!userRes.ok) {
+        if (!userData) {
           throw new Error("Failed to fetch updated user data");
         }
 
-        const data = await userRes.json();
-        const userData = data.data || data.user || data;
-        if (userData && typeof userData.coinBalance !== "undefined") {
+        if (typeof userData.coinBalance !== "undefined") {
           setCoinBalance(userData.coinBalance);
         }
       } catch (fetchError) {

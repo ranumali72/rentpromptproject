@@ -20,6 +20,7 @@ import { track } from "@/lib/analytics";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { trackActivity } from "@/lib/activity/client";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { useAuthGuard } from "@/app/hooks/use-auth-guard";
@@ -32,6 +33,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
 import ImageUploader from "@/components/ui/ImageUploader";
 import VideoUploader from "@/components/ui/VideoUploader";
 import AudioUploader from "@/components/ui/AudioUploader";
@@ -95,6 +97,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
 }: any) => (
   <div className="p-3 border border-border/60 rounded-xl bg-card transition-all duration-300 shadow-sm hover:shadow-md">
@@ -112,6 +116,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -560,6 +569,8 @@ const AudioModelDetails = ({
 
       if (!response.ok) {
         const errorData = await response.json();
+        if (/insufficient/i.test(errorData.message ?? "")) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorData.message || "Generation failed");
         return;
       }
@@ -679,7 +690,7 @@ const AudioModelDetails = ({
     if (!output) return;
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        output.startsWith("http") && new URL(output).origin !== window.location.origin;
       // Try to get extension from URL or default to wav
       const urlExt = output.split("?")[0].split(".").pop();
       const format = urlExt && urlExt.length <= 4 ? urlExt : "wav";
@@ -726,10 +737,7 @@ const AudioModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="audio model" />;
 
   const isFree = !model.cost && !model.costPerSecond;
 
@@ -911,6 +919,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.image?.acceptsInput ||
                       model?.mediaCapabilities?.image?.optional) && (
                       <UploaderAccordion
+                        count={images.length}
+                        max={1}
                         title="Upload Image"
                         description={
                           model?.mediaCapabilities?.image?.acceptsInput &&
@@ -939,6 +949,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.video?.acceptsInput ||
                       model?.mediaCapabilities?.video?.optional) && (
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                        max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.video?.multipleVideos
                             ? "Upload Videos"
@@ -987,6 +999,8 @@ const AudioModelDetails = ({
                     {(model?.mediaCapabilities?.audio?.acceptsInput ||
                       model?.mediaCapabilities?.audio?.optional) && (
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                        max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.audio?.multipleAudios
                             ? "Upload Audio Files"
@@ -1262,8 +1276,7 @@ const AudioModelDetails = ({
                                   ?.slice(0, 5) || "wav";
                               const filename = `audio-example-${idx + 1}.${ext}`;
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const href = isExternal
                                 ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}`
                                 : exMediaUrl;

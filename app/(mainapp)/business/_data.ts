@@ -1,3 +1,4 @@
+import { SITE_STATS } from "@/lib/siteStats";
 export type Product = {
   slug: string;
   num: string;
@@ -77,7 +78,7 @@ export type Service = Product;
 export const PRODUCTS: Product[] = [
   {
     slug: "edge-ai-box",
-    seoTitle: "Edge AI Box - Secure On-Premise AI Inference | RentPrompts",
+    seoTitle: "Edge AI Box - Secure On-Premise AI Inference",
     seoDescription: "Deploy private, low-latency AI inference at the edge with our hardware appliance. Keep your data within your security perimeter with air-gap ready support.",
     tech: {
       note: "A hardened, GPU-accelerated inference stack — containerised, air-gap ready and fully on-prem.",
@@ -155,7 +156,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "hiringant",
-    seoTitle: "HiringAnt - Self-Hosted AI Resume Screening & Scheduler | RentPrompts",
+    seoTitle: "HiringAnt - Self-Hosted AI Resume Screening & Scheduler",
     seoDescription: "Screen resumes, rank candidates, and automate scheduling at scale. Deploy HiringAnt on-prem or in your cloud to reduce hiring time with complete data privacy.",
     tech: {
       note: "Self-hostable on a modern Python and TypeScript stack that drops straight into your existing ATS.",
@@ -221,7 +222,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "prepowl",
-    seoTitle: "PrepOwl - Custom AI Tutoring & Adaptive Learning Platform | RentPrompts",
+    seoTitle: "PrepOwl - Custom AI Tutoring & Adaptive Learning Platform",
     seoDescription: "Deliver personalized study plans and adaptive mock tests with PrepOwl. Train learners on your own proprietary content safely within your own hosting environment.",
     tech: {
       note: "An adaptive learning engine on a private, self-hostable data stack — student records never leave your control.",
@@ -287,7 +288,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "ai-studio",
-    seoTitle: "AI Studio - Unified AI Workspace & Governed Model Gateway | RentPrompts",
+    seoTitle: "AI Studio - Unified AI Workspace & Governed Model Gateway",
     seoDescription: "Manage all frontier and open-source models in one secure workspace. Track real-time AI spending by team, project, and prompt while maintaining full API control.",
     tech: {
       note: "One governed gateway in front of every major model provider and open-source runtime.",
@@ -319,7 +320,7 @@ export const PRODUCTS: Product[] = [
       titleTail: " — every model in one workspace.",
       lede: "One bill, one team, one place to see what's running. Access frontier and open-source models with a single API key, watch spend by team and project in real time, and switch providers without rewriting your code.",
       metas: [
-        { num: "", numEm: "63", label: "Models, one workspace" },
+        { num: "", numEm: "100", label: "Models, one workspace" },
         { num: "", numEm: "1", numTail: " key", label: "Across every provider" },
         { num: "", numEm: "84%", label: "Lower AI spend vs per-seat tools" },
       ],
@@ -352,7 +353,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "channel-agents",
-    seoTitle: "Channel Agents - WhatsApp, Instagram & Telegram AI Assistants | RentPrompts",
+    seoTitle: "Channel Agents - WhatsApp, Instagram & Telegram AI Assistants",
     seoDescription: "Deploy autonomous AI agents to WhatsApp, Instagram, and Telegram. Instantly support customers, capture leads, and take payments with persistent conversation memory.",
     tech: {
       note: "Real-time messaging infrastructure on the official channel APIs your customers already use.",
@@ -414,7 +415,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "model-apis",
-    seoTitle: "Model APIs - Pay-As-You-Go API for Text, Image, Audio & Video | RentPrompts",
+    seoTitle: "Model APIs - Pay-As-You-Go API for Text, Image, Audio & Video",
     seoDescription: "Access multiple frontier AI models with a single API key. No monthly subscriptions or seat fees—pay only for what you call with credits that never expire.",
     tech: {
       eyebrow: "Models behind the key",
@@ -483,7 +484,7 @@ export const PRODUCTS: Product[] = [
 export const SERVICES: Service[] = [
   {
     slug: "infrastructure",
-    seoTitle: "AI Infrastructure Setup | RentPrompts",
+    seoTitle: "AI Infrastructure Setup",
     seoDescription: "Provision GPUs, set up containerized model serving, and configure secure on-prem or cloud environments. Get enterprise-grade AI infrastructure tailored to your needs.",
     tech: {
       note: "Cloud-agnostic, infrastructure-as-code deployments stood up inside your security perimeter.",
@@ -546,7 +547,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "agentic-ai",
-    seoTitle: "Agentic AI & Multi-Agent Workflow Engineering | RentPrompts",
+    seoTitle: "Agentic AI & Multi-Agent Workflow Engineering",
     seoDescription: "Build and deploy custom multi-agent workflows, intelligent chatbots, and fine-tuned models on your proprietary data. Keep humans in the loop for high-risk operations.",
     tech: {
       note: "Composable agent orchestration grounded in your own data, on cloud or on-prem.",
@@ -608,7 +609,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "core-ml",
-    seoTitle: "Core ML - Custom Model Training, Datasets & ML Consulting | RentPrompts",
+    seoTitle: "Core ML - Custom Model Training, Datasets & ML Consulting",
     seoDescription: "Develop bespoke machine learning models from the ground up. Get end-to-end dataset curation, model training, evaluation, and applied R&D services.",
     tech: {
       note: "The full ML lifecycle on a research-grade training, tracking and evaluation stack.",
@@ -671,7 +672,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "content",
-    seoTitle: "AI-Driven Content Creation at Scale | RentPrompts",
+    seoTitle: "AI-Driven Content Creation at Scale",
     seoDescription: "Generate high-velocity, on-brand social media creatives, ad performance graphics, and product explainers with advanced multimodal AI pipelines and human quality review.",
     tech: {
       eyebrow: "Made & shipped with",
@@ -741,7 +742,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "automations",
-    seoTitle: "Custom AI Business Process Automations | RentPrompts",
+    seoTitle: "Custom AI Business Process Automations",
     seoDescription: "Automate lead generation, CRM sync, invoicing, and complex document parsing. Wire custom task agents directly into your existing software stack.",
     tech: {
       note: "Workflow orchestration wired into the tools your team already runs.",
@@ -803,8 +804,8 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "talent",
-    seoTitle: "Vetted AI Engineers & Builders on Demand | RentPrompts",
-    seoDescription: "Hire from our global network of 31,000+ vetted AI developers, researchers, and automation experts. Flexible project-based, part-time, or full-time staffing.",
+    seoTitle: "Vetted AI Engineers & Builders on Demand",
+    seoDescription: `Hire from our global network of ${SITE_STATS.membersFull} vetted AI developers, researchers, and automation experts. Flexible project-based, part-time, or full-time staffing.`,
     tech: {
       eyebrow: "Fluent in",
       heading: "The tools the bench",
@@ -828,7 +829,7 @@ export const SERVICES: Service[] = [
     name: "Talent on ",
     nameEm: "Demand",
     short:
-      "Hire from a community of 31,000+ vetted AI builders. Full-time, part-time, project-to-project or hourly — flexed to your business needs.",
+      `Hire from a community of ${SITE_STATS.membersFull} vetted AI builders. Full-time, part-time, project-to-project or hourly — flexed to your business needs.`,
     tags: ["Contractual", "Hourly", "Project", "Full-time", "On demand"],
     cta: "View service",
     iconPath: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
@@ -836,9 +837,9 @@ export const SERVICES: Service[] = [
       eyebrow: "Service · Talent on Demand",
       title: "The bench you've been trying to hire, ",
       titleEm: "already assembled.",
-      lede: "A community of 31,000+ vetted AI builders — engineers, creators, researchers and automation specialists. Hire with full flexibility: full-time, part-time, project-to-project or hourly, aligned to your business needs.",
+      lede: `A community of ${SITE_STATS.membersFull} vetted AI builders — engineers, creators, researchers and automation specialists. Hire with full flexibility: full-time, part-time, project-to-project or hourly, aligned to your business needs.`,
       metas: [
-        { num: "", numEm: "31K+", label: "Vetted builders on call" },
+        { num: "", numEm: SITE_STATS.members, label: "Vetted builders on call" },
         { num: "", numEm: "0%", label: "Placement fees" },
         { num: "", numEm: "Post-paid", label: "Pay on delivery" },
       ],

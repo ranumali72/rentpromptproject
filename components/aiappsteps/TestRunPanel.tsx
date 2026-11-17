@@ -35,6 +35,7 @@ import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { MessageList } from "@/components/generate/MessageList";
 import { Message } from "@/components/generate/MultiGenChatbot";
 import { useMediaUploadState } from "@/hooks/useMediaUploadState";
+import { trackActivity } from "@/lib/activity/client";
 
 const ImageWithAspectRatio = dynamic(
   () => import("@/components/ImageWithAspectRatio"),
@@ -142,7 +143,7 @@ const TestRunPanel: React.FC<Props> = ({
   setFormData,
   selectedModel,
 }) => {
-  const { user, setUser } = useUser() ?? {};
+  const { user, refreshUser: refreshContextUser } = useUser() ?? {};
   const [output, setOutput] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   // All image URLs for a multi-output test run (num_images > 1). `imageUrl`
@@ -303,8 +304,10 @@ const TestRunPanel: React.FC<Props> = ({
     const lower = msg.toLowerCase();
 
     // ── Balance / auth ──────────────────────────────────────────────────────
-    if (lower.includes("insufficient") || lower.includes("balance"))
+    if (lower.includes("insufficient") || lower.includes("balance")) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       return "Insufficient balance. Please top up to continue.";
+    }
 
     // ── Try to parse JSON (Zod validation arrays, backend error objects) ────
     let parsed: any = null;
@@ -846,16 +849,9 @@ const TestRunPanel: React.FC<Props> = ({
     return;
   };
 
+  // Fresh /meapi through the shared UserContext query (updates `user` everywhere).
   const refreshUser = async () => {
-    try {
-      const r = await fetch(`${BACKEND}/api/users/meapi`, {
-        credentials: "include",
-      });
-      if (r.ok && setUser) {
-        const d = await r.json();
-        setUser(d.data ?? d);
-      }
-    } catch {}
+    await refreshContextUser?.();
   };
 
   const copyOutput = () => {

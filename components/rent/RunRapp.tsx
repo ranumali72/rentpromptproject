@@ -36,6 +36,7 @@ const RunRapp = ({ rentproduct }: RunRappProps) => {
         setIsModalOpen(true);
       } else {
         toast.error("Insufficient Credits to buy the product");
+        router.push(`/pricing`);
       }
     } else {
       openModal("signin");

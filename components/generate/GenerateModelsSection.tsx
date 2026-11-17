@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GlobalCard from "@/app/card";
 import { motion } from "framer-motion";
+import { useUser } from "@/app/context/UserContext";
+import { useInViewOnce } from "@/hooks/useInViewOnce";
+import { useAllModels, isAdminUser } from "@/hooks/useAllModels";
 import {
   Sparkles,
   Image as ImageIcon,
@@ -40,31 +43,35 @@ const filterTabs: { id: ModelType; label: string; icon: LucideIcon; iconColor: s
 ];
 
 export default function GenerateModelsSection() {
-  const [models, setModels]           = useState<ModelItem[]>([]);
-  const [loading, setLoading]         = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<ModelType>("all");
   const [pausedNew, setPausedNew]     = useState(false);
   const scrollRefNew                  = useRef<HTMLDivElement>(null);
   const router                        = useRouter();
 
+  // This section sits far below the fold on /generate (after the reels strip,
+  // gallery and arena cards), so the ~200 KB catalogue is only requested once the
+  // user approaches it — the skeleton below keeps its space reserved until then.
+  // It used to be fetched on mount, competing with the above-the-fold content.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const shouldLoad = useInViewOnce(sectionRef);
+  // The list is the same for every regular visitor, so it is fetched without
+  // credentials (faster, edge-cacheable). Admins additionally get not-yet-approved
+  // models from this endpoint, so for them it is still sent with credentials.
+  const { user, isLoadingUser } = useUser();
+  const withCredentials = isAdminUser(user);
+  const modelsQuery = useAllModels<ModelItem>({
+    enabled: shouldLoad && !isLoadingUser,
+    withCredentials,
+  });
+  const models = modelsQuery.data ?? [];
+  const loading = !modelsQuery.isSuccess && !modelsQuery.isError;
+
   useEffect(() => {
-    const fetchModels = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/models/getAllModel?limit=0`,
-          { credentials: "include" }
-        );
-        const data = await res.json();
-        setModels(data.data || []);
-      } catch (err) {
-        console.error("Failed to fetch models:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchModels();
-  }, []);
+    if (modelsQuery.isError) {
+      console.error("Failed to fetch models:", modelsQuery.error);
+    }
+  }, [modelsQuery.isError, modelsQuery.error]);
 
   // Auto-scroll for New Models strip
   useEffect(() => {
@@ -112,7 +119,7 @@ export default function GenerateModelsSection() {
   const activeTab = filterTabs.find((t) => t.id === activeFilter)!;
 
   return (
-    <section className="w-full py-8 md:px-4">
+    <section ref={sectionRef} className="w-full py-8 md:px-4">
 
       {/* ── NEW MODELS horizontal strip ─────────────────────────── */}
       <div className="mb-10">

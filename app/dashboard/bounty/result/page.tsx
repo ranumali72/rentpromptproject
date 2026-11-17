@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
 import TopHeader from '@/components/ui/topheader'
+import { BountyResultSkeletonBody } from '@/components/ui/dashboard/routeSkeletons'
 import { useUser } from '@/app/context/UserContext'
 
 function BountyResultClient() {
@@ -43,38 +44,7 @@ function BountyResultClient() {
     return (
       <div>
         <TopHeader title="Bounty Result" user={user} />
-      <div className="flex items-center justify-center px-4 min-h-[calc(100vh-130px)]">
-        <div className="w-full max-w-lg bg-card border border-border rounded-xl p-6 shadow-md text-center">
-          <div className="h-12 w-12 rounded-full bg-muted-foreground/20 animate-pulse mx-auto mb-4" />
-
-          <div className="h-7 w-64 max-w-full bg-muted-foreground/20 rounded-md animate-pulse mx-auto mb-3" />
-
-          <div className="space-y-2 mb-5">
-            <div className="h-4 w-11/12 bg-muted-foreground/20 rounded-md animate-pulse mx-auto" />
-            <div className="h-4 w-2/3 bg-muted-foreground/20 rounded-md animate-pulse mx-auto" />
-          </div>
-
-          <div className="border border-border rounded-xl p-4 text-left space-y-4 mb-5">
-            <div className="space-y-2">
-              <div className="h-3.5 w-16 bg-muted-foreground/25 rounded animate-pulse" />
-              <div className="h-3.5 w-full bg-muted-foreground/20 rounded animate-pulse" />
-              <div className="h-3.5 w-full bg-muted-foreground/20 rounded animate-pulse" />
-              <div className="h-3.5 w-4/5 bg-muted-foreground/20 rounded animate-pulse" />
-            </div>
-            <div className="space-y-2">
-              <div className="h-3.5 w-24 bg-muted-foreground/25 rounded animate-pulse" />
-              <div className="h-3.5 w-full bg-muted-foreground/20 rounded animate-pulse" />
-              <div className="h-3.5 w-3/4 bg-muted-foreground/20 rounded animate-pulse" />
-            </div>
-          </div>
-
-          <div className="flex gap-3 justify-center flex-wrap">
-            <div className="h-9 w-24 bg-muted-foreground/20 rounded-xl animate-pulse" />
-            <div className="h-9 w-28 bg-muted-foreground/20 rounded-xl animate-pulse" />
-            <div className="h-9 w-32 bg-muted-foreground/20 rounded-xl animate-pulse" />
-          </div>
-        </div>
-      </div>
+      <BountyResultSkeletonBody />
       </div>
     )
   }
@@ -196,6 +166,12 @@ function BountyResultClient() {
               className="h-9 px-4 bg-muted text-muted-foreground text-sm rounded-xl hover:bg-accent border border-border transition-all"
             >
               Go to listing
+            </button>
+            <button
+              onClick={() => router.push('/contact-us')}
+              className="h-9 px-4 bg-muted text-muted-foreground text-sm rounded-xl hover:bg-accent border border-border transition-all"
+            >
+              Contact Support
             </button>
           </div>
         </div>

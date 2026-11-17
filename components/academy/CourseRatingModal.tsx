@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useForm } from 'react-hook-form';
-import z from 'zod';
+import { z } from '@/lib/validators/zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -13,8 +13,8 @@ import StarRating from '../RatingStar';
 import { Textarea } from '../ui/textarea';
 
 const CourseRatingModalValidator = z.object({
-    review: z.string().min(5, { message: 'Review must be at least 5 characters' }),
-    interested: z.string().min(1, { message: 'Review must be at least 1 characters' }),
+    review: z.string().min(5, { error: 'Review must be at least 5 characters' }),
+    interested: z.string().min(1, { error: 'Review must be at least 1 characters' }),
 });
 
 type TCourseRatingModalValidator = z.infer<typeof CourseRatingModalValidator>;

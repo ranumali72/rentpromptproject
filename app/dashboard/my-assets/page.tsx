@@ -20,7 +20,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { StoragePurchaseModal } from "@/components/StoragePurchaseModal";
 import ConfirmationModal from "@/components/ui/dashboard/confirmdelete";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { MyAssetsSkeletonBody } from "@/components/ui/dashboard/routeSkeletons";
 import { useUser } from "@/app/context/UserContext";
 
 
@@ -236,36 +236,7 @@ export default function SavedImagesPage() {
     return (
       <>
         <TopHeader user={user} title="My Assets" buttonName="My Assets" />
-        <div className="mx-auto px-4 pb-8">
-          {/* Media type buttons + storage bar */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-            <div className="flex gap-2">
-              <Skeleton className="h-9 w-24 rounded-xl" />
-              <Skeleton className="h-9 w-24 rounded-xl" />
-              <Skeleton className="h-9 w-24 rounded-xl" />
-            </div>
-            <div className="flex items-center gap-4 ml-auto">
-              <Skeleton className="h-8 w-36 rounded-full" />
-              <Skeleton className="h-8 w-36 rounded-full" />
-            </div>
-          </div>
-
-          {/* Asset card grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={i}
-                className="relative rounded-lg overflow-hidden shadow-md bg-gray-900"
-              >
-                <Skeleton className="w-full aspect-[4/3] rounded-lg" />
-                <div className="px-2 py-2 space-y-2">
-                  <Skeleton className="h-2.5 w-3/4 rounded" />
-                  <Skeleton className="h-2.5 w-1/2 rounded" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <MyAssetsSkeletonBody />
       </>
     );
   }

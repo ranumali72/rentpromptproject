@@ -191,9 +191,11 @@ const ReactQuill = dynamic(
 );
 
 import TopHeader from "@/components/ui/topheader";
+import { BlogCreateRouteSkeleton } from "@/components/ui/dashboard/routeSkeletons";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import UploadField from "@/components/ui/UploadField";
 import { Textarea } from "@/components/ui/textarea";
 import StepNavigation from "../ui/dashboard/StepNavigation";
 import ConfirmationModal from "../ui/dashboard/confirmdelete";
@@ -330,7 +332,7 @@ const BlogMultiStepForm = ({ user }) => {
   const [timeError, setTimeError] = useState("");
   const [imageUpload, setImageUpload] = useState(false);
   const [inlineImages, setInlineImages] = useState<any[]>([]);
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const mdFileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(false);
@@ -717,9 +719,6 @@ const BlogMultiStepForm = ({ user }) => {
             `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/blogs/getBlogById/${id}`,
             {
               method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-              },
               credentials: "include",
             },
           );
@@ -1378,7 +1377,7 @@ const BlogMultiStepForm = ({ user }) => {
 
               const listItems = Array.from(element.children)
                 .filter((li) => li.tagName.toLowerCase() === "li")
-                .map((li) => {
+                .map((li, index) => {
                   const liStyle =
                     (li as HTMLElement).getAttribute("style") || "";
                   const liStyleMatch = liStyle.match(
@@ -1390,6 +1389,8 @@ const BlogMultiStepForm = ({ user }) => {
                     format: "",
                     indent: 0,
                     type: "listitem",
+                    // Payload 3.90 requires a numeric position on every list item.
+                    value: index + 1,
                     ...(liStyleMatch
                       ? { listStyleType: liStyleMatch[1].trim() }
                       : {}),
@@ -1403,6 +1404,8 @@ const BlogMultiStepForm = ({ user }) => {
                 format: "",
                 indent: 0,
                 type: "list",
+                // Payload 3.90 rejects list nodes without tag ("List tag must be one of ol, ul").
+                tag: tag === "ol" ? "ol" : "ul",
                 listType: tag === "ol" ? "number" : "bullet",
                 ...(listStyleType ? { listStyleType } : {}),
                 ...(bulletType ? { bulletType } : {}),
@@ -1929,7 +1932,9 @@ const BlogMultiStepForm = ({ user }) => {
 
   const closeModal = () => setIsModalOpen(false);
 
-  if (!isClient) return null;
+  // Before hydration (and in the server HTML) show the form's layout as a
+  // skeleton rather than an empty page.
+  if (!isClient) return <BlogCreateRouteSkeleton />;
   return (
     <>
       {/* Solid background mask for TopHeader to prevent scrolling text from showing above or below the glass effect.
@@ -2508,27 +2513,21 @@ const BlogMultiStepForm = ({ user }) => {
                     <p className="text-xs text-muted-foreground mb-1">
                       16:9 landscape recommended (e.g. 1280×720) for the best fit.
                     </p>
-                    <Input
-                      type="text"
-                      className="cursor-pointer w-full mx-auto border p-2 text-white border-gray-300 rounded-lg bg-dash focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    <UploadField
+                      id="image"
+                      ref={fileInputRef}
+                      accept="image/*"
+                      multiple
+                      label="Add image"
+                      loading={loading}
+                      error={!!error}
                       value={
                         formData?.images[0]
-                          ? formData?.images[0]?.filename
-                            ? formData?.images[0]?.filename
-                            : formData?.images[0]?.image?.filename
-                          : "Click here to upload a image"
+                          ? formData?.images[0]?.filename ||
+                            formData?.images[0]?.image?.filename
+                          : undefined
                       }
-                      readOnly
-                      onClick={() => fileInputRef.current?.click()}
-                    />
-                    <Input
-                      type="file"
-                      id="image"
-                      accept="image/*"
-                      ref={fileInputRef}
-                      multiple
                       onChange={handleFileChange}
-                      className="hidden w-full border border-gray-300 rounded-lg bg-dash text-white focus:outline-none focus:ring-2 focus:ring-purple-400"
                     />
                     {error && (
                       <p className="mt-2 text-sm text-red-400">{error}</p>

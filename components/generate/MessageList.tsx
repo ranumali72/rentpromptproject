@@ -59,7 +59,7 @@ async function shareMediaFile(
   // Richer file/image share is best-effort only; activation is already spent here.
   try {
     const isExternal =
-      url.startsWith("http") && !url.includes(window.location.host);
+      url.startsWith("http") && new URL(url).origin !== window.location.origin;
     const proxyUrl = isExternal
       ? `/api/download-proxy?url=${encodeURIComponent(url)}`
       : url;
@@ -267,6 +267,54 @@ const SaveMediaButtonGuarded = ({
   );
 };
 
+// Estimated completion for image generation. Providers don't report real progress for
+// image tasks (Kie only does for sora2 video), so — like ChatGPT — this is a curve over
+// elapsed time: it climbs quickly, slows down, and stays under 100% until the image
+// actually arrives (this component unmounts then). Started on mount, so it measures
+// from when the placeholder appears. 45s puts a ~5 min generation around 95%.
+const IMAGE_PROGRESS_TAU_SECONDS = 45;
+const IMAGE_PROGRESS_CAP_PERCENT = 95;
+
+const ImageGenerationProgress = () => {
+  const [percent, setPercent] = useState(0);
+
+  useEffect(() => {
+    const startedAt = Date.now();
+    const tick = () => {
+      const elapsedSeconds = (Date.now() - startedAt) / 1000;
+      setPercent(
+        Math.floor(
+          IMAGE_PROGRESS_CAP_PERCENT *
+            (1 - Math.exp(-elapsedSeconds / IMAGE_PROGRESS_TAU_SECONDS)),
+        ),
+      );
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="h-1 w-40 overflow-hidden rounded-full bg-white/10"
+      >
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-fuchsia-400 transition-[width] duration-1000 ease-linear"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <span className="text-[10px] font-bold tabular-nums text-white/50">
+        {percent}%
+      </span>
+    </div>
+  );
+};
+
 const MediaLoadingPlaceholder = ({
   type,
 }: {
@@ -442,6 +490,7 @@ const MediaLoadingPlaceholder = ({
         >
           Creating {type === "text" ? "response" : type}...
         </motion.p>
+        {type === "image" && <ImageGenerationProgress />}
       </div>
     </div>
   );

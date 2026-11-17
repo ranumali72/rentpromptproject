@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 import {
   Form,
   FormControl,
@@ -22,7 +22,7 @@ import {
 
 const FormSchema = z.object({
   category: z.string({
-    required_error: "Please select a category",
+    error: (issue) => (issue.input === undefined ? "Please select a category" : undefined),
   })
 });
 

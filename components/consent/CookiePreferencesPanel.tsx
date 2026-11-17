@@ -64,7 +64,7 @@ export default function CookiePreferencesPanel() {
         />
         <CategoryRow
           title="Analytics"
-          description="Helps us understand site usage (Google Analytics, PostHog, Microsoft Clarity) so we can improve the marketplace."
+          description="Helps us understand site usage so we can improve the marketplace and support you: Google Analytics, PostHog, Microsoft Clarity, and our own first-party activity log (pages visited, time on page, features used — never what you type)."
           checked={analytics}
           onChange={setAnalytics}
         />

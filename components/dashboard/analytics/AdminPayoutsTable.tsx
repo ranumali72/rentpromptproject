@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import {
     Table,
     TableBody,
@@ -21,9 +22,13 @@ import {
 import { Wallet, ArrowRight, Loader2, Search, Calendar, CreditCard, Banknote, Globe } from 'lucide-react'
 import Link from 'next/link'
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAdminPayouts } from '@/app/hooks/use-analytics' // Updated hook
+import { useAdminPayouts, useWindowParams } from '@/app/hooks/use-analytics' // Updated hook
 import { cn } from "@/lib/utils"
 import { motion } from 'framer-motion'
+import { ExportAnalyticsButton } from './ExportAnalyticsButton'
+import { EXPORT_SLOT_ID } from './admin/tableParts'
+import { Coin } from './admin/ui'
+import { useDebouncedInput } from './admin/useDebouncedInput'
 
 interface AdminPayoutsTableProps {
     isWidget?: boolean
@@ -32,9 +37,17 @@ interface AdminPayoutsTableProps {
 
 export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRange }: AdminPayoutsTableProps) => {
     const observerTarget = useRef<HTMLTableRowElement>(null)
+    const windowQ = useWindowParams()
+    const analyticsTz = windowQ.tz // dates are shown in the selected analytics timezone
     const [status, setStatus] = useState('all')
+    // `search` is the committed (debounced, 300ms) value the query uses; the box types into searchBox.text.
     const [search, setSearch] = useState('')
+    const searchBox = useDebouncedInput(search, setSearch, 300)
     const [internalDateRange, setInternalDateRange] = useState('30d') // Default 30d for payouts
+    // Detail view: the export lives in the page header slot and uses THIS table's filters.
+    const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    useEffect(() => { if (!isWidget) setExportSlot(document.getElementById(EXPORT_SLOT_ID)) }, [isWidget])
     
     // Use external dateRange if provided (for detail view)
     const dateRange = externalDateRange || internalDateRange
@@ -55,7 +68,7 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
         fetchNextPage, 
         hasNextPage, 
         isFetchingNextPage, 
-        isLoading 
+        isPending: isLoading 
     } = useAdminPayouts(isWidget ? 5 : 10, buildQuery()) // 10 per page as requested
 
     // Flatten pages
@@ -105,7 +118,8 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
     }
 
     const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
+        return new Date(dateString).toLocaleString('en-US', {
+            timeZone: analyticsTz,
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -115,9 +129,11 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
     }
     
     const displayPayouts = isWidget ? payouts.slice(0, 5) : payouts
+    const totalPayouts: number | undefined = data?.pages?.[0]?.totalDocs
 
     return (
         <div className="space-y-4">
+            {exportSlot && createPortal(<ExportAnalyticsButton type="payouts" params={{ status: status !== 'all' ? status : undefined, search: search || undefined }} />, exportSlot)}
             {/* Header / Filter Toolbar */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex items-center justify-between gap-4">
@@ -125,8 +141,18 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                         <Wallet className="w-5 h-5 text-orange-500" />
                         {isWidget ? "Recent Payouts" : "Payout Requests"}
                     </h3>
-                    {isWidget && (
-                        <Link href="/dashboard/analytics/admin/view/payouts">
+                    {!isWidget && (
+                        <span className="text-xs text-muted-foreground" title="Payout totals on the Overview / Revenue tabs are dated by COMPLETION and leave staff out; this list is every request, dated by when it was requested.">
+                            Listed by request date · every request (staff included)
+                        </span>
+                    )}
+                    {isWidget && totalPayouts !== undefined && (
+                        <span className="text-xs text-muted-foreground">
+                            Showing {Math.min(5, totalPayouts)} of {totalPayouts.toLocaleString()} in this window
+                        </span>
+                    )}
+                    {isWidget && (totalPayouts === undefined || totalPayouts > 5) && (
+                        <Link href={`/dashboard/analytics/admin/view/payouts?${new URLSearchParams(windowQ as Record<string, string>).toString()}`}>
                             <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center cursor-pointer">
                                 View Full List <ArrowRight className="w-3 h-3 ml-1" />
                             </div>
@@ -157,8 +183,8 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                         <Input 
                             placeholder="Search user, email..." 
                             className="pl-9 h-9 text-sm"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            value={searchBox.text}
+                            onChange={(e) => searchBox.setText(e.target.value)}
                         />
                     </div>
 
@@ -185,7 +211,7 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                             <TableHead>Date</TableHead>
                             <TableHead>User</TableHead>
                             <TableHead>Method</TableHead>
-                            <TableHead>Amount</TableHead>
+                            <TableHead title="Payouts are withdrawn from the Joule balance">Amount (Joules)</TableHead>
                             <TableHead className="text-right">Status</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -243,8 +269,9 @@ export const AdminPayoutsTable = ({ isWidget = false, dateRange: externalDateRan
                                             </div>
                                         </TableCell>
                                         <TableCell className="font-medium">
-                                            <div className="flex items-center gap-1">
-                                                ₹{payout.amount?.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                            <div className="flex items-center gap-1" title="Joules debited from the user's Joule balance">
+                                                {payout.amount?.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                                <Coin className="h-4 w-4" />
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-right capitalize">

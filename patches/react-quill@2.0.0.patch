@@ -1,0 +1,15 @@
+diff --git a/lib/index.js b/lib/index.js
+index b77e91405ce9ef7511b6bd9831548f1ac182889f..0efc9e90ef13e47246d2b17c311766dca3fbf33a 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -320,7 +320,9 @@ var ReactQuill = /** @class */ (function (_super) {
+         if (!this.editingArea) {
+             throw new Error('Instantiating on missing editing area');
+         }
+-        var element = react_dom_1.default.findDOMNode(this.editingArea);
++        // React 19 removed ReactDOM.findDOMNode. The editing area is always a host element here
++        // (a <div>/<pre>, or a cloned host child), so the ref already is the DOM node.
++        var element = typeof react_dom_1.default.findDOMNode === 'function' ? react_dom_1.default.findDOMNode(this.editingArea) : this.editingArea;
+         if (!element) {
+             throw new Error('Cannot find element for editing area');
+         }

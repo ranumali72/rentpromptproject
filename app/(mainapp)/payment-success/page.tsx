@@ -3,7 +3,6 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import Loader from "@/components/Loader";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,18 +11,19 @@ import { CheckCircle, Clock, CreditCard, Home, AlertCircle } from "lucide-react"
 import PaymentSuccessTracker from "./PaymentSuccessTracker";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const Page = async ({ searchParams }: PageProps) => {
+const Page = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
   const orderId = searchParams.orderId;
-  
-  const nextCookies = cookies();
+
+  const nextCookies = await cookies();
   const token = nextCookies.get("payload-token")
   const response = await getServerSideUser(nextCookies);
-  
+
   if (response.status === 401) {
     redirect("/sign-in");
     return <div>Loading...</div>;
@@ -46,7 +46,7 @@ const Page = async ({ searchParams }: PageProps) => {
   const data = await res.json();
 
   const order = data?.data;
-  
+
   if (!order) return notFound();
 
   if (!user) {
@@ -97,7 +97,6 @@ const Page = async ({ searchParams }: PageProps) => {
         credits={order.totalCoins}
         paymentMethod={order.paymentMethod}
       />
-      <Loader />
       <main className="min-h-screen bg-background pt-16 sm:pt-20 pb-6 sm:pb-8 px-3 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Header Section */}
@@ -136,9 +135,7 @@ const Page = async ({ searchParams }: PageProps) => {
                 <>
                   Your order is pending verification. Please{" "}
                   <a
-                    href="https://discordapp.com/channels/1179720072370065428/1280188340108525661"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/contact-us"
                     className="text-primary hover:text-primary/80 font-medium underline transition-colors"
                   >
                     contact support

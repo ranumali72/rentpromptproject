@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Search, ChevronDown, ChevronRight, Users, Mail, CheckCircle2, XCircle, ShoppingCart, Zap } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Search, ChevronDown, ChevronRight, Users, Mail, CheckCircle2, XCircle, ShoppingCart, Zap, Download, Loader2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +19,9 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { BulkRewardModal } from './BulkRewardModal'
+import { useWindowParams, dayInTz, fetchAllPages } from '@/app/hooks/use-analytics'
+import { downloadCsv, toCsv } from '@/lib/csv'
+import { EXPORT_SLOT_ID } from './admin/tableParts'
 
 interface Referee {
   id: string
@@ -35,9 +39,15 @@ interface ReferrerDoc {
   name: string
   email: string
   referralCode: string
+  /** Distinct referred users named on the referrer's referral credits in the window (same as Top Referrers). */
   referralCounts: number
+  /** Joules of referral credits in the window (referral + milestone + partner-offer referrer side). */
   referralTotalEarned: number
+  credits?: number
+  /** Referees who signed up with this referrer's code in the window (the nested list). */
   actualRefereesCount: number
+  /** Export (all=1) only: the referee list hit the server cap. */
+  refereesTruncated?: boolean
   referees: Referee[]
   // Pagination extensions
   hasMoreReferees?: boolean
@@ -45,11 +55,9 @@ interface ReferrerDoc {
   refereePage?: number
 }
 
-interface AdminReferralTableProps {
-  dateRange?: string
-}
-
-export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
+export const AdminReferralTable = () => {
+  const w = useWindowParams()
+  const windowKey = JSON.stringify(w)
   const [data, setData] = useState<ReferrerDoc[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -61,6 +69,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState('-referralCounts')
   const debounceRef = useRef<NodeJS.Timeout | null>(null)
+
+  // The detail view renders no generic export for this tab: the button is portalled into its header slot.
+  const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null)
+  const [isExporting, setIsExporting] = useState(false)
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setExportSlot(document.getElementById(EXPORT_SLOT_ID)), [])
 
   // Loading state for specific referrer's pagination
   const [loadingReferees, setLoadingReferees] = useState<Set<string>>(new Set())
@@ -83,6 +97,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
 
   // Fetch data
   useEffect(() => {
+    let cancelled = false // stale-response guard: only the latest effect run may set state
     const fetchData = async () => {
       setIsLoading(true)
       try {
@@ -94,11 +109,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
               limit: 20,
               search: debouncedSearch || undefined,
               sort,
-              range: dateRange,
+              ...w,
             },
             withCredentials: true,
           }
         )
+        if (cancelled) return
         if (response.data.success) {
           setData(response.data.data.docs)
           setTotalPages(response.data.data.totalPages)
@@ -106,14 +122,18 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
           setHasNextPage(response.data.data.hasNextPage)
         }
       } catch (error) {
+        if (cancelled) return
         console.error('Failed to fetch referral data:', error)
         toast.error('Failed to load referral data')
       } finally {
-        setIsLoading(false)
+        if (!cancelled) setIsLoading(false)
       }
     }
     fetchData()
-  }, [page, debouncedSearch, sort, dateRange])
+    return () => {
+      cancelled = true
+    }
+  }, [page, debouncedSearch, sort, windowKey])
 
   const toggleRow = (id: string) => {
     setExpandedRows(prev => {
@@ -149,10 +169,13 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
           const response = await axios.get(
               `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referees`,
               {
+                  // Same window and search as the referrer table, so page 2 continues the list page 1 started.
                   params: {
                       referrerId,
                       page: referrer.nextRefereePage,
-                      limit: 20
+                      limit: 20,
+                      search: debouncedSearch || undefined,
+                      ...w,
                   },
                   withCredentials: true
               }
@@ -202,47 +225,71 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
     setIsRewardModalOpen(true)
   }
 
-  // CSV Export handler
+  // CSV Export handler: every referrer (all pages) and EVERY referee of each (all=1), through the shared CSV writer.
   const handleExport = async () => {
+    if (isExporting) return
+    setIsExporting(true)
     try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referrals`,
-        {
-          params: { page: 1, limit: 10000, search: debouncedSearch || undefined, sort, range: dateRange },
-          withCredentials: true,
-        }
+      // The endpoint clamps limit to 100, so page through every page.
+      const all = await fetchAllPages<ReferrerDoc>(
+        async (p) =>
+          (
+            await axios.get(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/admin-referrals`, {
+              params: { page: p, limit: 100, search: debouncedSearch || undefined, sort, all: 1, ...w },
+              withCredentials: true,
+            })
+          ).data,
+        (res) => (res?.success ? res.data?.docs : []),
+        (res) => !!res?.data?.hasNextPage,
       )
-      if (!response.data.success || !response.data.data.docs.length) {
+      if (!all.docs.length) {
         toast.error('No data to export')
         return
       }
 
-      let csv = 'Referrer Name,Email,Referral Code,Refs Count,Total Earned,Referee Name,Referee Email,Joined Date,Verified,Purchased,Admin Rewards\n'
-      for (const referrer of response.data.data.docs) {
-        if (referrer.referees.length === 0) {
-          csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},,,,, \n`
-        } else {
-          for (const referee of referrer.referees) {
-            csv += `"${referrer.name}","${referrer.email}","${referrer.referralCode}",${referrer.referralCounts},${referrer.referralTotalEarned},"${referee.name}","${referee.email}","${new Date(referee.joinedAt).toLocaleDateString()}",${referee.isVerified ? 'Yes' : 'No'},${referee.hasPurchased ? 'Yes' : 'No'},${referee.adminBonusTotal || 0}\n`
-          }
+      const period = w.range !== 'all' ? 'Period ' : ''
+      const headers = [
+        'Referrer Name', 'Referrer Email', 'Referral Code', `${period}Referred Users`, `${period}Referral Credits`, `${period}Earned (Joules)`,
+        'Referees Signed Up', 'Referee Name', 'Referee Email', 'Joined Date', 'Verified', 'Purchased', 'Admin Rewards (Joules)',
+      ]
+      const rows: (string | number)[][] = []
+      let truncatedReferrers = 0
+      for (const r of all.docs) {
+        const head = [r.name, r.email, r.referralCode, r.referralCounts, r.credits ?? '', r.referralTotalEarned, r.actualRefereesCount]
+        if (r.refereesTruncated) truncatedReferrers++
+        if (r.referees.length === 0) rows.push([...head, '', '', '', '', '', ''])
+        else for (const e of r.referees) {
+          rows.push([...head, e.name, e.email, dayInTz(e.joinedAt, w.tz), e.isVerified ? 'Yes' : 'No', e.hasPurchased ? 'Yes' : 'No', e.adminBonusTotal || 0])
         }
       }
+      // Truncation is stated IN the file, not only in a toast that disappears.
+      if (all.capped) rows.push(['EXPORT INCOMPLETE: stopped at the 500-page safety limit; narrow the date range and export again.'])
+      if (truncatedReferrers) rows.push([`REFEREES TRUNCATED: ${truncatedReferrers} referrer(s) have more referees than the export cap; their referee rows are partial.`])
 
-      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `referral_details_${new Date().toISOString().split('T')[0]}.csv`
-      a.click()
-      URL.revokeObjectURL(url)
-      toast.success('Export successful')
+      const tag = w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : w.range
+      downloadCsv(`referral_details_${tag}_${dayInTz(new Date(), w.tz)}.csv`, toCsv(headers, rows))
+      if (all.capped || truncatedReferrers) toast.warning('Export is incomplete (see the last row of the file). Narrow the date range and export again.')
+      else toast.success('Export successful')
     } catch {
       toast.error('Export failed')
+    } finally {
+      setIsExporting(false)
     }
   }
 
   return (
     <div className="space-y-4">
+      {exportSlot && createPortal(
+        <Button
+          variant="outline"
+          onClick={handleExport}
+          disabled={isExporting || totalDocs === 0}
+          className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+        >
+          {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Export CSV
+        </Button>,
+        exportSlot,
+      )}
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         <div className="space-y-1">
@@ -282,12 +329,12 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
               <TableHead className="w-[130px]">Referral Code</TableHead>
               <TableHead className="text-right w-[100px]">
                 <Button variant="ghost" onClick={() => handleSort('referralCounts')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium">
-                  {dateRange && dateRange !== 'all' ? 'Period Refs' : 'Refs'} {getSortIcon('referralCounts')}
+                  {w.range !== 'all' ? 'Period Refs' : 'Refs'} {getSortIcon('referralCounts')}
                 </Button>
               </TableHead>
               <TableHead className="text-right w-[130px]">
                 <Button variant="ghost" onClick={() => handleSort('referralTotalEarned')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium">
-                  {dateRange && dateRange !== 'all' ? 'Period Earned' : 'Total Earned'} {getSortIcon('referralTotalEarned')}
+                  {w.range !== 'all' ? 'Period Earned' : 'Total Earned'} {getSortIcon('referralTotalEarned')}
                 </Button>
               </TableHead>
               <TableHead className="w-[120px] text-right">Actions</TableHead>
@@ -359,7 +406,8 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         <div className="flex items-center justify-end gap-1">
-                          <span>{referrer.actualRefereesCount}</span>
+                          {/* Distinct referred users credited in the window (the sorted figure; matches Top Referrers). */}
+                          <span title={`${referrer.referralCounts} referred user(s) with a referral credit · ${referrer.actualRefereesCount} signed up in this window`}>{referrer.referralCounts}</span>
                           <Users className="w-3.5 h-3.5 text-muted-foreground" />
                         </div>
                       </TableCell>
@@ -399,7 +447,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                             <div className="px-6 py-2">
                               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2 flex items-center gap-1.5">
                                 <Users className="w-3 h-3" />
-                                Referees from {referrer.name || referrer.referralCode} ({referrer.actualRefereesCount})
+                                Referees from {referrer.name || referrer.referralCode} ({referrer.actualRefereesCount} signed up {w.range !== 'all' ? 'in this window' : 'in total'})
                               </p>
                               <div className="rounded-lg border bg-card overflow-hidden">
                                 <Table>
@@ -427,7 +475,7 @@ export const AdminReferralTable = ({ dateRange }: AdminReferralTableProps) => {
                                           </span>
                                         </TableCell>
                                         <TableCell className="py-2 text-muted-foreground whitespace-nowrap">
-                                          {new Date(referee.joinedAt).toLocaleDateString()}
+                                          {dayInTz(referee.joinedAt, w.tz)}
                                         </TableCell>
                                         <TableCell className="py-2 text-center">
                                           {referee.isVerified ? (

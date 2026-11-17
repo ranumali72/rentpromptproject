@@ -14,10 +14,7 @@ import { cn } from "@/lib/utils";
  * above-the-fold layout (hero, tabs, toolbar, card grid) so the swap to real content
  * reads as a fill-in rather than a jump.
  *
- * Styling note: this deliberately uses `bg-card/30` + `border-border/50` rather than the
- * `Skeleton` primitive. `Skeleton` paints `bg-muted`, which on this dark theme is almost
- * indistinguishable from the page background — the reserved space rendered as an empty
- * box. This is the same placeholder treatment RentReel and ProductReel already use.
+ * Bars use the shared `.skeleton` style (globals.css) — a visible fill with a light sweep.
  */
 function Bar({
   className,
@@ -29,7 +26,7 @@ function Bar({
   return (
     <div
       className={cn(
-        "animate-pulse rounded-md border border-border/40 bg-card/40",
+        "skeleton rounded-md",
         className
       )}
       style={style}

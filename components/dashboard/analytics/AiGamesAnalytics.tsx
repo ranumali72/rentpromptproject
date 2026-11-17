@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Box, Flame, Gamepad2, Trophy, UserRound, Users } from 'lucide-react'
 import Link from 'next/link'
+import { useWindowParams } from '@/app/hooks/use-analytics'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
@@ -15,8 +16,9 @@ interface PlayerRow {
   isGuest: boolean
   totalGamesPlayed: number
   totalCoins: number
-  weeklyCoins: number
-  currentStreak: number
+  /** null = not tracked for this player (guests have no weekly figure or streak). */
+  weeklyCoins: number | null
+  currentStreak: number | null
   rank: string
 }
 
@@ -32,8 +34,8 @@ function normalizePlayer(raw: any): PlayerRow {
     isGuest: raw?.isGuest ?? false,
     totalGamesPlayed: toNumber(raw?.totalGamesPlayed || 0),
     totalCoins: toNumber(raw?.totalCoins || 0),
-    weeklyCoins: toNumber(raw?.weeklyCoins || 0),
-    currentStreak: toNumber(raw?.currentStreak || 0),
+    weeklyCoins: raw?.weeklyCoins == null ? null : toNumber(raw.weeklyCoins),
+    currentStreak: raw?.currentStreak == null ? null : toNumber(raw.currentStreak),
     rank: raw?.rank || '—',
   }
 }
@@ -52,7 +54,10 @@ const GAME_OPTIONS: { key: GameKey; label: string }[] = [
   { key: 'prompt-debugger', label: 'Prompt Debugger' },
 ]
 
-export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) => {
+export const AiGamesAnalytics = () => {
+  const w = useWindowParams()
+  const windowKey = JSON.stringify(w)
+  const windowQuery = new URLSearchParams(w as Record<string, string>).toString()
   // Defaults to the combined total across every game — the backend sums
   // both games' rounds collections per player for 'all'. Switch to a
   // specific game to drill into just that one's numbers (each has
@@ -71,7 +76,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
     const load = async () => {
       try {
         setIsLoading(true)
-        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&range=${dateRange}&game=${activeGame}`, { credentials: 'include' })
+        const res = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&${windowQuery}&game=${activeGame}`, { credentials: 'include' })
         const data = res.ok ? await res.json() : {}
 
         if (cancelled) return
@@ -90,7 +95,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
 
     load()
     return () => { cancelled = true }
-  }, [dateRange, activeGame])
+  }, [windowKey, activeGame])
 
   const currentRows = useMemo(
     () => (activeTab === 'guests' ? guestRows : loggedRows),
@@ -217,7 +222,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={guestRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=guests&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?${windowQuery}&playerType=guests&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
@@ -227,7 +232,7 @@ export const AiGamesAnalytics = ({ dateRange = 'all' }: { dateRange?: string }) 
             <PlayersTable rows={loggedRows} isLoading={false} />
             {!isLoading && (
               <div className="border-t bg-muted/20 p-2 text-center">
-                <Link href={`/dashboard/analytics/admin/view/top-gamers?range=${dateRange}&playerType=logged-in&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
+                <Link href={`/dashboard/analytics/admin/view/top-gamers?${windowQuery}&playerType=logged-in&game=${activeGame}`} className="text-xs font-medium text-muted-foreground hover:text-primary hover:underline">
                   See Full List →
                 </Link>
               </div>
@@ -312,7 +317,7 @@ const PlayersTable = ({ rows, isLoading }: { rows: PlayerRow[]; isLoading: boole
               </td>
               <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
               <td className="px-4 py-3 text-center">
-                {row.currentStreak > 0 ? (
+                {(row.currentStreak ?? 0) > 0 ? (
                   <span className="inline-flex items-center gap-1 text-orange-500 font-medium">
                     <Flame className="w-3.5 h-3.5" />
                     {row.currentStreak}d
@@ -320,10 +325,14 @@ const PlayersTable = ({ rows, isLoading }: { rows: PlayerRow[]; isLoading: boole
                 ) : '—'}
               </td>
               <td className="px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1">
-                  {row.weeklyCoins.toLocaleString()}
-                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
-                </div>
+                {row.weeklyCoins == null ? (
+                  <span className="text-muted-foreground" title="Not tracked for guests">—</span>
+                ) : (
+                  <div className="flex items-center justify-center gap-1">
+                    {row.weeklyCoins.toLocaleString()}
+                    <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                  </div>
+                )}
               </td>
               <td className="px-4 py-3 text-center font-bold">
                 <div className="flex items-center justify-center gap-1 text-green-600">

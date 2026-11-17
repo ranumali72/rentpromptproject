@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_STATS } from "@/lib/siteStats";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePrefersReducedMotion } from "./motion";
@@ -53,7 +54,7 @@ const STORIES: Story[] = [
     vOffset: 10,
     lines: [
       { role: "kicker",   text: "Trusted in production" },
-      { role: "stat",     text: "40,000+" },
+      { role: "stat",     text: SITE_STATS.membersFull },
       { role: "headline", text: "businesses & individuals", em: "trust us." },
       { role: "body",     text: "Universities, hospitals, insurers, global groups — all running RentPrompts in production." },
       { role: "credit",   text: "Punjab University · Medanta · Fairfax · Odyssey Group · Aptech" },
@@ -108,7 +109,7 @@ const STORIES: Story[] = [
     vOffset: 10,
     lines: [
       { role: "kicker",   text: "Model orchestration" },
-      { role: "stat",     text: "63+" },
+      { role: "stat",     text: "100+" },
       { role: "headline", text: "AI models,", em: "one interface." },
       { role: "body",     text: "GPT, Claude, Gemini, Llama, Mistral — every frontier model under one layer. Switch without touching your stack." },
       { role: "credit",   text: "Cloud · On-prem · Air-gapped · Your choice" },
@@ -130,8 +131,8 @@ const STORIES: Story[] = [
     vOffset: 16,
     lines: [
       { role: "kicker",   text: "Builder community" },
-      { role: "stat",     text: "31K+" },
-      { role: "headline", text: "vetted AI builders.", em: "$233K paid out." },
+      { role: "stat",     text: SITE_STATS.members },
+      { role: "headline", text: "vetted AI builders.", em: `${SITE_STATS.paidOutUsd} paid out.` },
       { role: "body",     text: "Hire by the hour, by project, or full-time. A community that ships real AI — and gets paid for it." },
       { role: "credit",   text: "Hourly · Project · Full-time · On demand" },
     ],

@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import axios from 'axios'
 import { HEALTH_POLL_INTERVAL_MS } from '@/components/dashboard/analytics/health/healthRange'
-
-const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
+import { healthGet } from '@/components/dashboard/analytics/health/healthApi'
 
 export type DependencyHistoryRange = '1h' | '24h' | '7d' | '30d'
 
@@ -41,15 +39,10 @@ export interface HealthDependenciesResponse {
 
 /** Backs the Health tab's dependency table — see GET /api/health-dependencies. */
 export const useHealthDependencies = (range: DependencyHistoryRange = '24h') => {
-  return useQuery<HealthDependenciesResponse>(
-    ['health-dependencies', range],
-    async () => {
-      const { data } = await axios.get(`${API_URL}/api/health-dependencies`, {
-        params: { range },
-        withCredentials: true,
-      })
-      return data
-    },
-    { retry: false, refetchInterval: HEALTH_POLL_INTERVAL_MS },
-  )
+  return useQuery<HealthDependenciesResponse>({
+    queryKey: ['health-dependencies', range],
+    queryFn: () => healthGet<HealthDependenciesResponse>('/api/health-dependencies', { range }),
+    retry: false,
+    refetchInterval: HEALTH_POLL_INTERVAL_MS,
+  })
 }

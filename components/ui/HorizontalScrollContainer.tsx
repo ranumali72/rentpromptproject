@@ -20,6 +20,7 @@ interface HorizontalScrollContainerProps {
   className?: string;
   cardWidth?: number; // Width of each card in pixels
   gap?: number; // Gap between cards in pixels
+  mobileGap?: number; // Gap between cards in pixels below the sm breakpoint (defaults to gap)
   showGradients?: boolean; // Show fade gradients on hover
   autoScroll?: boolean; // Enable continuous marquee-style auto scroll
   autoScrollSpeed?: number; // Pixels per frame at ~60fps
@@ -27,6 +28,10 @@ interface HorizontalScrollContainerProps {
   infiniteScroll?: boolean;
   matchMarketplaceGridCardWidth?: boolean;
   showScrollButtons?: boolean;
+  // Tailwind class(es) for the arrow buttons' vertical anchor point — override
+  // when the card has content (e.g. title/description) below the media so the
+  // default top-1/2 (centered on the whole card) doesn't sit off-center on the media.
+  scrollButtonTopClass?: string;
 }
 
 const HorizontalScrollContainer = ({
@@ -34,6 +39,7 @@ const HorizontalScrollContainer = ({
   className = "",
   cardWidth = 300,
   gap = 16,
+  mobileGap,
   showGradients = true,
   autoScroll = false,
   autoScrollSpeed = 0.8,
@@ -41,6 +47,7 @@ const HorizontalScrollContainer = ({
   infiniteScroll = false,
   matchMarketplaceGridCardWidth = false,
   showScrollButtons = false,
+  scrollButtonTopClass = "top-1/2",
 }: HorizontalScrollContainerProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -164,7 +171,7 @@ const HorizontalScrollContainer = ({
               type="button"
               onClick={scrollLeft}
               aria-label="Scroll left"
-              className={`absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
+              className={`absolute left-2 ${scrollButtonTopClass} z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
                 showLeftArrow
                   ? "pointer-events-auto opacity-0 shadow-[0_0_18px_rgba(0,0,0,0.25)] group-hover:opacity-100"
                   : "pointer-events-none opacity-0"
@@ -176,7 +183,7 @@ const HorizontalScrollContainer = ({
               type="button"
               onClick={scrollRight}
               aria-label="Scroll right"
-              className={`absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
+              className={`absolute right-2 ${scrollButtonTopClass} z-20 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/12 bg-black/45 p-2 text-white/90 backdrop-blur-md transition-all duration-200 md:flex ${
                 showRightArrow
                   ? "pointer-events-auto opacity-0 shadow-[0_0_18px_rgba(0,0,0,0.25)] group-hover:opacity-100"
                   : "pointer-events-none opacity-0"
@@ -211,7 +218,14 @@ const HorizontalScrollContainer = ({
               trackWidth > 0 ? `${trackWidth}px` : "100%",
           }}
         >
-          <div ref={contentRef} className="flex" style={{ gap: `${gap}px` }}>
+          <div
+            ref={contentRef}
+            className="flex explore-track"
+            style={{
+              ["--track-gap" as string]: `${mobileGap ?? gap}px`,
+              ["--track-gap-sm" as string]: `${gap}px`,
+            }}
+          >
             {/*
              * display:contents wrappers are invisible to flex layout so the gap
              * applies uniformly across all three sets. Each wrapper also scopes
@@ -232,6 +246,14 @@ const HorizontalScrollContainer = ({
       <style jsx>{`
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
+        }
+        .explore-track {
+          gap: var(--track-gap);
+        }
+        @media (min-width: 640px) {
+          .explore-track {
+            gap: var(--track-gap-sm);
+          }
         }
       `}</style>
     </div>

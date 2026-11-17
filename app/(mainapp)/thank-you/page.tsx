@@ -6,21 +6,34 @@ import Link from "next/link";
 import { CheckCircle2, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import DownloadButton from "./DownloadButton"; // Adjust the import path
 import CopyButton from "./CopyButton";
-import Loader from "@/components/Loader";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const ThankYouPage = async ({ searchParams }: PageProps) => {
+const ThankYouPage = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
   const purchaseId = searchParams.purchaseId;
-  const nextCookies = cookies();
+  const nextCookies = await cookies();
   const response = await getServerSideUser(nextCookies);
 
   const { user } = response;
   const token = nextCookies.get("payload-token");
+
+  // Signed-out visitors (no cookie, or one that no longer resolves to a user)
+  // can't read a purchase: send them to sign in and back here afterwards.
+  // This check used to run after the purchase fetch, which crashed on the
+  // missing cookie (`token.value`) before it could redirect.
+  if (!user || !token) {
+    const returnTo =
+      typeof purchaseId === "string" && purchaseId
+        ? `/thank-you?purchaseId=${encodeURIComponent(purchaseId)}`
+        : "/thank-you";
+    return redirect(`/sign-in?from=${encodeURIComponent(returnTo)}`);
+  }
+
   const purchaseResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/purchases/getPurchaseById/${purchaseId}`,
     {
@@ -34,7 +47,7 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   );
   const purchases = purchaseResponse.ok ? await purchaseResponse.json() : [];
   const purchase = purchases?.purchase;
-  
+
   const productResponse = await fetch(
     `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/products/productfile/${purchase?.product.id}`,
     {
@@ -52,10 +65,6 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
   const products = productResponse.ok ? await productResponse.json() : [];
   const product = products?.data;
   if (!product) return notFound();
-
-  if (!user) {
-    return redirect(`/sign-in?origin=thank-you?productId=${product.id}`);
-  }
 
   const productImageUrl = (purchase as any)?.product?.images?.[0]?.image?.url;
   const rawBalance = purchase.user?.coinBalance ?? 0;
@@ -85,7 +94,6 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
 
   return (
     <>
-      <Loader />
       <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden text-white">
         {/* Ambient background glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -189,7 +197,14 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
             ) : (
               <div className="rounded-xl border border-border bg-card/40 px-4 py-3 text-center text-sm text-muted-foreground">
                 No downloadable file is attached to this asset. If you expected
-                one, contact support with your Order ID.
+                one,{" "}
+                <Link
+                  href="/contact-us"
+                  className="font-medium text-foreground underline underline-offset-2 transition-colors hover:text-foreground/80"
+                >
+                  contact support
+                </Link>{" "}
+                with your Order ID.
               </div>
             )}
 
@@ -202,10 +217,18 @@ const ThankYouPage = async ({ searchParams }: PageProps) => {
             </Link>
           </div>
 
-          {/* Reassurance */}
-          <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
+          {/* Reassurance — links straight to My Purchases so the buyer doesn't
+              have to go hunting for where the asset was saved. */}
+          <p className="mt-6 flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            A copy of this order is saved to your account.
+            <span>A copy of this order is saved to your account.</span>
+            <Link
+              href="/purchases"
+              className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2 transition-colors hover:text-foreground/80"
+            >
+              View My Purchases
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </p>
         </div>
       </main>

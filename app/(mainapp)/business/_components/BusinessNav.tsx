@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_STATS } from "@/lib/siteStats";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +17,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const MENU_CTAS = [
   {
     title: "Hire AI Builders",
-    sub: "31K+ vetted builders, on demand",
+    sub: `${SITE_STATS.members} vetted builders, on demand`,
     button: "Hire now",
     href: "/business/services/talent",
     accent: "#a78bfa",
@@ -111,7 +112,7 @@ export default function BusinessNav() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[200] flex justify-center px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[var(--rp-announcement-h,0px)] z-[200] flex justify-center px-4">
         <motion.nav
           onMouseLeave={scheduleClose}
           initial={false}

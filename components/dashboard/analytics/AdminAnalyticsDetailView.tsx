@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback, Fragment } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight, Cookie, ShieldCheck, ShieldX, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Search, ArrowUpDown, Zap, FileText, Image, Users, DollarSign, TrendingUp, Cpu, Crown, Swords, GitFork, Terminal, GraduationCap, Calendar, ShoppingCart, Wallet, MessageSquare, Mail, Gamepad2, Gift, Download, Bot, Box, CheckCircle2, Trophy, AlertTriangle, Clock, XCircle, ExternalLink, Ticket, Percent, ChevronDown, ChevronRight, Cookie, ShieldCheck, ShieldX, SlidersHorizontal, Megaphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -24,21 +24,38 @@ import {
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAnalyticsList } from '@/app/hooks/use-analytics'
+import { toast } from 'sonner'
+import { dateTimeInTz, dayInTz, fetchAllPages, useAnalyticsFilter, useAnalyticsList, useWindowParams, windowText } from '@/app/hooks/use-analytics'
+import { downloadCsv, toCsv } from '@/lib/csv'
+import { DateRangeControl } from './admin/DateRangeControl'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
-import { SearchAnalyticsTable } from './SearchAnalyticsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
-import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
+import { ModelsAnalytics } from './admin/models/ModelsAnalytics'
+import { RankingTable } from './admin/rankings/RankingTable'
+import { EXPORT_SLOT_ID } from './admin/tableParts'
+import { ErrorState } from './admin/ui'
+import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
+import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
+import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
+import { ReferralOfferAnalyticsView, ReferralOfferExportButton } from './referral-offers/ReferralOfferAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
 const CLOUDFLARE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
 function toNum(v: unknown): number { return typeof v === 'number' ? v : Number(v || 0) }
+
+/** Query string for the shared window (range / from / to / tz) every admin endpoint understands. */
+const winQs = (w: Record<string, string | undefined>): string =>
+  new URLSearchParams(Object.entries(w).filter((e): e is [string, string] => !!e[1])).toString()
+
+/** Filename-safe label for the window: "30d" or "2026-10-05_to_2026-10-06". */
+const windowSlug = (w: { range: string; from?: string; to?: string }): string =>
+  w.range === 'custom' && w.from && w.to ? `${w.from}_to_${w.to}` : w.range
 
 function normalizeGamePlayer(raw: any, isGuest: boolean) {
   return {
@@ -48,8 +65,9 @@ function normalizeGamePlayer(raw: any, isGuest: boolean) {
     isGuest,
     totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
     totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
-    weeklyCoins: toNum(raw?.weeklyCoins ?? 0),
-    currentStreak: toNum(raw?.currentStreak ?? 0),
+    // Guests have no 7-day figure or streak: null (shown as a dash), never a fake 0.
+    weeklyCoins: isGuest || raw?.weeklyCoins == null ? null : toNum(raw.weeklyCoins),
+    currentStreak: isGuest || raw?.currentStreak == null ? null : toNum(raw.currentStreak),
     rank: raw?.rank || '—',
   }
 }
@@ -70,15 +88,19 @@ const GAME_RANK_ORDER: Record<string, number> = {
   beginner: 1, explorer: 2, creator: 3, artist: 4, visionary: 5, prompt_master: 6, legend: 7,
 }
 
-function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRowsChange }: {
-  range: string
+function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChange }: {
   game: string
   playerType: GamePlayerType
   onPlayerTypeChange: (type: GamePlayerType) => void
   onRowsChange?: (rows: ReturnType<typeof normalizeGamePlayer>[]) => void
 }) {
+  const wq = winQs(useWindowParams())
   const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  // Players beyond the pages walked: the table says so instead of passing a partial list off as all of them.
+  const [truncated, setTruncated] = useState<{ shown: number; total: number } | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [sortConfig, setSortConfig] = useState<{ key: GameSortKey; dir: 'asc' | 'desc' } | null>(null)
 
@@ -89,21 +111,42 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/game/admin-analytics?page=1&limit=200&range=${range}&game=${game}`, { credentials: 'include' })
-      .then(r => r.ok ? r.json() : {} as any)
-      .then((data: any) => {
+    setFailed(false)
+    // Both lists are paginated server-side (one aggregation per page), so walk every page: the table and its CSV
+    // must hold ALL players in the window, not just the first page of each kind.
+    const load = async () => {
+      const PAGE = 500 // the backend's page cap
+      const MAX_PAGES = 40
+      const guests: any[] = []
+      const loggedIn: any[] = []
+      let pages = 1
+      let total = 0
+      for (let page = 1; page <= pages && page <= MAX_PAGES; page++) {
+        const r = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=${page}&limit=${PAGE}&${wq}&game=${game}`, { credentials: 'include' })
+        if (!r.ok) throw new Error(`game stats page ${page} failed`)
+        const data = await r.json()
+        guests.push(...(Array.isArray(data?.guests?.docs) ? data.guests.docs : []))
+        loggedIn.push(...(Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs : []))
+        pages = Math.max(data?.guests?.totalPages ?? 1, data?.loggedIn?.totalPages ?? 1)
+        total = (data?.guests?.totalDocs ?? 0) + (data?.loggedIn?.totalDocs ?? 0)
+      }
+      const merged = [...guests.map(r => normalizeGamePlayer(r, true)), ...loggedIn.map(r => normalizeGamePlayer(r, false))]
+        .sort((a, b) => b.totalCoins - a.totalCoins)
+      return { merged, truncated: merged.length < total ? { shown: merged.length, total } : null }
+    }
+    load()
+      .then(({ merged, truncated }) => {
         if (cancelled) return
-        const guests = Array.isArray(data?.guests?.docs) ? data.guests.docs.map((r: any) => normalizeGamePlayer(r, true)) : []
-        const loggedIn = Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs.map((r: any) => normalizeGamePlayer(r, false)) : []
-        const merged = [...guests, ...loggedIn].sort((a, b) => b.totalCoins - a.totalCoins)
         setRows(merged)
+        setTruncated(truncated)
         onRowsChange?.(merged)
       })
-      .catch(() => {})
+      // A failure is an error state with Retry, never "No game data yet" (which reads as a real, empty result).
+      .catch(() => { if (!cancelled) { setRows([]); setTruncated(null); setFailed(true); onRowsChange?.([]) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [range, game])
+  }, [wq, game, reloadKey])
 
   const visibleRows = useMemo(() => {
     const byType = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
@@ -118,8 +161,9 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
     return [...visibleRows].sort((a, b) => {
       switch (sortConfig.key) {
         case 'games':  return mul * (a.totalGamesPlayed - b.totalGamesPlayed)
-        case 'streak': return mul * (a.currentStreak - b.currentStreak)
-        case 'weekly': return mul * (a.weeklyCoins - b.weeklyCoins)
+        // unknown (guest) figures sort below every known value, in either direction
+        case 'streak': return a.currentStreak == null ? (b.currentStreak == null ? 0 : 1) : b.currentStreak == null ? -1 : mul * (a.currentStreak - b.currentStreak)
+        case 'weekly': return a.weeklyCoins == null ? (b.weeklyCoins == null ? 0 : 1) : b.weeklyCoins == null ? -1 : mul * (a.weeklyCoins - b.weeklyCoins)
         case 'total':  return mul * (a.totalCoins - b.totalCoins)
         case 'rank':   return mul * ((GAME_RANK_ORDER[a.rank] || 0) - (GAME_RANK_ORDER[b.rank] || 0))
         default:       return 0
@@ -181,7 +225,7 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
                 <th className="px-4 py-3 text-left w-[300px]">Player</th>
                 <th className="px-4 py-3 text-center">Games Played</th>
                 <th className="px-4 py-3 text-center">Streak</th>
-                <th className="px-4 py-3 text-center">Weekly Won</th>
+                <th className="px-4 py-3 text-center">Won · last 7 days</th>
                 <th className="px-4 py-3 text-center">Total Won</th>
                 <th className="px-4 py-3 text-center">Rank</th>
               </tr>
@@ -209,6 +253,15 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
     )
   }
 
+  if (failed) {
+    return (
+      <div className="space-y-3">
+        {filterBar}
+        <ErrorState text="Could not load game stats." onRetry={() => setReloadKey((k) => k + 1)} />
+      </div>
+    )
+  }
+
   if (visibleRows.length === 0) {
     return (
       <div className="space-y-3">
@@ -228,7 +281,7 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
             <th className="px-4 py-3 text-left w-[300px]">Player</th>
             <SortableHeader label="Games Played" sortKey="games" />
             <SortableHeader label="Streak" sortKey="streak" />
-            <SortableHeader label="Weekly Won" sortKey="weekly" />
+            <SortableHeader label="Won · last 7 days" sortKey="weekly" />
             <SortableHeader label="Total Won" sortKey="total" />
             <SortableHeader label="Rank" sortKey="rank" />
           </tr>
@@ -254,17 +307,19 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
               </td>
               <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
               <td className="px-4 py-3 text-center">
-                {row.currentStreak > 0 ? (
+                {row.currentStreak != null && row.currentStreak > 0 ? (
                   <span className="inline-flex items-center gap-1 text-orange-500 font-bold bg-orange-500/5 px-2 py-0.5 rounded-full">
                     <Flame className="w-3.5 h-3.5" />{row.currentStreak}d
                   </span>
                 ) : '—'}
               </td>
               <td className="px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1 font-medium">
-                  {row.weeklyCoins}
-                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
-                </div>
+                {row.weeklyCoins == null ? <span className="text-muted-foreground" title="Not tracked for guests">—</span> : (
+                  <div className="flex items-center justify-center gap-1 font-medium">
+                    {row.weeklyCoins}
+                    <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                  </div>
+                )}
               </td>
               <td className="px-4 py-3 text-center font-bold">
                 <div className="flex items-center justify-center gap-1 text-green-600">
@@ -279,7 +334,10 @@ function GameStatsInlineView({ range, game, playerType, onPlayerTypeChange, onRo
           ))}
         </tbody>
       </table>
-      <div className="text-xs text-muted-foreground text-center py-3">Showing {sortedRows.length} players</div>
+      <div className="text-xs text-muted-foreground text-center py-3">
+        Showing {sortedRows.length} players · &ldquo;Won · last 7 days&rdquo; is the rolling last 7 days, whatever window is selected
+        {truncated && <span className="block text-amber-600">Only the top {truncated.shown.toLocaleString()} of {truncated.total.toLocaleString()} players (by Joules won) were loaded; the table and its CSV are truncated.</span>}
+      </div>
       </div>
     </div>
   )
@@ -304,6 +362,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-models': 'models',
     'top-referrers': 'referrers',
     'referral-details': 'referral_details',
+    'referral-offers': 'referral_offers',
     'orders': 'orders',
     'search': 'search',
     'payouts': 'payouts',
@@ -311,10 +370,15 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'bounties': 'bounties',
     'coupons': 'coupons',
     'cookie-consents': 'cookie_consents',
+    'announcements': 'announcements',
+    'email-campaigns': 'email_campaigns',
+    'email-agent': 'email_agent',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents'
-type SortKey = 'value' | 'name' | 'views' | 'price' | 'earnings' | 'battles'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'referral_offers' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
+
+/** Tabs rendered by the single server-driven ranking table (own search, sort, pagination and CSV export). */
+const RANKING_TABS = new Set<string>(['purchasers', 'spenders', 'creators', 'referrers', 'assets', 'apps', 'prompts', 'courses', 'workshops', 'blogs', 'battles', 'remixes', 'community_earners', 'search', 'referral_details'])
 
 const TABS = [
     { key: 'purchasers', label: 'Top Purchasers', icon: DollarSign, color: 'text-green-600', bgColor: 'bg-green-600/10', description: 'Users who have purchased the most Joules (coins bought via payment)' },
@@ -323,6 +387,7 @@ const TABS = [
     { key: 'gamers', label: 'Game Stats', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'All players (guests + logged-in) ranked by Joules earned from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
+    { key: 'referral_offers', label: 'Referral Offers', icon: Gift, color: 'text-emerald-600', bgColor: 'bg-emerald-600/10', description: 'Extra benefits on partner referral codes — Joules given, new users, and how many became buyers (revenue)' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
     { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations), views and earnings' },
     { key: 'prompts', label: 'Top Prompts', icon: Terminal, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Prompts for sale ranked by purchase count and earnings' },
@@ -332,420 +397,18 @@ const TABS = [
     { key: 'battles', label: 'Top Battles', icon: Swords, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Community generations ranked by votes received and battle rewards' },
     { key: 'remixes', label: 'Top Remixes', icon: GitFork, color: 'text-purple-500', bgColor: 'bg-purple-500/10', description: 'Creations with the most likes/remixes and remix rewards' },
     { key: 'community_earners', label: 'Community Earners', icon: Users, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Users earning the most from Battles & Remixes (community rewards)' },
-    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models ranked by usage count across overall platform' },
+    { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models with runs, users, user charges and provider cost in the selected period' },
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
-    { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
-    { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
+    { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule top-up orders (AI-app and product orders are not included)' },
+    { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests (amounts in Joules)' },
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
+    { key: 'announcements', label: 'Announcements', icon: Megaphone, color: 'text-violet-500', bgColor: 'bg-violet-500/10', description: 'Site-wide top bars and pop-ups — views, unique reach, clicks, CTR, coupon copies, dismissals, audience and device split' },
+    { key: 'email_campaigns', label: 'Email Campaigns', icon: Mail, color: 'text-sky-500', bgColor: 'bg-sky-500/10', description: 'Admin email campaigns: emails sent, delivered, opened, clicked, bounced and unsubscribed, per-campaign results (all emails and notifications live in System Health, Delivery)' },
+    { key: 'email_agent', label: 'Email Agent', icon: Bot, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI email agent: every run, tokens used and cost in rupees, proposals and the drafts they became, results of its campaigns and a health checklist' },
     { key: 'cookie_consents', label: 'Cookie Consent', icon: Cookie, color: 'text-amber-500', bgColor: 'bg-amber-500/10', description: 'Every visitor decision on the cookie banner — action, categories, page, and whether they were logged in' },
 ]
-
-const AdminPerformanceList = ({ 
-    data, 
-    type,
-    onLoadMore,
-    hasMore,
-    isLoading,
-    isFetchingNextPage,
-    sortConfig,
-    onSortChange
-}: { 
-    data: any[], 
-    type: string,
-    onLoadMore?: () => void,
-    hasMore?: boolean,
-    isLoading?: boolean
-    isFetchingNextPage?: boolean
-    sortConfig: { key: SortKey; direction: 'asc' | 'desc' }
-    onSortChange: (key: SortKey) => void
-}) => {
-    // UI State
-    const [searchTerm, setSearchTerm] = useState('')
-    
-    // Refs
-    const observerTarget = useRef<HTMLDivElement>(null)
-
-    // Helper to get item link based on type
-    const getItemLink = (item: any): string | null => {
-        switch(type) {
-            case 'purchasers':
-            case 'spenders':
-            case 'creators':
-            case 'gamers':
-            case 'community_earners':
-            case 'referrers':
-                return item.user_name ? `/users/${item.user_name}` : null
-            case 'assets':
-                return item.slug ? `/product/${item.slug}` : null
-            case 'prompts':
-            case 'apps':
-                return item.slug ? `/ai-apps/${item.slug}` : null
-            case 'courses':
-                return item.slug ? `/ai-academy/course/${item.slug}` : null
-            case 'workshops':
-                return item.slug ? `/ai-academy/workshop/${item.slug}` : null
-            case 'blogs':
-                return item.slug ? `/blog/${item.slug}` : null
-            case 'battles':
-            case 'remixes':
-                // Link to user profile for battles/remixes (they have 'user' field)
-                return item.user ? `/users/${item.user}` : null
-            default:
-                return null
-        }
-    }
-
-
-    // Infinite Scroll
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting && hasMore && onLoadMore) {
-                    onLoadMore()
-                }
-            },
-            { threshold: 0.1 }
-        )
-        if (observerTarget.current) observer.observe(observerTarget.current)
-        return () => observer.disconnect()
-    }, [hasMore, onLoadMore])
-
-    const handleSort = (key: SortKey) => {
-        onSortChange(key)
-    }
-
-    const filteredData = useMemo(() => {
-        if (!data) return []
-        return data.filter(item => {
-            const matchesSearch = item.name?.toLowerCase().includes(searchTerm.toLowerCase()) || false
-            return matchesSearch
-        }).sort((a, b) => { // Client side sort of loaded chunks
-            let aVal = a[sortConfig.key]
-            let bVal = b[sortConfig.key]
-
-            if (typeof aVal === 'string' && typeof bVal === 'string') {
-                return sortConfig.direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal)
-            }
-            
-            // Primary Sort
-            const diff = sortConfig.direction === 'asc' ? (aVal || 0) - (bVal || 0) : (bVal || 0) - (aVal || 0)
-            if (diff !== 0) return diff
-
-            // Secondary Sorts (only applies when primary value is equal and sorting by default value/desc)
-            if (sortConfig.key === 'value' && sortConfig.direction === 'desc') {
-                if (type === 'battles') {
-                    // Secondary: Battles Participated
-                    const battleDiff = (b.battles || 0) - (a.battles || 0)
-                    if (battleDiff !== 0) return battleDiff
-                    // Tertiary: Earnings
-                    return (b.earnings || 0) - (a.earnings || 0)
-                }
-                if (type === 'remixes') {
-                    // Secondary: Earnings
-                    return (b.earnings || 0) - (a.earnings || 0)
-                }
-                // Assets/Apps etc also have secondary sorts (views/earnings)
-                if (['assets', 'apps', 'courses', 'workshops', 'products'].includes(type)) {
-                     // Secondary: Views
-                     const viewsDiff = (b.views || 0) - (a.views || 0)
-                     if (viewsDiff !== 0) return viewsDiff
-                     // Tertiary: Earnings
-                     return (b.earnings || 0) - (a.earnings || 0)
-                }
-            }
-
-            return 0
-        })
-    }, [data, searchTerm, sortConfig])
-
-    const getValueLabel = () => {
-        if (['purchasers', 'spenders', 'creators', 'gamers', 'community_earners', 'referrers'].includes(type)) return 'Amount'
-        if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales' 
-        if (type === 'apps') return 'Runs'
-        if (type === 'models') return 'Usage'
-        if (type === 'battles') return 'Votes'
-        if (type === 'remixes') return 'Likes'
-        if (type === 'search' || type === 'blogs') return 'Views'
-        return 'Value'
-    }
-
-    // Helper to format numbers - show decimals only if they exist
-    // Helper to format numbers - show decimals only if they exist
-    const formatNumber = (val: number) => {
-        return val.toLocaleString(undefined, { maximumFractionDigits: 1 })
-    }
-
-    // Show earnings column for content types (now including battles and remixes)
-    const showEarnings = ['assets', 'apps', 'prompts', 'courses', 'workshops', 'battles', 'remixes'].includes(type)
-    
-    // Show battles column (total battles participated = wins + losses)
-    const showBattlesColumn = type === 'battles'
-    
-    // Show price column for prompts
-    const showPriceColumn = type === 'prompts'
-
-    return (
-        <div className="space-y-4">
-            {/* Header / Filter Toolbar */}
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                <div className="space-y-1">
-                    <h3 className="text-lg font-semibold capitalize">
-                       {TABS.find(t => t.key === type)?.label || 'List'}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                       {TABS.find(t => t.key === type)?.description}
-                    </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-                    {/* Search */}
-                    <div className="relative w-full sm:w-60">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            placeholder="Search records..." 
-                            className="pl-9 h-9 text-sm"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* Table */}
-            <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-                <Table>
-                    <TableHeader>
-                        <TableRow className="bg-muted/50 hover:bg-muted/50">
-                            <TableHead className="w-[300px]">
-                                <Button variant="ghost" onClick={() => handleSort('name')} className="flex items-center p-0 hover:bg-transparent font-medium group">
-                                    Name 
-                                    {sortConfig.key === 'name' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                </Button>
-                            </TableHead>
-                            {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('views')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Views
-                                        {sortConfig.key === 'views' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            {showPriceColumn && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('price')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Price
-                                        {sortConfig.key === 'price' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            <TableHead className="text-right">
-                                <Button variant="ghost" onClick={() => handleSort('value')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                    {getValueLabel()}
-                                    {sortConfig.key === 'value' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                </Button>
-                            </TableHead>
-                            {showBattlesColumn && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('battles')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Battles
-                                        {sortConfig.key === 'battles' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                            {showEarnings && (
-                                <TableHead className="text-right">
-                                    <Button variant="ghost" onClick={() => handleSort('earnings')} className="flex items-center justify-end w-full p-0 hover:bg-transparent font-medium group">
-                                        Earnings
-                                        {sortConfig.key === 'earnings' ? <ArrowUpDown className="w-3 h-3 ml-1 text-primary" /> : <ArrowUpDown className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50" />}
-                                    </Button>
-                                </TableHead>
-                            )}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {isLoading ? (
-                             Array.from({ length: 5 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell>
-                                        <div className="flex items-center gap-3">
-                                            <Skeleton className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700" />
-                                            <Skeleton className="h-4 w-[200px] bg-slate-200 dark:bg-slate-700" />
-                                        </div>
-                                    </TableCell>
-                                    {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    {showPriceColumn && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    {showBattlesColumn && (
-                                        <TableCell><Skeleton className="h-4 w-16 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                    {showEarnings && (
-                                        <TableCell><Skeleton className="h-4 w-20 ml-auto bg-slate-200 dark:bg-slate-700" /></TableCell>
-                                    )}
-                                </TableRow>
-                            ))
-                        ) : (!filteredData || filteredData.length === 0) ? (
-                            <TableRow>
-                                <TableCell colSpan={1 + ((type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') ? 1 : 0) + (showPriceColumn ? 1 : 0) + 1 + (showBattlesColumn ? 1 : 0) + (showEarnings ? 1 : 0)} className="h-64">
-                                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground w-full">
-                                        <Search className="w-8 h-8 opacity-20" />
-                                        <p className="font-medium">No data available for the selected date range</p>
-                                        <p className="text-sm">Try selecting a different time period or check back later.</p>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            <>
-                                {filteredData.map((item: any, idx: number) => (
-                                    <TableRow key={item.id || idx}>
-                                        <TableCell className="font-medium min-w-[120px] max-w-[200px] md:max-w-[300px]" title={item.name}>
-                                            <div className="flex items-center gap-2 md:gap-3 overflow-hidden">
-                                                <span className="text-muted-foreground/50 w-5 md:w-6 text-xs font-mono flex-shrink-0">#{idx + 1}</span>
-                                                {item.thumbnail ? (
-                                                    <img src={item.thumbnail} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-md object-cover flex-shrink-0" />
-                                                ) : "avatar" in item ? ( // User Avatar
-                                                     // If item.avatar is object with url or string url
-                                                     <img src={getProfileImageUrl(item.avatar)} alt="" className="w-7 h-7 md:w-8 md:h-8 rounded-full object-cover flex-shrink-0" />
-                                                ) : (
-                                                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
-                                                        {item.name.substring(0,2).toUpperCase()}
-                                                    </div>
-                                                )}
-                                                <div className="flex flex-col min-w-0 overflow-hidden">
-                                                    {(() => {
-                                                        const link = getItemLink(item)
-                                                        return link ? (
-                                                            <Link href={link} className="truncate text-sm hover:text-primary hover:underline transition-colors">
-                                                                {item.name}
-                                                            </Link>
-                                                        ) : (
-                                                            <span className="truncate text-sm">{item.name}</span>
-                                                        )
-                                                    })()}
-                                                </div>
-                                            </div>
-                                        </TableCell>
-                                        {(type === 'apps' || type === 'assets' || type === 'workshops' || type === 'courses') && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                {(item.views || 0).toLocaleString()}
-                                            </TableCell>
-                                        )}
-                                        {showPriceColumn && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    {formatNumber(item.price || 0)}
-                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                </div>
-                                            </TableCell>
-                                        )}
-                                        <TableCell className="text-right font-medium">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {getValueLabel() === 'Amount' && (
-                                                   type === 'spenders' ? (
-                                                       <span className="text-red-500">-{formatNumber(item.value)}</span>
-                                                   ) : (
-                                                       <div className="flex items-center justify-end gap-2">
-                                                            {type === 'referrers' && item.referredCount > 0 && (
-                                                                <span className="text-xs text-muted-foreground mr-1">
-                                                                    ({item.referredCount} Refs)
-                                                                </span>
-                                                            )}
-                                                            {item.value < 0 ? <span className="text-red-500">{formatNumber(item.value)}</span> : 
-                                                            <span className="text-green-500">+{formatNumber(item.value)}</span>}
-                                                       </div>
-                                                   )
-                                                )}
-                                                {getValueLabel() === 'Runs' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Sales' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Views' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Votes' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Likes' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-                                                {getValueLabel() === 'Usage' && (
-                                                    <span>{item.value.toLocaleString()}</span>
-                                                )}
-
-                                                {getValueLabel() === 'Amount' && <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />}
-                                            </div>
-                                        </TableCell>
-                                        {showBattlesColumn && (
-                                            <TableCell className="text-right text-muted-foreground">
-                                                {(item.battles || 0).toLocaleString()}
-                                            </TableCell>
-                                        )}
-                                        {showEarnings && (
-                                            <TableCell className="text-right font-medium">
-                                                <div className="flex items-center justify-end gap-1">
-                                                    <span className="text-green-500">{formatNumber(item.earnings || 0)}</span>
-                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                                </div>
-                                            </TableCell>
-                                        )}
-                                    </TableRow>
-                                ))}
-                                {(hasMore || isFetchingNextPage) && (
-                                    <TableRow>
-                                        <TableCell colSpan={1 + ((type === 'apps' || type === 'assets') ? 1 : 0) + (showPriceColumn ? 1 : 0) + 1 + (showBattlesColumn ? 1 : 0) + (showEarnings ? 1 : 0)} className="h-12">
-                                            <div ref={observerTarget} className="flex items-center justify-center gap-2 text-sm text-muted-foreground w-full">
-                                                {isFetchingNextPage && <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />}
-                                                {isFetchingNextPage ? 'Loading more...' : ''}
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
-            <div className="text-xs text-muted-foreground text-center">
-                Showing {filteredData.length} items
-            </div>
-        </div>
-    )
-}
-
-// Helper
-const getInitials = (name: string) => name ? name.substring(0, 2).toUpperCase() : '??'
-
-// Helper to map generic sort keys to backend keys
-// Helper to map generic sort keys to backend keys
-const getBackendSortKey = (type: string, key: SortKey, direction: 'asc' | 'desc'): string | undefined => {
-    let backendKey = key as string;
-    
-    if (key === 'value') {
-       if (['courses', 'workshops', 'assets', 'prompts', 'products'].includes(type)) backendKey = 'sales'
-       else if (type === 'apps') backendKey = 'runs'
-       else if (type === 'models') backendKey = 'usage' 
-       else if (type === 'battles') backendKey = 'votes'
-       else if (type === 'remixes') backendKey = 'likes'
-       else if (['blogs', 'search'].includes(type)) backendKey = 'views'
-       else if (['purchasers', 'spenders', 'creators', 'gamers', 'referrers'].includes(type)) backendKey = 'amount'
-       else if (type === 'community_earners') backendKey = 'amount'
-    }
-    
-    // For sorting, if direction is desc, prepend '-'
-    // Exception: some Payload sorts might use just field name for desc by default? No, usually -field.
-    // My admin.ts implementation expects 'name' for asc, so '-name' for desc makes sense if implemented.
-    if (direction === 'desc') {
-        return `-${backendKey}`
-    }
-    return backendKey
-}
 
 // ── Bounty Admin Inline View ─────────────────────────────────────────────────
 
@@ -770,9 +433,9 @@ function useInView() {
   return { ref, inView }
 }
 
-function fmt(date: string | null): string {
+function fmt(date: string | null, tz: string): string {
   if (!date) return '—'
-  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }
+  try { return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: tz }) }
   catch { return '—' }
 }
 
@@ -802,7 +465,10 @@ function StatusBadge({ status, effectiveStatus }: { status: string; effectiveSta
   )
 }
 
-function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { range: string, subTab: any, setSubTab: any, onHasDataChange?: (hasData: boolean) => void }) {
+function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab: any, setSubTab: any, onHasDataChange?: (hasData: boolean) => void }) {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   // Use independent accumulated states for infinite scroll
   const [accumulatedListings, setAccumulatedListings] = useState<any[]>([])
   const [accumulatedHunters, setAccumulatedHunters] = useState<any[]>([])
@@ -814,6 +480,9 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
   const [listingsPage, setListingsPage] = useState(1) // For bounty listings
   
   const [loading, setLoading] = useState(true)
+  // A failed request is an error, never "No records found" (M16).
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const LIMIT = 20
 
@@ -831,7 +500,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
     setAccumulatedGuests([])
     setAccumulatedLoggedIn([])
     setRawSummary(null)
-  }, [range, subTab])
+  }, [wq, subTab])
 
   useEffect(() => {
     if (!onHasDataChange) return
@@ -849,7 +518,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
     setLoading(true)
     
     const url = new URL(`${BACKEND_URL}/api/bounties/admin-analytics`)
-    url.searchParams.set('range', range)
+    for (const [k, v] of Object.entries(win)) if (v) url.searchParams.set(k, v)
     url.searchParams.set('page', page.toString())
     url.searchParams.set('limit', LIMIT.toString())
     url.searchParams.set('listingsPage', listingsPage.toString())
@@ -867,11 +536,13 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
       url.searchParams.set('skipGlobal', '1')
     }
 
+    setLoadError(false)
     fetch(url.toString(), { credentials: 'include' })
-      .then(r => r.ok ? r.json() : {})
+      .then(r => { if (!r.ok) throw new Error(`bounty analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (!cancelled) {
-          // skipGlobal responses only carry bountyListings — preserve existing summary
+          // skipGlobal responses carry only the list being paged (bountyListings, or guests / loggedIn for the bot
+          // tabs) — preserve the existing summary and update only that list's pagination counters.
           const isSkipGlobal = isPaginatingListings || isPaginatingBotTab
           if (!isSkipGlobal) {
             setRawSummary({
@@ -880,11 +551,15 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
               guests:         { totalDocs: d?.guests?.totalDocs ?? 0,         totalPages: d?.guests?.totalPages ?? 1 },
               loggedIn:       { totalDocs: d?.loggedIn?.totalDocs ?? 0,       totalPages: d?.loggedIn?.totalPages ?? 1 },
             })
-          } else if (d?.bountyListings) {
-            // Update only the pagination counters so hasMore stays accurate
+          } else {
+            const counters = (x: any) => ({ totalDocs: x.totalDocs ?? 0, totalPages: x.totalPages ?? 1 })
+            // A page past the end (0 docs) stops paging even if the totals moved underneath us.
+            const ended = (x: any, p: number) => (Array.isArray(x.docs) && x.docs.length === 0 ? { ...counters(x), totalPages: p - 1 } : counters(x))
             setRawSummary((prev: any) => prev ? {
               ...prev,
-              bountyListings: { totalDocs: d.bountyListings.totalDocs ?? 0, totalPages: d.bountyListings.totalPages ?? 1 },
+              ...(d?.bountyListings ? { bountyListings: ended(d.bountyListings, listingsPage) } : {}),
+              ...(d?.guests ? { guests: ended(d.guests, page) } : {}),
+              ...(d?.loggedIn ? { loggedIn: ended(d.loggedIn, page) } : {}),
             } : prev)
           }
 
@@ -909,11 +584,12 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setLoadError(true) })
       .finally(() => { if (!cancelled) setLoading(false) })
       
     return () => { cancelled = true }
-  }, [page, listingsPage, range, subTab])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, listingsPage, wq, subTab, retryKey])
 
   // Active tab derived data
   const currentTotalPages = subTab === 'listings' ? (rawSummary?.bountyListings?.totalPages ?? 1) :
@@ -926,11 +602,11 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
 
   // Trigger infinite scroll
   useEffect(() => {
-    if (inView && hasMore && !loading) {
+    if (inView && hasMore && !loading && !loadError) {
       if (subTab === 'listings') setListingsPage(p => p + 1)
       else if (subTab === 'guests' || subTab === 'logged-in') setPage(p => p + 1)
     }
-  }, [inView, hasMore, loading, subTab])
+  }, [inView, hasMore, loading, loadError, subTab])
 
   // ── Listings column sort ─────────────────────────────────────────────────────
   type ListingSortKey = 'applicantCount' | 'price' | 'status' | 'completionDate' | 'createdAt' | 'agentCreated'
@@ -1055,7 +731,8 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                 placeholder="Search records..."
+                 placeholder={hasMore ? 'Search loaded rows…' : 'Search records…'}
+                 title="Filters only the rows already loaded; scroll to load more."
                  value={searchTerm}
                  onChange={e => setSearchTerm(e.target.value)}
                  className="pl-9 h-9 text-sm"
@@ -1076,14 +753,31 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                 </div>
               ))}
             </div>
+) : loadError && isCurrentEmpty ? (
+            <ErrorState text="Could not load bounty analytics." onRetry={() => setRetryKey(k => k + 1)} className="py-20" />
           ) : isCurrentEmpty ? (
             <div className="py-20 text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
               <Box className="w-8 h-8 opacity-20" />
-              <p className="font-medium">No records found for this period</p>
+              <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No records found for this period'}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              
+              {loadError && (
+                <p role="alert" className="flex items-center gap-2 border-b bg-destructive/5 px-4 py-2 text-xs text-destructive">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Could not load more rows.
+                  <button type="button" className="underline" onClick={() => setRetryKey(k => k + 1)}>Retry</button>
+                </p>
+              )}
+              {/* Sorting and search run in the browser, on the rows loaded so far — say so instead of implying a full sort. */}
+              {subTab === 'listings' && hasMore && (listingSort || searchTerm) && (
+                <p className="border-b bg-amber-500/5 px-4 py-2 text-xs text-amber-700 dark:text-amber-400">
+                  Sorted / searched within the {accumulatedListings.length.toLocaleString()} loaded of {(rawSummary?.bountyListings?.totalDocs ?? 0).toLocaleString()} bounties. Scroll to load the rest, or export the CSV for the full list.
+                </p>
+              )}
+              {subTab === 'hunters' && (
+                <p className="border-b px-4 py-2 text-xs text-muted-foreground">Top 10 hunters by Joules earned from bounty rewards in the selected window.</p>
+              )}
+
               {/* LISTINGS TAB */}
               {subTab === 'listings' && (
                 <table className="w-full text-sm text-left align-middle">
@@ -1226,7 +920,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           <div className="flex flex-col items-center gap-0.5">
                             <span className="flex items-center gap-1 text-xs text-muted-foreground">
                               <Calendar className="w-3 h-3" />
-                              {fmt(row.completionDate)}
+                              {fmt(row.completionDate, tz)}
                             </span>
                             {row.isOverdue && row.effectiveStatus !== 'completed' && (
                               <span className="text-[10px] text-red-400">Overdue</span>
@@ -1234,7 +928,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center text-xs text-muted-foreground">
-                          {fmt(row.createdAt)}
+                          {fmt(row.createdAt, tz)}
                         </td>
                       </tr>
                     ))}
@@ -1325,7 +1019,7 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center font-medium">{row.messagesExchanged ?? 0}</td>
-                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">{fmt(row.lastActive)}</td>
+                        <td className="px-4 py-3 text-center text-xs text-muted-foreground">{fmt(row.lastActive, tz)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1393,7 +1087,8 @@ function BountyAdminInlineView({ range, subTab, setSubTab, onHasDataChange }: { 
 }
 
 
-function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listings' | 'hunters' | 'guests' | 'logged-in'; range: string, hasData?: boolean }) {
+function BountyExportButton({ subTab, hasData = true }: { subTab: 'listings' | 'hunters' | 'guests' | 'logged-in'; hasData?: boolean }) {
+  const win = useWindowParams()
   const [loading, setLoading] = useState(false)
 
   const handleExport = async () => {
@@ -1408,23 +1103,24 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
       const backendType = backendTypeMap[subTab] ?? null
 
       if (backendType) {
-        const url = `${BACKEND_URL}/api/bounties/export?type=${backendType}&range=${range}`
+        const url = `${BACKEND_URL}/api/bounties/export?type=${backendType}&${winQs(win)}`
         const res = await fetch(url, { credentials: 'include' })
         if (!res.ok) throw new Error(`Export failed: ${res.status}`)
         const blob = await res.blob()
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
-        a.download = `bounty_${backendType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
+        a.download = `bounty_${backendType}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`
         document.body.appendChild(a)
         a.click()
         document.body.removeChild(a)
         URL.revokeObjectURL(a.href)
       } else {
         // Guest sessions — no backend endpoint; user should use the in-table export
-        alert('Guest session export is available from the table Export CSV button.')
+        toast.info('Guest session export is available from the table Export CSV button.')
       }
     } catch (e) {
       console.error('[BountyExport]', e)
+      toast.error('Failed to export bounties. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -1445,31 +1141,68 @@ function BountyExportButton({ subTab, range, hasData = true }: { subTab: 'listin
   )
 }
 
-function GameStatsExportButton({ rows, playerType, range }: { rows: ReturnType<typeof normalizeGamePlayer>[]; playerType: GamePlayerType; range: string }) {
+/**
+ * CSV straight from the backend's admin export endpoint (same window, one row per record, 100k-row cap
+ * flagged by header). Used where the page has no client-side list to export: Search terms and Coupons.
+ */
+function ServerExportButton({ dataset, filePrefix }: { dataset: 'searches' | 'coupons'; filePrefix: string }) {
+  const win = useWindowParams()
+  const [loading, setLoading] = useState(false)
+
+  const handleExport = async () => {
+    setLoading(true)
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/analytics/admin/export?dataset=${dataset}&format=csv&${winQs(win)}`, { credentials: 'include' })
+      if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+      const rows = Number(res.headers.get('X-Export-Row-Count') || 0)
+      if (res.headers.get('X-Export-Truncated') === 'true') toast.warning('Export stopped at the 100,000-row limit. Narrow the date range and export again.')
+      else if (rows === 0) toast.info('No records in this period; the file has headers only.')
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${filePrefix}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      console.error('[ServerExport]', e)
+      toast.error('Failed to export. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Button
+      variant="outline"
+      onClick={handleExport}
+      disabled={loading}
+      className="flex items-center gap-2 h-12 bg-card text-base font-medium border border-border/50 hover:bg-muted/50 transition-colors"
+    >
+      <Download className="w-4 h-4" /> {loading ? 'Exporting…' : 'Export CSV'}
+    </Button>
+  )
+}
+
+function GameStatsExportButton({ rows, playerType }: { rows: ReturnType<typeof normalizeGamePlayer>[]; playerType: GamePlayerType }) {
+  const win = useWindowParams()
   const filtered = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
 
   const handleExport = () => {
     if (!filtered.length) return
-    const headers = ['Name', 'Type', 'Games Played', 'Streak', 'Weekly Won', 'Total Won', 'Rank']
+    const headers = ['Name', 'Type', 'Games Played', 'Streak (days)', 'Won last 7 days (Joules)', 'Total Won (Joules)', 'Rank']
     const csvRows = filtered.map(r => [
-      `"${(r.name || '').replace(/"/g, '""')}"`,
+      r.name || '',
       r.isGuest ? 'Guest' : 'Logged-in',
       r.totalGamesPlayed,
-      r.currentStreak,
-      r.weeklyCoins,
+      r.currentStreak ?? '',
+      r.weeklyCoins ?? '',
       r.totalCoins,
       r.rank,
     ])
-    const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
-    const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.href = url
-    link.download = `game_stats_${playerType}_${range}_${new Date().toISOString().slice(0, 10)}.csv`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    downloadCsv(`game_stats_${playerType}_${windowSlug(win)}_${dayInTz(new Date(), win.tz)}.csv`, toCsv(headers, csvRows))
   }
 
   return (
@@ -1501,7 +1234,10 @@ const COUPON_STATUS_STYLES: Record<string, string> = {
   inactive: 'bg-red-500/15 text-red-500 border-red-500/25',
 }
 
-function CouponAnalyticsInlineView({ range }: { range: string }) {
+function CouponAnalyticsInlineView() {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   const [docs, setDocs] = useState<any[]>([])
   const [summary, setSummary] = useState<any>(null)
   const [page, setPage] = useState(1)
@@ -1509,6 +1245,8 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   // Reset when the date range changes
@@ -1516,23 +1254,24 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
     setPage(1)
     setDocs([])
     setExpanded(new Set())
-  }, [range])
+  }, [wq])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    fetch(`${BACKEND_URL}/api/analytics/coupons?range=${range}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+    setLoadError(false)
+    fetch(`${BACKEND_URL}/api/analytics/coupons?${wq}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
+      .then(r => { if (!r.ok) throw new Error(`coupon analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
         setTotalPages(d?.totalPages ?? 1)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range, page])
+  }, [wq, page, retryKey])
 
   const toggle = (id: string) => {
     setExpanded(prev => {
@@ -1553,21 +1292,27 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
   }, [docs, searchTerm])
 
   const hasMore = page < totalPages
+  /** "+ USD 12 · EUR 5" for the non-INR part of a per-currency map ('' when there is none). */
+  const otherCurrencies = (m: Record<string, number> | undefined) =>
+    Object.entries(m ?? {}).filter(([cur, v]) => cur !== 'INR' && v).map(([cur, v]) => `${cur} ${v.toLocaleString()}`).join(' · ')
   const discountLabel = (c: any) => (c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`)
 
+  // Unknown (failed load) is an em dash, never 0.
+  const sv = (n: unknown) => (summary ? (Number(n) || 0) : '—')
   const summaryCards = [
-    { icon: Ticket, label: 'Total Coupons', value: summary?.totalCoupons ?? 0, color: 'text-pink-500' },
-    { icon: CheckCircle2, label: 'Active Now', value: summary?.activeCoupons ?? 0, color: 'text-emerald-600' },
-    { icon: TrendingUp, label: 'Redemptions', value: summary?.totalRedemptions ?? 0, color: 'text-blue-500' },
-    { icon: DollarSign, label: 'Discount Given', value: `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}`, color: 'text-green-600' },
-    { icon: Users, label: 'Unique Users', value: summary?.uniqueUsers ?? 0, color: 'text-purple-500' },
+    { icon: Ticket, label: 'Total Coupons (all time)', value: sv(summary?.totalCoupons), color: 'text-pink-500' },
+    { icon: CheckCircle2, label: 'Live Now (all time)', value: sv(summary?.activeCoupons), color: 'text-emerald-600' },
+    { icon: TrendingUp, label: 'Redemptions', value: sv(summary?.totalRedemptions), color: 'text-blue-500' },
+    // INR only: non-INR workshop discounts are listed per currency and never summed in as rupees.
+    { icon: DollarSign, label: summary?.currencyMixed ? 'Discount Given (₹ only)' : 'Discount Given', value: summary ? `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}` : '—', color: 'text-green-600', sub: summary?.currencyMixed ? otherCurrencies(summary.discountByCurrency) : undefined },
+    { icon: Users, label: 'Unique Users', value: sv(summary?.uniqueUsers), color: 'text-purple-500' },
   ]
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Summary cards */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {summaryCards.map(({ icon: Icon, label, value, color }) => (
+        {summaryCards.map(({ icon: Icon, label, value, color, sub }) => (
           <div key={label} className="rounded-xl border bg-card p-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Icon className={`w-4 h-4 ${color}`} /> {label}
@@ -1575,6 +1320,7 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
             <div className={`mt-2 text-xl font-bold ${color}`}>
               {typeof value === 'number' ? value.toLocaleString() : value}
             </div>
+            {sub && <div className="mt-1 text-[11px] text-amber-600" title="Workshop discounts in another currency, not included in the ₹ figure">+ {sub}</div>}
           </div>
         ))}
       </div>
@@ -1590,7 +1336,8 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search code / category…"
+            placeholder={hasMore ? 'Search loaded coupons…' : 'Search code / category…'}
+            title="Filters only the coupons already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -1609,7 +1356,7 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
               <th className="px-4 py-3 font-medium text-center">Redemptions</th>
               <th className="px-4 py-3 font-medium text-center">Discount Given</th>
               <th className="px-4 py-3 font-medium text-center">Users</th>
-              <th className="px-4 py-3 font-medium text-center">Usage / Limit</th>
+              <th className="px-4 py-3 font-medium text-center" title="All-time redemptions and limit from the coupon itself, not the selected window">Usage / Limit (lifetime)</th>
               <th className="px-4 py-3 font-medium text-center">Validity</th>
             </tr>
           </thead>
@@ -1622,12 +1369,18 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={8}>
+                  <ErrorState text="Could not load coupons." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Ticket className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No coupons found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded coupons' : 'No coupons found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -1663,14 +1416,17 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center font-semibold text-blue-600">{c.redemptions.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-green-600">₹{(c.discountGiven || 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-green-600">
+                        ₹{(c.discountGiven || 0).toLocaleString()}
+                        {c.currencyMixed && <span className="block text-[10px] font-normal text-amber-600" title="Workshop discounts in another currency, not included in the ₹ figure">+ {otherCurrencies(c.discountByCurrency)}</span>}
+                      </td>
                       <td className="px-4 py-3 text-center">{c.uniqueUsers}</td>
                       <td className="px-4 py-3 text-center text-muted-foreground">
                         {c.usageCountLifetime}{c.usageLimit ? ` / ${c.usageLimit}` : ''}
                         {c.perUserLimit ? <span className="block text-[10px]">{c.perUserLimit}/user</span> : null}
                       </td>
                       <td className="px-4 py-3 text-center text-[11px] text-muted-foreground whitespace-nowrap">
-                        {c.validFrom || c.validUntil ? `${fmt(c.validFrom)} → ${fmt(c.validUntil)}` : 'No expiry'}
+                        {c.validFrom || c.validUntil ? `${fmt(c.validFrom, tz)} → ${fmt(c.validUntil, tz)}` : 'No expiry'}
                       </td>
                     </tr>
 
@@ -1721,7 +1477,7 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
                                         </div>
                                       </div>
                                       <div className="text-right flex-shrink-0">
-                                        <div className="text-xs font-semibold text-green-600">₹{(u.discountReceived || 0).toLocaleString()}</div>
+                                        <div className="text-xs font-semibold text-green-600">₹{(u.discountReceived || 0).toLocaleString()}{u.discountByCurrency && otherCurrencies(u.discountByCurrency) ? <span className="block text-[10px] font-normal text-amber-600">+ {otherCurrencies(u.discountByCurrency)}</span> : null}</div>
                                         <div className="text-[10px] text-muted-foreground">{u.timesUsed}× used</div>
                                       </div>
                                     </div>
@@ -1741,15 +1497,21 @@ function CouponAnalyticsInlineView({ range }: { range: string }) {
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }
@@ -1787,8 +1549,9 @@ function matchesConsentSearch(c: any, query: string): boolean {
 }
 
 /** Explicit hour12 — toLocaleString()'s bare form follows the browser/OS locale, which can silently render 24-hour time; this table should always show a 12-hour clock with AM/PM regardless. */
-function formatConsentDate(iso: string): string {
+function formatConsentDate(iso: string, tz: string): string {
   return new Date(iso).toLocaleString('en-US', {
+    timeZone: tz,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -1800,13 +1563,11 @@ function formatConsentDate(iso: string): string {
 }
 
 function ConsentAnalyticsInlineView({
-  range,
   actionFilter,
   onActionFilterChange,
   searchTerm,
   onSearchChange,
 }: {
-  range: string
   /** 'all' | 'accept_all' | 'reject_all' | 'custom' — lifted for the same reason as searchTerm. */
   actionFilter: string
   onActionFilterChange: (v: string) => void
@@ -1814,6 +1575,9 @@ function ConsentAnalyticsInlineView({
   searchTerm: string
   onSearchChange: (v: string) => void
 }) {
+  const win = useWindowParams()
+  const wq = winQs(win)
+  const { tz } = win
   const [docs, setDocs] = useState<any[]>([])
   const [summary, setSummary] = useState<any>(null)
   const [page, setPage] = useState(1)
@@ -1823,19 +1587,22 @@ function ConsentAnalyticsInlineView({
   // so "Showing X of Y" is accurate when a filter is active.
   const [listTotal, setListTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   useEffect(() => {
     setPage(1)
     setDocs([])
-  }, [range, actionFilter])
+  }, [wq, actionFilter])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
-    fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+    setLoadError(false)
+    fetch(`${BACKEND_URL}/api/analytics/consent/list?${wq}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
+      .then(r => { if (!r.ok) throw new Error(`consent list failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
@@ -1843,10 +1610,10 @@ function ConsentAnalyticsInlineView({
         setListTotal(d?.totalDocs ?? 0)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [range, actionFilter, page])
+  }, [wq, actionFilter, page, retryKey])
 
   /**
    * Logged-in visitor: username links out to their public profile (new tab)
@@ -1899,10 +1666,10 @@ function ConsentAnalyticsInlineView({
   const hasMore = page < totalPages
 
   const summaryCards = [
-    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500', filterValue: 'all' },
-    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600', filterValue: 'accept_all' },
-    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500', filterValue: 'reject_all' },
-    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500', filterValue: 'custom' },
+    { icon: Cookie, label: 'Total Decisions', value: summary?.total, color: 'text-amber-500', filterValue: 'all' },
+    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll, color: 'text-emerald-600', filterValue: 'accept_all' },
+    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll, color: 'text-red-500', filterValue: 'reject_all' },
+    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom, color: 'text-blue-500', filterValue: 'custom' },
   ]
 
   return (
@@ -1923,7 +1690,8 @@ function ConsentAnalyticsInlineView({
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon className={`w-4 h-4 ${color}`} /> {label}
               </div>
-              <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
+              {/* Unknown (failed load) is an em dash, never 0. */}
+              <div className={`mt-2 text-xl font-bold ${color}`}>{summary ? (Number(value) || 0).toLocaleString() : '—'}</div>
             </button>
           )
         })}
@@ -1945,7 +1713,8 @@ function ConsentAnalyticsInlineView({
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search page / visitor / id…"
+            placeholder={hasMore ? 'Search loaded rows…' : 'Search page / visitor / id…'}
+            title="Filters only the decisions already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -1975,12 +1744,18 @@ function ConsentAnalyticsInlineView({
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={6}>
+                  <ErrorState text="Could not load consent decisions." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Cookie className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No consent decisions found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No consent decisions found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -2001,7 +1776,7 @@ function ConsentAnalyticsInlineView({
                   <td className="px-4 py-3"><VisitorCell c={c} /></td>
                   <td className="px-4 py-3 text-muted-foreground truncate max-w-[180px]" title={c.page}>{c.page || '—'}</td>
                   <td className="px-4 py-3 text-right text-[11px] text-muted-foreground whitespace-nowrap">
-                    {c.createdAt ? formatConsentDate(c.createdAt) : '—'}
+                    {c.createdAt ? formatConsentDate(c.createdAt, tz) : '—'}
                   </td>
                 </tr>
               ))
@@ -2010,20 +1785,27 @@ function ConsentAnalyticsInlineView({
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }
 
-function ConsentExportButton({ range, actionFilter, searchTerm }: { range: string; actionFilter: string; searchTerm: string }) {
+function ConsentExportButton({ actionFilter, searchTerm }: { actionFilter: string; searchTerm: string }) {
+  const win = useWindowParams()
   const [exporting, setExporting] = useState(false)
 
   const handleExport = async () => {
@@ -2036,36 +1818,41 @@ function ConsentExportButton({ range, actionFilter, searchTerm }: { range: strin
       // matchesConsentSearch predicate the visible table uses), so the
       // export always matches exactly what's on screen — searched or not.
       const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
-      const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?range=${range}${actionParam}&page=1&limit=10000&sort=recent`, { credentials: 'include' })
-      const d = await res.json()
-      const docs: any[] = (d?.docs || []).filter((c: any) => matchesConsentSearch(c, searchTerm))
-      if (!docs.length) return
+      // The endpoint clamps `limit` to 100, so walk every page.
+      const all = await fetchAllPages(
+        async (p) => {
+          const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?${winQs(win)}${actionParam}&page=${p}&limit=100&sort=recent&summary=0`, { credentials: 'include' })
+          if (!res.ok) throw new Error(`consent export page ${p} failed`)
+          return res.json()
+        },
+        (d) => d?.docs,
+        (d) => !!d?.hasNextPage,
+      )
+      const docs: any[] = all.docs.filter((c: any) => matchesConsentSearch(c, searchTerm))
+      if (!docs.length) {
+        toast.error('No consent records to export')
+        return
+      }
+      if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
 
-      const headers = ['Date', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
+      // Dates in the selected analytics zone (what the table shows), with the UTC instant kept for reconciliation.
+      const headers = [`Date (${win.tz})`, 'Date (UTC)', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
       const csvRows = docs.map((c: any) => [
+        c.createdAt ? dateTimeInTz(c.createdAt, win.tz) : '',
         c.createdAt ? new Date(c.createdAt).toISOString() : '',
         CONSENT_ACTION_LABEL[c.action] ?? c.action,
         c.analytics ? 'Yes' : 'No',
         c.marketing ? 'Yes' : 'No',
-        `"${(c.user?.user_name || 'Guest').replace(/"/g, '""')}"`,
-        `"${(c.user?.email || '').replace(/"/g, '""')}"`,
-        `"${(c.page || '').replace(/"/g, '""')}"`,
+        c.user?.user_name || 'Guest',
+        c.user?.email || '',
+        c.page || '',
         c.policyVersion ?? '',
         c.anonymousConsentId || '',
       ])
-      const csvContent = [headers, ...csvRows].map(row => row.join(',')).join('\n')
-      const blob = new Blob(["﻿" + csvContent], { type: 'text/csv;charset=utf-8;' })
-      const link = document.createElement('a')
-      const url = URL.createObjectURL(blob)
-      link.href = url
       const filterSuffix = searchTerm ? '_filtered' : ''
-      link.download = `cookie_consent_${range}${filterSuffix}_${new Date().toISOString().slice(0, 10)}.csv`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      downloadCsv(`cookie_consent_${windowSlug(win)}${filterSuffix}_${dayInTz(new Date(), win.tz)}.csv`, toCsv(headers, csvRows))
     } catch {
-      /* never break the page over a failed export */
+      toast.error('Failed to export consent records. Please try again.')
     } finally {
       setExporting(false)
     }
@@ -2092,9 +1879,10 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     const defaultTab = (VIEW_ID_TO_TAB[viewId] || 'purchasers') as TabKey
     const [activeTab, setActiveTab] = useState<TabKey>(defaultTab)
     
-    // Date Range State - Read from URL query params, default to Last 30 Days
-    const initialRange = searchParams.get('range') || '30d'
-    const [dateRange, setDateRange] = useState<string>(initialRange)
+    // Shared filter (?range=&from=&to=&tz=): one source for every list, export and the header control.
+    const filter = useAnalyticsFilter()
+    const dateRange = filter.range
+    const winQuery = winQs(useWindowParams())
 
     // Bounties sub tab state lifted here to show export button next to date filter
     const [bountySubTab, setBountySubTab] = useState<'listings' | 'hunters' | 'guests' | 'logged-in'>('listings')
@@ -2116,38 +1904,16 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
     )
     const [gameRows, setGameRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
 
-    // Sort State
-    const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'value', direction: 'desc' })
 
     // Reply Modal
     const [replyModalOpen, setReplyModalOpen] = useState(false)
     const [selectedContact, setSelectedContact] = useState<any>(null)
 
-    // Reset sort when tab changes
-    useEffect(() => {
-        setSortConfig({ key: 'value', direction: 'desc' })
-    }, [activeTab])
-
-    const backendSort = getBackendSortKey(activeTab, sortConfig.key, sortConfig.direction)
 
     // Separate Data Fetching for Tabs (Optimized) - Now with date range AND sort
-    const { data: purchasersData, fetchNextPage: fetchPurchasers, hasNextPage: hasNextPurchasers, isLoading: purchasersLoading, isFetchingNextPage: isFetchingPurchasersNext } = useAnalyticsList('purchasers', 20, { enabled: activeTab === 'purchasers', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: spendersData, fetchNextPage: fetchSpenders, hasNextPage: hasNextSpenders, isLoading: spendersLoading, isFetchingNextPage: isFetchingSpendersNext } = useAnalyticsList('spenders', 20, { enabled: activeTab === 'spenders', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: creatorsData, fetchNextPage: fetchCreators, hasNextPage: hasNextCreators, isLoading: creatorsLoading, isFetchingNextPage: isFetchingCreatorsNext } = useAnalyticsList('creators', 20, { enabled: activeTab === 'creators', mode: 'admin', range: dateRange, sort: backendSort })
     // gamers tab uses GameStatsInlineView (self-fetching) — no useAnalyticsList needed
-    const { data: referrersData, fetchNextPage: fetchReferrers, hasNextPage: hasNextReferrers, isLoading: referrersLoading, isFetchingNextPage: isFetchingReferrersNext } = useAnalyticsList('referrers', 20, { enabled: activeTab === 'referrers', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: assetsData, fetchNextPage: fetchAssets, hasNextPage: hasNextAssets, isLoading: assetsLoading, isFetchingNextPage: isFetchingAssetsNext } = useAnalyticsList('assets', 20, { enabled: activeTab === 'assets', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: appsData, fetchNextPage: fetchApps, hasNextPage: hasNextApps, isLoading: appsLoading, isFetchingNextPage: isFetchingAppsNext } = useAnalyticsList('apps', 20, { enabled: activeTab === 'apps', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: battlesData, fetchNextPage: fetchBattles, hasNextPage: hasNextBattles, isLoading: battlesLoading, isFetchingNextPage: isFetchingBattlesNext } = useAnalyticsList('battles', 20, { enabled: activeTab === 'battles', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: remixesData, fetchNextPage: fetchRemixes, hasNextPage: hasNextRemixes, isLoading: remixesLoading, isFetchingNextPage: isFetchingRemixesNext } = useAnalyticsList('remixes', 20, { enabled: activeTab === 'remixes', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: communityEarnersData, fetchNextPage: fetchCommunityEarners, hasNextPage: hasNextCommunityEarners, isLoading: communityEarnersLoading, isFetchingNextPage: isFetchingCommunityEarnersNext } = useAnalyticsList('community_earners', 20, { enabled: activeTab === 'community_earners', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: modelsData, fetchNextPage: fetchModels, hasNextPage: hasNextModels, isLoading: modelsLoading, isFetchingNextPage: isFetchingModelsNext } = useAnalyticsList('models', 20, { enabled: activeTab === 'models', mode: 'admin', range: dateRange, sort: backendSort })
     // search tab uses SearchAnalyticsTable (self-fetching) — no useAnalyticsList needed
-    const { data: promptsData, fetchNextPage: fetchPrompts, hasNextPage: hasNextPrompts, isLoading: promptsLoading, isFetchingNextPage: isFetchingPromptsNext } = useAnalyticsList('prompts', 20, { enabled: activeTab === 'prompts', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: coursesData, fetchNextPage: fetchCourses, hasNextPage: hasNextCourses, isLoading: coursesLoading, isFetchingNextPage: isFetchingCoursesNext } = useAnalyticsList('courses', 20, { enabled: activeTab === 'courses', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: workshopsData, fetchNextPage: fetchWorkshops, hasNextPage: hasNextWorkshops, isLoading: workshopsLoading, isFetchingNextPage: isFetchingWorkshopsNext } = useAnalyticsList('workshops', 20, { enabled: activeTab === 'workshops', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: blogsData, fetchNextPage: fetchBlogs, hasNextPage: hasNextBlogs, isLoading: blogsLoading, isFetchingNextPage: isFetchingBlogsNext } = useAnalyticsList('blogs', 20, { enabled: activeTab === 'blogs', mode: 'admin', range: dateRange, sort: backendSort })
-    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isLoading: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext, refetch: refetchContactQueries } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
+    const { data: contactQueriesData, fetchNextPage: fetchContactQueries, hasNextPage: hasNextContactQueries, isPending: contactQueriesLoading, isFetchingNextPage: isFetchingContactQueriesNext, refetch: refetchContactQueries } = useAnalyticsList('contact_queries', 20, { enabled: activeTab === 'contact_queries', mode: 'admin', range: dateRange })
 
 
     useEffect(() => {
@@ -2158,67 +1924,64 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
 
     const handleTabChange = (key: string) => {
         const view = Object.entries(VIEW_ID_TO_TAB).find(([, v]) => v === key)?.[0] || 'top-purchasers'
-        router.push(`/dashboard/analytics/admin/view/${view}?range=${dateRange}`)
+        router.push(`/dashboard/analytics/admin/view/${view}?${winQuery}`)
     }
 
-    const handleSortChange = (key: SortKey) => {
-        setSortConfig(current => ({
-            key,
-            direction: current.key === key && current.direction === 'desc' ? 'asc' : 'desc'
-        }))
-    }
 
     const renderMainContent = () => {
-        const commonProps = {
-            sortConfig,
-            onSortChange: handleSortChange
-        }
-
         switch (activeTab) {
             case 'purchasers': 
-                return <AdminPerformanceList data={purchasersData?.pages.flatMap(p => p.docs) || []} type="purchasers" onLoadMore={fetchPurchasers} hasMore={hasNextPurchasers} isLoading={purchasersLoading} isFetchingNextPage={isFetchingPurchasersNext} {...commonProps} />
+                return <RankingTable category="purchasers" />
             case 'spenders': 
-                return <AdminPerformanceList data={spendersData?.pages.flatMap(p => p.docs) || []} type="spenders" onLoadMore={fetchSpenders} hasMore={hasNextSpenders} isLoading={spendersLoading} isFetchingNextPage={isFetchingSpendersNext} {...commonProps} />
+                return <RankingTable category="spenders" />
             case 'creators': 
-                return <AdminPerformanceList data={creatorsData?.pages.flatMap(p => p.docs) || []} type="creators" onLoadMore={fetchCreators} hasMore={hasNextCreators} isLoading={creatorsLoading} isFetchingNextPage={isFetchingCreatorsNext} {...commonProps} />
+                return <RankingTable category="creators" />
             case 'gamers':
-                return <GameStatsInlineView range={dateRange} game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
+                return <GameStatsInlineView game={gameFilter} playerType={gamePlayerType} onPlayerTypeChange={setGamePlayerType} onRowsChange={setGameRows} />
             case 'referrers': 
-                return <AdminPerformanceList data={referrersData?.pages.flatMap(p => p.docs) || []} type="referrers" onLoadMore={fetchReferrers} hasMore={hasNextReferrers} isLoading={referrersLoading} isFetchingNextPage={isFetchingReferrersNext} {...commonProps} />
+                return <RankingTable category="referrers" />
             case 'referral_details':
-                return <AdminReferralTable dateRange={dateRange} />
+                return <AdminReferralTable />
+            case 'referral_offers':
+                return <ReferralOfferAnalyticsView />
             case 'assets': 
-                return <AdminPerformanceList data={assetsData?.pages.flatMap(p => p.docs) || []} type="assets" onLoadMore={fetchAssets} hasMore={hasNextAssets} isLoading={assetsLoading} isFetchingNextPage={isFetchingAssetsNext} {...commonProps} />
+                return <RankingTable category="assets" />
             case 'apps': 
-                return <AdminPerformanceList data={appsData?.pages.flatMap(p => p.docs) || []} type="apps" onLoadMore={fetchApps} hasMore={hasNextApps} isLoading={appsLoading} isFetchingNextPage={isFetchingAppsNext} {...commonProps} />
+                return <RankingTable category="apps" />
             case 'battles': 
-                return <AdminPerformanceList data={battlesData?.pages.flatMap(p => p.docs) || []} type="battles" onLoadMore={fetchBattles} hasMore={hasNextBattles} isLoading={battlesLoading} isFetchingNextPage={isFetchingBattlesNext} {...commonProps} />
+                return <RankingTable category="battles" />
             case 'remixes': 
-                return <AdminPerformanceList data={remixesData?.pages.flatMap(p => p.docs) || []} type="remixes" onLoadMore={fetchRemixes} hasMore={hasNextRemixes} isLoading={remixesLoading} isFetchingNextPage={isFetchingRemixesNext} {...commonProps} />
+                return <RankingTable category="remixes" />
             case 'community_earners': 
-                return <AdminPerformanceList data={communityEarnersData?.pages.flatMap(p => p.docs) || []} type="community_earners" onLoadMore={fetchCommunityEarners} hasMore={hasNextCommunityEarners} isLoading={communityEarnersLoading} isFetchingNextPage={isFetchingCommunityEarnersNext} {...commonProps} />
+                return <RankingTable category="community_earners" />
             case 'models': 
-                return <AdminPerformanceList data={modelsData?.pages.flatMap(p => p.docs) || []} type="models" onLoadMore={fetchModels} hasMore={hasNextModels} isLoading={modelsLoading} isFetchingNextPage={isFetchingModelsNext} {...commonProps} />
+                return <ModelsAnalytics />
             case 'search': 
-                return <SearchAnalyticsTable dateRange={dateRange} isWidget={false} />
+                return <RankingTable category="search" />
             case 'prompts': 
-                return <AdminPerformanceList data={promptsData?.pages.flatMap(p => p.docs) || []} type="prompts" onLoadMore={fetchPrompts} hasMore={hasNextPrompts} isLoading={promptsLoading} isFetchingNextPage={isFetchingPromptsNext} {...commonProps} />
+                return <RankingTable category="prompts" />
             case 'courses': 
-                return <AdminPerformanceList data={coursesData?.pages.flatMap(p => p.docs) || []} type="courses" onLoadMore={fetchCourses} hasMore={hasNextCourses} isLoading={coursesLoading} isFetchingNextPage={isFetchingCoursesNext} {...commonProps} />
+                return <RankingTable category="courses" />
             case 'workshops': 
-                return <AdminPerformanceList data={workshopsData?.pages.flatMap(p => p.docs) || []} type="workshops" onLoadMore={fetchWorkshops} hasMore={hasNextWorkshops} isLoading={workshopsLoading} isFetchingNextPage={isFetchingWorkshopsNext} {...commonProps} />
+                return <RankingTable category="workshops" />
             case 'blogs': 
-                return <AdminPerformanceList data={blogsData?.pages.flatMap(p => p.docs) || []} type="blogs" onLoadMore={fetchBlogs} hasMore={hasNextBlogs} isLoading={blogsLoading} isFetchingNextPage={isFetchingBlogsNext} {...commonProps} />
+                return <RankingTable category="blogs" />
             case 'orders':
                 return <AdminOrdersTable isWidget={false} dateRange={dateRange} />
             case 'payouts':
                 return <AdminPayoutsTable isWidget={false} dateRange={dateRange} />
             case 'bounties':
-                return <BountyAdminInlineView range={dateRange} subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
+                return <BountyAdminInlineView subTab={bountySubTab} setSubTab={setBountySubTab} onHasDataChange={setHasBountyData} />
             case 'coupons':
-                return <CouponAnalyticsInlineView range={dateRange} />
+                return <CouponAnalyticsInlineView />
+            case 'announcements':
+                return <AnnouncementAnalyticsView />
+            case 'email_campaigns':
+                return <EmailCampaignAnalyticsView />
+            case 'email_agent':
+                return <EmailAgentAnalyticsView />
             case 'cookie_consents':
-                return <ConsentAnalyticsInlineView range={dateRange} actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
+                return <ConsentAnalyticsInlineView actionFilter={consentActionFilter} onActionFilterChange={setConsentActionFilter} searchTerm={consentSearchTerm} onSearchChange={setConsentSearchTerm} />
             case 'contact_queries':
                 const queries = contactQueriesData?.pages.flatMap(p => p.docs) || []
                 return (
@@ -2262,7 +2025,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                         queries.map((q: any) => (
                                             <TableRow key={q.id}>
                                                 <TableCell className="align-top whitespace-nowrap text-sm text-muted-foreground">
-                                                    {new Date(q.createdAt).toLocaleDateString()}
+                                                    {dayInTz(q.createdAt, filter.tz)}
                                                 </TableCell>
                                                 <TableCell className="align-top">
                                                     <div className="flex flex-col">
@@ -2375,25 +2138,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             </Select>
                         </div>
                         
-                        {/* Date Range + Export Button - Grouped on right */}
-                        <div className="flex flex-row gap-3 items-center">
-                            {/* Date Range Selector */}
-                            <div className="flex-1 md:flex-none md:w-[180px]">
-                                <Select value={dateRange} onValueChange={setDateRange}>
-                                    <SelectTrigger className="h-12 bg-card text-base font-medium border border-border/50 ring-0 focus:ring-0 focus:ring-offset-0 outline-none">
-                                        <Calendar className="w-4 h-4 mr-2 text-muted-foreground" />
-                                        <SelectValue placeholder="Date Range" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="24h">Last 24 Hours</SelectItem>
-                                        <SelectItem value="7d">Last 7 Days</SelectItem>
-                                        <SelectItem value="30d">Last 30 Days</SelectItem>
-                                        <SelectItem value="90d">Last 90 Days</SelectItem>
-                                        <SelectItem value="all">All Time</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
+                        {/* Filters + date range + Export Button - grouped on the right, wrapping on small screens */}
+                        <div className="flex flex-row flex-wrap gap-3 items-center md:justify-end">
                             {/* Game Filter (Only for Game Stats tab) */}
                             {activeTab === 'gamers' && (
                                 <div className="hidden md:block w-[180px]">
@@ -2430,20 +2176,41 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 </div>
                             )}
 
+                            {/* Shared range control (the exact window is spelled out under this row) */}
+                            <DateRangeControl showWindow={false} size="lg" />
+
+                            {/* Views with their own filtered CSV button portal it into this slot, beside the date range */}
+                            <div id={EXPORT_SLOT_ID} className="contents" />
+
                             {/* Export Button */}
-                            {activeTab === 'bounties' ? (
-                                <BountyExportButton subTab={bountySubTab} range={dateRange} hasData={hasBountyData} />
-                            ) : activeTab === 'orders' ? (
-                                <ExportOrdersButton dateRange={dateRange} isAdmin={true} />
-                            ) : activeTab === 'gamers' ? (
-                                <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} range={dateRange} />
+                            {activeTab === 'models' || RANKING_TABS.has(activeTab) ? null /* these views have their own export, wired to their filters */ : activeTab === 'bounties' ? (
+                                <BountyExportButton subTab={bountySubTab} hasData={hasBountyData} />
+                            ) : activeTab === 'orders' || activeTab === 'payouts' ? null /* the table portals its own export, wired to its status / search filters */ : activeTab === 'gamers' ? (
+                                <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} />
+                            ) : activeTab === 'announcements' ? (
+                                <AnnouncementExportButton />
+                            ) : activeTab === 'email_campaigns' ? (
+                                <EmailCampaignExportButton />
+                            ) : activeTab === 'email_agent' ? (
+                                <EmailAgentExportButton />
                             ) : activeTab === 'cookie_consents' ? (
-                                <ConsentExportButton range={dateRange} actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
-                            ) : (activeTab !== 'search' && activeTab !== 'coupons') ? (
-                                <ExportAnalyticsButton type={activeTab} dateRange={dateRange} />
-                            ) : null}
+                                <ConsentExportButton actionFilter={consentActionFilter} searchTerm={consentSearchTerm} />
+                            ) : activeTab === 'search' ? (
+                                <ServerExportButton dataset="searches" filePrefix="top_searches" />
+                            ) : activeTab === 'coupons' ? (
+                                <ServerExportButton dataset="coupons" filePrefix="coupon_redemptions" />
+                            ) : activeTab === 'referral_offers' ? (
+                                <ReferralOfferExportButton />
+                            ) : (
+                                <ExportAnalyticsButton type={activeTab} />
+                            )}
                         </div>
                     </div>
+
+                    {/* The exact window every list and export below covers */}
+                    <p className="-mt-2 text-xs text-muted-foreground md:text-right" data-testid="analytics-window" suppressHydrationWarning>
+                        {windowText(filter)}
+                    </p>
 
                     {renderMainContent()}
                 </div>

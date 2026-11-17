@@ -36,6 +36,7 @@ import { track } from "@/lib/analytics";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { trackActivity } from "@/lib/activity/client";
 import { cn } from "@/lib/utils";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
@@ -49,6 +50,7 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
 
 export interface Model {
   settings: any;
@@ -115,6 +117,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
   disabled,
   required,
@@ -142,6 +146,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -622,6 +631,8 @@ const VideoModelDetails = ({
         const errorData = await response.json();
         const errorText =
           errorData.message || errorData.error || "Generation failed";
+        if (/insufficient/i.test(errorText)) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorText, { duration: 8000 });
         setSpinLoading(false);
         return;
@@ -729,7 +740,7 @@ const VideoModelDetails = ({
     if (!output) return;
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        output.startsWith("http") && new URL(output).origin !== window.location.origin;
       // Try to get extension from URL or default to mp4
       const urlExt = output.split("?")[0].split(".").pop();
       const format = urlExt && urlExt.length <= 4 ? urlExt : "mp4";
@@ -776,10 +787,7 @@ const VideoModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="video model" />;
 
   const isFree = !model.cost && !model.costPerSecond;
 
@@ -1021,6 +1029,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.startFrame && (
                           <UploaderAccordion
+                            count={Number(!!startFrameEntry)}
+                            max={1}
                             title="Start Frame"
                             description="Input image for image-to-video generation (first frame). Cannot be combined with reference images."
                             required={
@@ -1050,6 +1060,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.endFrame && (
                           <UploaderAccordion
+                            count={Number(!!endFrameEntry)}
+                            max={1}
                             title="End Frame"
                             description="Input image for last frame generation. Only works if a first frame image is also provided."
                             required={
@@ -1077,6 +1089,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.multipleImages && (
                           <UploaderAccordion
+                            count={images.length}
+                            max={model?.mediaCapabilities?.image?.maxInputImages ?? 9}
                             title="Reference Images"
                             description="Reference images for character consistency, style guidance, and scene composition. Cannot be used together with first/last frame images. You can reference them in your prompt as [Image1], [Image2], etc."
                             required={
@@ -1112,6 +1126,8 @@ const VideoModelDetails = ({
                           (model?.mediaCapabilities?.image?.acceptsInput ||
                             model?.mediaCapabilities?.image?.optional) && (
                             <UploaderAccordion
+                              count={images.length}
+                              max={1}
                               title="Reference Image"
                               description="Optional reference image for the generation."
                               isOpen={isSingleImageOpen}
@@ -1141,6 +1157,8 @@ const VideoModelDetails = ({
                           model?.mediaCapabilities?.image?.optional) &&
                           !model?.mediaCapabilities?.image?.multipleImages && (
                             <UploaderAccordion
+                              count={images.length}
+                              max={1}
                               title="Upload Image"
                               description={
                                 model?.mediaCapabilities?.image?.acceptsInput &&
@@ -1175,6 +1193,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.multipleImages && (
                           <UploaderAccordion
+                            count={images.length}
+                            max={model?.mediaCapabilities?.image?.maxInputImages ?? 9}
                             title="Reference Images"
                             description="Upload multiple reference images"
                             required={
@@ -1206,6 +1226,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.startFrame && (
                           <UploaderAccordion
+                            count={Number(!!startFrameEntry)}
+                            max={1}
                             title="Start Frame"
                             description="Optional start frame for the video."
                             required={
@@ -1235,6 +1257,8 @@ const VideoModelDetails = ({
 
                         {model?.mediaCapabilities?.image?.endFrame && (
                           <UploaderAccordion
+                            count={Number(!!endFrameEntry)}
+                            max={1}
                             title="End Frame"
                             description="Last frame of the video"
                             required={
@@ -1267,6 +1291,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.video?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                          max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                           title={
                             model?.mediaCapabilities?.video?.multipleVideos
                               ? "Upload Videos"
@@ -1321,6 +1347,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.audio?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                          max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                           title={
                             model?.mediaCapabilities?.audio?.multipleAudios
                               ? "Upload Audio Files"
@@ -1375,6 +1403,8 @@ const VideoModelDetails = ({
                       model?.mediaCapabilities?.file?.optional) && (
                       <div className="mt-4">
                         <UploaderAccordion
+                          count={hookAttachedFiles.length}
+                          max={model?.mediaCapabilities?.file?.multipleFiles ? (model?.mediaCapabilities?.file?.maxInputFiles || 5) : 1}
                           title="Upload Document"
                           description={
                             model?.mediaCapabilities?.file?.acceptsInput &&
@@ -1724,8 +1754,7 @@ const VideoModelDetails = ({
                                   ?.slice(0, 5) || "mp4";
                               const filename = `video-example-${idx + 1}.${ext}`;
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const href = isExternal
                                 ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}`
                                 : exMediaUrl;

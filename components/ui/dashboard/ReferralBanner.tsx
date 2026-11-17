@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Gift, Sparkles, Zap } from "lucide-react";
 import Image from "next/image";
 
@@ -40,6 +40,7 @@ export default function ReferralBanner({
 }: ReferralBannerProps) {
   const [config, setConfig] = useState<BannerConfig>(DEFAULT_CONFIG);
   const [hov, setHov] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchConfig = async () => {
@@ -88,12 +89,12 @@ export default function ReferralBanner({
     bonusDurationText = c === 1 ? "their first purchase" : `their first ${c} purchases`;
   }
 
+  // Callers (e.g. the pricing page) can override the action; the dashboard passes
+  // nothing, so default to the Refer & Earn page instead of doing nothing.
   const handleClick = () => {
     if (onCtaClick) onCtaClick();
+    else router.push("/dashboard/refer-and-earn");
   };
-
-  const Wrapper = onCtaClick ? "div" : Link;
-  const wrapperProps = onCtaClick ? { onClick: handleClick } : { href: "/dashboard/refer-and-earn", prefetch: true };
 
   return (
     <div

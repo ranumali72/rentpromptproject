@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { z } from "@/lib/validators/zod";
 import { useGuestCountry } from "@/app/hooks/use-guest-country";
 import {
     formatGuestPrice,
@@ -55,9 +55,9 @@ const isValidEmail = (email: string): boolean => {
 // Zod validator for product enrollment
 const ProductEnrollValidator = z.object({
     email: z.string()
-        .email({ message: 'Invalid email address' })
-        .refine(isValidEmail, { message: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
-    phone: z.string().regex(/^\d{10}$/, { message: 'Phone number must be exactly 10 digits' }),
+        .email({ error: 'Invalid email address' })
+        .refine(isValidEmail, { error: 'Please use a valid personal or work email. Temporary emails are not allowed.' }),
+    phone: z.string().regex(/^\d{10}$/, { error: 'Phone number must be exactly 10 digits' }),
 });
 
 type TProductEnrollValidator = z.infer<typeof ProductEnrollValidator>;

@@ -645,7 +645,7 @@ function restoreMessages(
 // ─── ChatSidebar Component ────────────────────────────────────────────────────
 
 export default function ChatSidebar({ formData, setFormData, onBack, isGuest = false, openHistory = false }: ChatSidebarProps) {
-  const { user, setUser } = useUser() || {}
+  const { user, refreshUser } = useUser() || {}
   const { openModal } = useAuthModal()
   const { isIndigoTheme, getThemeValue } = useTheme()
   const router = useRouter()
@@ -1951,13 +1951,13 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
       sessionCompleteReason: 'published',
       sessionId: currentSessionId,
       setIsLoading: setIsPublishing,
-      setUser,
+      refreshUser,
       router,
       getStepKey: () => 'bounty-step',
       getStorageKey: () => 'bounty-storage',
       toast,
     })
-  }, [formData, user, setUser, router, isReadOnlySession])
+  }, [formData, user, refreshUser, router, isReadOnlySession])
 
   const handleManualPublish = useCallback(() => {
     if (isGuest) {
@@ -1990,13 +1990,13 @@ export default function ChatSidebar({ formData, setFormData, onBack, isGuest = f
       sessionCompleteReason: 'saved',
       sessionId: currentSessionId,
       setIsLoading: setIsSaving,
-      setUser,
+      refreshUser,
       router,
       getStepKey: () => 'bounty-step',
       getStorageKey: () => 'bounty-storage',
       toast,
     })
-  }, [formData, user, setUser, router, isReadOnlySession])
+  }, [formData, user, refreshUser, router, isReadOnlySession])
 
   // ── SSE Event Handler ───────────────────────────────────────────────────────
   const handleSSEEvent = useCallback(

@@ -14,7 +14,9 @@ const requireProcessEnv = (name) => {
 if (process.env.NODE_ENV !== 'production') {
   const dotenv = require('dotenv-safe')
   dotenv.config({
-    path: path.join(__dirname, '../../.env')
+    path: path.join(__dirname, '../../.env'),
+    // dotenv >= 17 (a peer of dotenv-safe 9) logs every load unless told not to.
+    quiet: true
   })
 }
 

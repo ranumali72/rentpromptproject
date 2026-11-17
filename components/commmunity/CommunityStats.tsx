@@ -1,15 +1,19 @@
 "use client";
 
+import { SITE_STATS } from "@/lib/siteStats";
 import React from "react";
 import { motion } from "framer-motion";
 
+// SITE_STATS values all end in "+", which the card renders as a separate suffix.
+const part = (stat: string) => ({ value: stat.slice(0, -1), suffix: "+" });
+
 const STATS = [
-  { value: "31K", suffix: "+", label: "Total Community Members" },
-  { value: "$233K", suffix: "+", label: "Paid out to creator" },
-  { value: "7K", suffix: "+", label: "Prompt in community" },
-  { value: "4K", suffix: "+", label: "AI App launched" },
-  { value: "50K", suffix: "+", label: "Total App Runs" },
-  { value: "63", suffix: "+", label: "AI Models" },
+  { ...part(SITE_STATS.members), label: "Total Community Members" },
+  { ...part(SITE_STATS.paidOutUsd), label: "Paid out to creator" },
+  { ...part(SITE_STATS.listings), label: "Prompt in community" },
+  { ...part(SITE_STATS.apps), label: "AI App launched" },
+  { ...part(SITE_STATS.appRuns), label: "Total App Runs" },
+  { ...part(SITE_STATS.models), label: "AI Models" },
   // { value: "$50K", suffix: "+", label: "Earned by Learners Last Month" },
   // { value: "100K", suffix: "+", label: "Prompts in the Community" },
   // { value: "50K", suffix: "+", label: "Prompt Remixes Created" },

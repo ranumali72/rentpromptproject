@@ -10,18 +10,22 @@ import {
     DialogTrigger,
   } from "@/components/ui/dialog";
   import { X } from "lucide-react";
-  import { User } from "@/server/payload-types";
+  import { useUser } from "@/app/context/UserContext";
   import { toast } from "sonner";
   import { useSearchParams, useRouter } from "next/navigation";
 
 interface BlogDetailButtonsProps {
-    user: User;
     userId: string;
     blogId: string;
     status: string;
 }
 
-const BlogDetailButtons = ({ user, userId, blogId,status}:BlogDetailButtonsProps) => {
+const BlogDetailButtons = ({ userId, blogId,status}:BlogDetailButtonsProps) => {
+    // The author's controls need the verified viewer: the backend-checked /meapi
+    // profile from UserContext, never the JWT-decoded placeholder shown on first
+    // paint (the blog page no longer looks the viewer up on the server).
+    const { user: viewer, isUserVerified } = useUser();
+    const user = isUserVerified ? viewer : null;
     const searchParams = useSearchParams();
     const router = useRouter();
     const [isDialogOpen, setISDialogOpen] = useState(false);

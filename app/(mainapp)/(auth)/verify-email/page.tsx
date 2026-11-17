@@ -4,16 +4,17 @@ import { getServerSideUser } from "@/lib/payload-utils";
 import { cookies } from "next/headers";
 
 interface PageProps {
-  searchParams: {
+  searchParams: Promise<{
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
-const VerifyEmailPage = async ({ searchParams }: PageProps) => {
+const VerifyEmailPage = async (props: PageProps) => {
+  const searchParams = await props.searchParams;
   const token = searchParams.token;
   const toEmail = searchParams.to;
-  
-  const nextCookies = cookies();
+
+  const nextCookies = await cookies();
   const { user } = await getServerSideUser(nextCookies);
 
   return (

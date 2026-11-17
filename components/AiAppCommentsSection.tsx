@@ -70,14 +70,15 @@ const AiAppCommentsSection = ({
   const fetchComments = async () => {
     try {
       setIsLoadingComments(true);
+      // No credentials: the comment list is public and identical for every
+      // viewer (the backend never reads the session here), so sending the
+      // cookie only made the request slower and uncacheable for signed-in users.
+      // No Content-Type either: a body-less GET doesn't need one, and it forced
+      // a CORS preflight before every request.
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/rapps/comment/${rappId}`,
         {
           method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
         }
       );
 
@@ -205,7 +206,7 @@ const AiAppCommentsSection = ({
   const hasComments = combinedComments.length > 0;
 
   return (
-    <div ref={sectionRef} className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
+    <div id="comments" ref={sectionRef} className="scroll-mt-24 mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />

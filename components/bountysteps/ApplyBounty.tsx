@@ -299,16 +299,16 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
     <>
       <div className="flex flex-wrap gap-2">
         {user && user.id === bounty?.user?.id && bounty?.status !== 'completed' ? (
-          <div className="flex gap-1">
-            <Link href={`/dashboard/bounty/create?Id=${bounty?.id}&mode=manual`}>
-              <Button variant="outline" className="flex p-2">
-                Edit
+          <div className="flex gap-2 w-full">
+            <Link href={`/dashboard/bounty/create?Id=${bounty?.id}&mode=manual`} className="flex-1">
+              <Button variant="default" className="flex w-full h-11 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90">
+                Edit bounty
               </Button>
             </Link>
             {(bounty?.status === 'pending' || bounty?.status === 'denied') && (
               <Dialog open={isDialogOpen} onOpenChange={setISDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="outline" className="p-2">
+                  <Button variant="outline" className="h-11 px-4 rounded-xl text-sm border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
                     Delete
                   </Button>
                 </DialogTrigger>
@@ -336,10 +336,10 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                       <Button
                         onClick={(e) => message(e)}
                         variant="default"
-                        className={`font-semibold py-2 px-4 rounded-xl text-xs sm:text-sm w-full transition-all duration-200 shadow-sm ${
+                        className={`font-semibold h-11 px-4 rounded-xl text-sm w-full transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                           isApplied && !canReapplyNow
                             ? appliedButtonClass
-                            : 'bg-primary hover:bg-primary/90 text-primary-foreground hover:scale-105 active:scale-95'
+                            : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                         }`}
                         disabled={loading || (isApplied && !canReapplyNow) || (isApplicantsLimitReached && !canReapplyNow) || applicationsClosed}
                       >
@@ -364,8 +364,8 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                   {applicationsClosed && !isApplied && !isApplicantsLimitReached && (
                     <p className="text-xs text-status-warning leading-snug">
                       {isHalted
-                        ? 'This bounty\'s progress halted at a refunded milestone — applications are closed.'
-                        : 'This bounty already has a released milestone — applications are closed.'}
+                        ? 'This bounty is closed to new applications.'
+                        : 'This bounty already has a team working on it — applications are closed.'}
                     </p>
                   )}
 
@@ -557,7 +557,7 @@ const ApplyBounty: React.FC<PageProps> = ({ bounty, bountyStatus, isApplicantsLi
                 </Dialog>
               </div>
             ) : (
-              <div className={`font-semibold py-2 px-4 rounded-xl text-xs sm:text-sm w-full text-center border ${
+              <div className={`font-semibold h-11 px-4 flex items-center justify-center rounded-xl text-sm w-full text-center border ${
                 isCompleted
                   ? 'bg-status-success/10 border-status-success/30 text-status-success'
                   : 'bg-muted/50 border-border text-muted-foreground'

@@ -2,13 +2,10 @@
 
 import { ExternalLink, Clock } from 'lucide-react'
 import type { RecentErrorRow } from '@/app/hooks/use-health-metrics'
-import { timeAgo } from './timeAgo'
-
-function statusColor(status: number): string {
-  if (status >= 500) return 'text-status-danger'
-  if (status >= 400) return 'text-status-warning'
-  return 'text-muted-foreground'
-}
+import { RouteSourceBadge } from './RouteSourceBadge'
+import { describeRoute } from './routeSource'
+import { Timestamp } from './Timestamp'
+import { statusColor } from './format'
 
 export function RecentErrorsList({
   errors,
@@ -36,8 +33,11 @@ export function RecentErrorsList({
                 <span className={`text-xs font-semibold tabular-nums ${statusColor(err.status)}`}>
                   {err.status}
                 </span>
+                <RouteSourceBadge route={err.route} method={err.method} />
                 <span className="font-mono text-[11px] text-muted-foreground">{err.method}</span>
-                <span className="font-mono text-xs text-foreground min-w-0 break-all">{err.route}</span>
+                <span className="font-mono text-xs text-foreground min-w-0 break-all" title={`Route key: ${err.route}`}>
+                  {describeRoute(err.route, err.method).displayRoute}
+                </span>
                 {err.timedOut && (
                   <span className="inline-flex items-center gap-1 text-[10px] text-status-warning bg-status-warning/10 rounded-full px-1.5 py-0.5">
                     <Clock className="h-2.5 w-2.5" /> timeout
@@ -47,7 +47,7 @@ export function RecentErrorsList({
               <p className="text-xs text-muted-foreground mt-1 break-words">{err.message}</p>
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className="text-[10px] text-muted-foreground whitespace-nowrap">{timeAgo(err.at)}</span>
+              <Timestamp value={err.at} className="items-end text-right text-[11px] text-foreground whitespace-nowrap" />
               {err.postHogUrl && (
                 <a
                   href={err.postHogUrl}

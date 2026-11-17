@@ -19,7 +19,7 @@ async function handler(req: NextRequest) {
     return NextResponse.json({ token: null }, { status: 403 })
   }
 
-  const cookieStore = cookies()
+  const cookieStore = await cookies()
   const token = cookieStore.get('payload-token')?.value
 
   if (!token) {

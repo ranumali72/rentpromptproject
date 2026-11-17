@@ -44,6 +44,8 @@ import { Icons } from "@/components/Icons";
 import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
+import ModelNotFound from "@/components/generate/ModelNotFound";
+import { trackActivity } from "@/lib/activity/client";
 
 const ReactMarkdown = dynamic(
   () =>
@@ -136,6 +138,8 @@ const UploaderAccordion = ({
   onToggle,
   children,
   hasValue,
+  count,
+  max,
   onRemove,
   required,
   disabled,
@@ -160,6 +164,11 @@ const UploaderAccordion = ({
               {description}
             </div>
           </div>
+        )}
+        {max !== undefined && (
+          <span className="ml-1 text-[11px] font-medium text-muted-foreground tabular-nums">
+            {count}/{max}
+          </span>
         )}
       </div>
       <div className="flex items-center gap-3">
@@ -675,6 +684,8 @@ const ImageModelDetails = ({
       );
       if (!response.ok) {
         const errorData = await response.json();
+        if (/insufficient/i.test(errorData.message ?? "")) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorData.message || "Generation failed");
         setSpinLoading(false);
         return;
@@ -867,9 +878,11 @@ const ImageModelDetails = ({
       return;
     }
     try {
+      // Compare real origins: a substring match treats e.g. media.rentprompts.com
+      // as same-site, but the `download` attribute is ignored cross-origin.
       const isExternal =
         activeOutput.startsWith("http") &&
-        !activeOutput.includes(window.location.host);
+        new URL(activeOutput).origin !== window.location.origin;
       const format = modelSettings?.output_format || "png";
       const filename = `image-output.${format}`;
       const fetchUrl = isExternal
@@ -891,8 +904,7 @@ const ImageModelDetails = ({
   const handleShareImage = async () => {
     try {
       const isExternal =
-        activeOutput.startsWith("http") &&
-        !activeOutput.includes(window.location.host);
+        activeOutput.startsWith("http") && new URL(activeOutput).origin !== window.location.origin;
       const proxyUrl = isExternal
         ? `/api/download-proxy?url=${encodeURIComponent(activeOutput)}`
         : activeOutput;
@@ -940,10 +952,7 @@ const ImageModelDetails = ({
   };
 
   if (loading) return <ModelPageSkeleton />;
-  if (!model)
-    return (
-      <p className="text-center text-muted-foreground py-20">No model found.</p>
-    );
+  if (!model) return <ModelNotFound kind="image model" />;
 
   const isFree =
     !model.cost &&
@@ -1143,6 +1152,8 @@ const ImageModelDetails = ({
                       model?.mediaCapabilities?.image?.optional) &&
                       !model?.mediaCapabilities?.image?.multipleImages && (
                         <UploaderAccordion
+                          count={images.length}
+                          max={1}
                           title="Upload Image"
                           description={
                             model?.mediaCapabilities?.image?.acceptsInput &&
@@ -1173,6 +1184,8 @@ const ImageModelDetails = ({
                     {/* Multi-image input for models that support it */}
                     {model?.mediaCapabilities?.image?.multipleImages && (
                       <UploaderAccordion
+                        count={images.length}
+                        max={model?.mediaCapabilities?.image?.maxInputImages ?? 4}
                         title="Reference Images"
                         description="Upload multiple reference images"
                         required={
@@ -1204,6 +1217,8 @@ const ImageModelDetails = ({
                     {/* Start frame */}
                     {model?.mediaCapabilities?.image?.startFrame && (
                       <UploaderAccordion
+                        count={Number(!!uploadedStartFrameUrl || !!startFrameEntry)}
+                        max={1}
                         title="Start Frame"
                         description="Optional start frame for the generation."
                         required={
@@ -1230,6 +1245,8 @@ const ImageModelDetails = ({
                     {/* End frame */}
                     {model?.mediaCapabilities?.image?.endFrame && (
                       <UploaderAccordion
+                        count={Number(!!uploadedEndFrameUrl || !!endFrameEntry)}
+                        max={1}
                         title="End Frame"
                         description="Last frame of the generation"
                         required={
@@ -1259,6 +1276,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.video?.optional) && (
                     <div className="mt-4">
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.video?.multipleVideos ? videos.length : video ? 1 : 0}
+                        max={model?.mediaCapabilities?.video?.multipleVideos ? (model?.mediaCapabilities?.video?.maxInputVideos ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.video?.multipleVideos
                             ? "Upload Videos"
@@ -1313,6 +1332,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.audio?.optional) && (
                     <div className="mt-4">
                       <UploaderAccordion
+                        count={model?.mediaCapabilities?.audio?.multipleAudios ? audios.length : audioEntry ? 1 : 0}
+                        max={model?.mediaCapabilities?.audio?.multipleAudios ? (model?.mediaCapabilities?.audio?.maxInputAudios ?? 3) : 1}
                         title={
                           model?.mediaCapabilities?.audio?.multipleAudios
                             ? "Upload Audio Files"
@@ -1367,6 +1388,8 @@ const ImageModelDetails = ({
                     model?.mediaCapabilities?.file?.optional) && (
                     <div className="space-y-4">
                       <UploaderAccordion
+                        count={hookAttachedFiles.length}
+                        max={model?.mediaCapabilities?.file?.multipleFiles ? (model?.mediaCapabilities?.file?.maxInputFiles || 5) : 1}
                         title="Upload Document(s)"
                         description={
                           model?.mediaCapabilities?.file?.acceptsInput &&
@@ -1863,8 +1886,7 @@ const ImageModelDetails = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const ext =
                                 exMediaUrl
                                   .split("?")[0]

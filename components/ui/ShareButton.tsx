@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useId, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Share2, X, Link2, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -245,7 +245,10 @@ const ShareButton = ({
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const idRef = useRef(Math.random().toString(36).slice(2));
+  // useId is identical on the server and the client; Math.random() made every
+  // share button a hydration mismatch.
+  const instanceId = useId();
+  const idRef = useRef(instanceId);
 
   useEffect(() => {
     setMounted(true);

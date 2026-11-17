@@ -29,6 +29,7 @@ import {
 import { isRichTextEmpty } from '@/lib/utils/richText'
 import BountyRichEditor from '@/components/bountysteps/BountyRichEditor'
 import BountyRichText from '@/components/bountysteps/BountyRichText'
+import MilestoneTopUp, { type TopUpResult } from '@/components/bountysteps/MilestoneTopUp'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import { useJouleTopup } from '@/hooks/useJouleTopup'
 
@@ -528,7 +529,6 @@ export default function CreateBountyForm() {
   // Hoist with safe defaults so every hook below has stable references on every render
   // The actual guard (return null) comes AFTER all hooks to satisfy React's rules of hooks
   const user = userContext?.user ?? null
-  const setUser = userContext?.setUser
   const isLoadingUser = userContext?.isLoadingUser ?? true // true = still loading → prevents premature openModal
   const { topUp: topUpJoules, isProcessing: isTopUpProcessing } = useJouleTopup()
   // Discounted joules can't fund a bounty (they exist for generation/listings/etc.) — the
@@ -697,7 +697,7 @@ export default function CreateBountyForm() {
     if (hasHydratedRef.current) return
     if (id) {
       fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/bounty-detail/${id}`, {
-        method: 'GET', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+        method: 'GET', credentials: 'include',
         // Bounded so a stalled connection can't leave the skeleton spinning forever.
         signal: AbortSignal.timeout(15000),
       }).then(r => {
@@ -922,6 +922,7 @@ export default function CreateBountyForm() {
         // Judge the plan this bounty actually has — its count froze at approval and a
         // later price raise can legitimately outgrow its original tier.
         formData.phases.length,
+        formData.phases.map(p => isPhaseLocked(p)),
       )
       if (amountError) e.phaseAmounts = amountError
     }
@@ -995,6 +996,14 @@ export default function CreateBountyForm() {
         tags: formData.tags,
         phases: sanitizePhasesForSubmit(formData.phases),
       }
+      // Title, description and files are frozen once a bounty is live (the server rejects any change), and
+      // the editors re-serialise the stored text on load, so re-sending them reads as an edit. Send only
+      // what a live bounty can actually change.
+      if (targetId && ['approved', 'expired', 'completed', 'suspended'].includes(formData.status)) {
+        delete (bountyData as any).title
+        delete (bountyData as any).content
+        delete (bountyData as any).product_files
+      }
       const url = targetId
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${targetId}?depth=0`
         : `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties?depth=0`
@@ -1018,10 +1027,8 @@ export default function CreateBountyForm() {
       // Balance refresh is a nice-to-have for whatever screen the user lands on next —
       // it must not hold the "Publishing…" spinner (or the redirect) waiting on a second
       // round trip after the bounty write already succeeded or failed.
-      fetch(`${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/meapi`, { credentials: 'include' })
-        .then((userRes) => (userRes.ok ? userRes.json() : null))
-        .then((d) => { if (d) setUser(d.data ?? d) })
-        .catch(() => {})
+      // (fresh /meapi through the shared UserContext query; never rejects)
+      userContext?.refreshUser()
     } catch { toast.error('An error occurred. Please try again.') } finally { setIsLoading(false) }
   }
 
@@ -1456,6 +1463,28 @@ export default function CreateBountyForm() {
                 </Field>
               </div>
 
+              {/* A funded milestone's amount is frozen, so the price field can't change it — this adds joules to it directly. */}
+              {Boolean(id) && formData.status === 'approved' && (
+                <MilestoneTopUp
+                  bountyId={String(id)}
+                  phases={formData.phases}
+                  withdrawableBalance={withdrawableBalance}
+                  onFunded={(r: TopUpResult) => {
+                    // The server already moved the money and changed the stored amounts — mirror that locally so the form
+                    // (price, milestone card, "can only increase" baseline) matches without a reload.
+                    setInitialPrice(r.totalReward)
+                    setInitialPhases(prev => prev.map((ph, i) => (i === r.phaseNumber - 1 ? { ...ph, amount: r.milestoneAmount } : ph)))
+                    setFormData(p => ({
+                      ...p,
+                      estimatedPrice: String(netToGross(r.totalReward)),
+                      updatedEstimatedPrice: String((Number(p.updatedEstimatedPrice) || 0) + r.added),
+                      phases: p.phases.map((ph, i) => (i === r.phaseNumber - 1 ? { ...ph, amount: r.milestoneAmount } : ph)),
+                    }))
+                    userContext?.refreshUser()
+                  }}
+                />
+              )}
+
               {/* Single-phase bounty: no phase cards are shown below, so Revision Limit
                   (stored on phases[0]) needs its own home here instead. A bounty approved
                   before the phased-escrow feature existed has no phases[0] at all — for
@@ -1805,6 +1834,21 @@ export default function CreateBountyForm() {
                   />
                 </Field>
 
+                {Boolean(id) && formData.phases.some(ph => ph?.status === 'refunded') && (
+                  <div className="col-span-full flex items-start gap-2 min-w-0 max-w-full rounded-xl border border-status-warning/40 bg-status-warning/10 px-3 py-2.5 text-xs text-foreground">
+                    <AlertCircle className="w-4 h-4 text-status-warning flex-shrink-0 mt-0.5" />
+                    {/* WRAP_ANYWHERE: this form sits under an inherited white-space:nowrap, so without the explicit reset this
+                        notice rendered as one endless line and stretched the whole form wider than the screen. */}
+                    <p className="leading-relaxed min-w-0 flex-1" style={WRAP_ANYWHERE}>
+                      {formData.status === 'expired'
+                        ? "Milestone 1's escrow was refunded when this bounty expired. Extending the dates re-opens it and charges milestone 1 plus the platform commission again, so keep enough withdrawable joules in your balance."
+                        : formData.status === 'approved' && !formData.phases.some(ph => ph?.status === 'released')
+                          ? "Milestone 1's escrow was returned to you, so this bounty is closed to applications. Saving it now re-opens it and locks milestone 1 plus the platform commission from your balance again (it needs enough withdrawable joules, and your completion date must not have passed). If you have already accepted an applicant on it, contact support instead."
+                          : 'A milestone on this bounty was refunded, which closes it for good — changing the dates will not reopen applications. Contact support to close or restart it.'}
+                    </p>
+                  </div>
+                )}
+
                 <Field
                   label="Last Date to Apply"
                   required
@@ -2010,12 +2054,13 @@ export default function CreateBountyForm() {
                 Discounted joules can&apos;t fund a bounty — only purchased/withdrawable joules count.
               </p>
 
-              {/* Razorpay charges base + 2% gateway fee (no GST currently) — same formula as
+              {/* Razorpay charges base + 18% GST + 2% gateway fee — same formula as
                   buy-coins-custom.ts, itemized here so the checkout total isn't a surprise. */}
               {(() => {
                 const base = insufficientBalance.shortfall
+                const gst = base * 0.18
                 const fee = base * 0.02
-                const total = base + fee
+                const total = base + gst + fee
                 return (
                   <div className="rounded-xl border border-border divide-y divide-border overflow-hidden mt-4">
                     <div className="flex items-center justify-between px-4 py-3 text-sm">
@@ -2025,7 +2070,13 @@ export default function CreateBountyForm() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-4 py-3 text-sm">
-                      <span className="text-muted-foreground">Payment-gateway fee (2%)</span>
+                      <span className="text-muted-foreground">GST (18%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                      <span className="text-muted-foreground">Payment-gateway fee</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{fee.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
