@@ -55,9 +55,11 @@ export default function WorkshopHeroC({
             <HeroBadges dateTime={workshopData.dateTime} duration={workshopData.duration} />
 
             {/* 2. Title */}
-            <h1 className="font-black text-white leading-[1.06] tracking-tight text-[clamp(2rem,3.5vw,3.5rem)]">
+            {/* Desktop copy of the mobile <h1> above (only one is displayed); not an <h1> so the page
+                has a single one. heading-1 keeps the h1 look. */}
+            <p className="heading-1 font-black text-white leading-[1.06] tracking-tight text-[clamp(2rem,3.5vw,3.5rem)]">
               {workshopData.title}
-            </h1>
+            </p>
 
             {/* 3. Subtitle */}
             <p className="text-white/55 text-lg leading-relaxed max-w-lg">

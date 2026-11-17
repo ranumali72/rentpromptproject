@@ -20,9 +20,11 @@ function DailyChallengeLoading() {
             <Flame className="h-4 w-4 text-violet-400" />
             <span className="text-sm font-medium text-violet-300">One Image Challenge · Easy</span>
           </div>
-          <h1 className="mb-4 text-4xl font-black tracking-tight md:text-6xl">
+          {/* Not an <h1>: the real page renders the same header as the page's only <h1>. heading-1 +
+              the mobile size keep it pixel-identical to an h1. */}
+          <p className="heading-1 mb-4 text-4xl font-black tracking-tight md:text-6xl max-md:!text-[1.875rem]">
             Daily <span className="text-secondary-foreground">Image Challenge</span>
-          </h1>
+          </p>
           <p className="mx-auto max-w-2xl text-lg text-[hsl(var(--muted-foreground))]">
             Everyone gets the <span className="font-semibold text-white">same challenge</span> today. Write the prompt that recreates it best.
             The closest 3 prompts win joules at midnight — <span className="font-semibold text-violet-300">one attempt each</span>.

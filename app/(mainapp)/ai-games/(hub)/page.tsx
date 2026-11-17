@@ -127,6 +127,9 @@ export default function AiGamesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(collectionJsonLd) }}
       />
+      {/* The hub below renders only in the browser; this is the page's one <h1> for crawlers
+          and screen readers. Its visible twin in AiGamesHub is a styled <p>. */}
+      <h1 className="sr-only">AI Games Hub — Play Free, Compete and Earn</h1>
       <AiGamesHub />
     </>
   )

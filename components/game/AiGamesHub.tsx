@@ -364,9 +364,10 @@ export default function AiGamesHub() {
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground">
       <section className="mx-auto max-w-6xl">
         <div className="mb-8">
-          <h1 className="text-4xl font-black tracking-tight text-foreground md:text-5xl">
+          {/* Visible title; the page's <h1> is server-rendered (sr-only) in app/(mainapp)/ai-games/(hub)/page.tsx. */}
+          <p aria-hidden="true" className="heading-1 text-4xl font-black tracking-tight text-foreground md:text-5xl max-md:!text-[1.875rem]">
             AI Games Hub — Play Free, Compete and Earn
-          </h1>
+          </p>
           <p className="mt-2 text-base text-muted-foreground">
             Jump into prompt battles, remix ideas, or take on image challenges
             to earn joules and ranks.

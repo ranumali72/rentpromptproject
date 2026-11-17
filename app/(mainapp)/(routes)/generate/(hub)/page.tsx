@@ -128,6 +128,7 @@ export default async function GeneratePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(generateAppJsonLd) }}
       />
+      <h1 className="sr-only">Generate with AI — Image, Video, Audio and Text Models</h1>
       <Container>
         {/* <div className="w-full mx-auto rounded-md overflow-hidden">
           <Suspense
