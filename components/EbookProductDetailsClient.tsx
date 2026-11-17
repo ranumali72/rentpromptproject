@@ -26,6 +26,7 @@ import ImageSlider from "@/components/ImageSlider";
 import ProductLikeButton from "@/components/ProductLikeButton";
 import StarRating from "@/components/RatingStar";
 import BuyNowProductWrapper from "@/components/BuyNowProductWrapper";
+import MobileStickyCtaBar, { CtaPriceLabel, effectiveProductPrice } from "@/components/MobileStickyCta";
 import DescriptionToggle from "./DescriptionToggle";
 
 // Below-the-fold / interaction-triggered — no first-paint benefit from SSR.
@@ -1082,8 +1083,25 @@ const EbookProductDetailsClient = ({
         </div>
       </div>
 
-      {/* Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-t border-border p-2.5 sm:p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+      {/* Mobile: the same full-width "Buy Now - price" bar as every other product page. */}
+      <MobileStickyCtaBar>
+        <BuyNowProductWrapper
+          product={product}
+          user={user}
+          size="xl"
+          className="btn-shake w-full"
+          mobileLabel={
+            <CtaPriceLabel
+              verb="Buy Now"
+              price={effectiveProductPrice(product)}
+              guestCurrency={isGuest ? guestCurrency : null}
+            />
+          }
+        />
+      </MobileStickyCtaBar>
+
+      {/* Sticky Bottom Action Bar (tablet / desktop) */}
+      <div className="hidden md:block fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-t border-border p-2.5 sm:p-3 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
 
           {/* Thumbnail hidden below sm: to leave room for the title on narrow phones; min-w-0 is required for truncate to work in a flex row. */}

@@ -7,6 +7,7 @@ import LikeButton from "@/components/RappLikeButton";
 import ShareButton from "@/components/ui/ShareButton";
 import { useAuthModal } from "@/components/Auth/AuthModal";
 import { isVideoUrl } from "@/lib/utils";
+import { CtaPriceLabel } from "@/components/MobileStickyCta";
 
 interface AiAppStickyHeaderProps {
   appId: string;
@@ -84,12 +85,39 @@ const AiAppStickyHeader = ({
     }
   };
 
+  // On mobile this bar matches the product page's (StickyHeader): square top, shadow and one
+  // full-width button. Desktop keeps the top header with image, name, price and actions.
   return (
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-[var(--rp-announcement-h,0px)] md:bottom-auto">
       <div
-        className={`${isScrolled ? "md:py-3 py-2" : "md:py-4 py-3"} px-4 sm:px-6 md:px-8 bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))] border-t border-[hsl(var(--border))] relative transition-all duration-300 rounded-t-[var(--radius)] w-full md:border-b md:border-t-0 md:rounded-t-none md:rounded-b-[var(--radius)]`}
+        className={`${isScrolled ? "md:py-3 py-2.5" : "md:py-4 py-3"} px-4 sm:px-6 md:px-8 bg-[hsl(var(--background))]/95 text-[hsl(var(--foreground))] border-t border-[hsl(var(--border))] shadow-[0_-4px_24px_rgba(0,0,0,0.3)] md:shadow-none relative transition-all duration-300 w-full md:border-b md:border-t-0 md:rounded-b-[var(--radius)]`}
       >
-        <div className="flex min-h-[56px] w-full items-center justify-between sm:min-h-[64px]">
+        <style jsx global>{`
+          @keyframes shake {
+            0%, 90%, 100% { transform: rotate(0deg); }
+            92% { transform: rotate(3deg); }
+            94% { transform: rotate(-3deg); }
+            96% { transform: rotate(3deg); }
+            98% { transform: rotate(-3deg); }
+          }
+          .btn-shake {
+            animation: shake 3s infinite;
+          }
+        `}</style>
+
+        {/* ── Mobile: full-width "Try Now - price" button, same as the product pages ── */}
+        <div className="md:hidden flex items-center w-full min-h-[52px]">
+          <button
+            type="button"
+            onClick={handleTryNowClick}
+            className="btn-shake w-full inline-flex items-center justify-center gap-2 rounded-[var(--radius)] border border-transparent bg-primary px-6 py-3 text-base font-semibold tracking-wide text-primary-foreground shadow-lg transition duration-300 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <CtaPriceLabel verb="Try Now" price={totalPrice} />
+          </button>
+        </div>
+
+        {/* ── Desktop: image, name, price, like / share, Try Now ── */}
+        <div className="hidden md:flex min-h-[56px] w-full items-center justify-between sm:min-h-[64px]">
           <div className="flex flex-1 min-w-0 items-center gap-3 sm:gap-4">
             <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-accent sm:h-12 sm:w-12">
               {typeof previewImage === "string" &&
