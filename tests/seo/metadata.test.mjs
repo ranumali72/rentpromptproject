@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildDetailMetadata,
   imageUrl,
+  humanizeModelName,
   normalizeSegment,
   stripHtml,
   META_DESCRIPTION_MAX,
@@ -121,4 +122,15 @@ test("imageUrl accepts URL strings and { url } docs only", () => {
   assert.equal(imageUrl("6650ab12cd34ef5678901234"), undefined);
   assert.equal(imageUrl(null), undefined);
   assert.equal(imageUrl({ url: 42 }), undefined);
+});
+
+test("model pages get a readable descriptive title; proper names are kept", () => {
+  const t = (name, type) => build({ data: { slug: "x", name }, type }).title;
+  assert.equal(t("seedream-v5-lite-edit", "generate/image"), "Seedream V5 Lite Edit – AI Image Generator Online | RentPrompts");
+  assert.equal(t("Ideogram V4.5", "generate/image"), "Ideogram V4.5 – AI Image Generator Online | RentPrompts");
+  assert.equal(t("gpt-5.2-2025-12-11", "generate/text"), "GPT 5.2 2025 12 11 – AI Chat Model Online | RentPrompts");
+  assert.equal(humanizeModelName("flux-2/klein/4b"), "Flux 2 Klein 4b");
+  // CMS SEO title still wins; non-model pages are untouched
+  assert.equal(build({ data: { slug: "x", name: "a-b", meta: { title: "Custom" } }, type: "generate/video" }).title, "Custom");
+  assert.equal(build().title, "Logo Maker");
 });

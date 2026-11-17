@@ -5,7 +5,7 @@
  * no crawlable heading and no structured data. This renders, in the server HTML:
  *  - a SoftwareApplication JSON-LD block (so the model is an indexable entity)
  *  - a BreadcrumbList JSON-LD block
- *  - a single sr-only <h1> with the model name
+ *  - an sr-only line naming the model and its type (the visible <h1> is in the model UI)
  *
  * Pure markup, no client JS.
  */
@@ -95,9 +95,10 @@ export default function ModelSchema({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbJsonLd) }}
       />
-      <h1 className="sr-only">
+      {/* Not an <h1>: the model UI already server-renders a visible <h1> with the name. */}
+      <p className="sr-only">
         {model.name} — AI {typeLabel} Model
-      </h1>
+      </p>
     </>
   );
 }

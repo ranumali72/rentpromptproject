@@ -44,6 +44,35 @@ export function imageUrl(v: unknown): string | undefined {
   return /^https?:\/\//i.test(t) || t.startsWith("/") ? t : undefined;
 }
 
+const MODEL_KIND_LABEL: Record<string, string> = {
+  image: "AI Image Generator",
+  video: "AI Video Generator",
+  audio: "AI Audio Generator",
+  text: "AI Chat Model",
+};
+const ACRONYMS: Record<string, string> = { gpt: "GPT", tts: "TTS", ai: "AI", llm: "LLM", sdxl: "SDXL", hd: "HD" };
+
+/**
+ * Readable model name. Admins enter some names as raw IDs ("seedream-v5-lite-edit",
+ * "flux-2/klein/4b") and others properly ("Ideogram V4.5"); only the raw ones
+ * (no spaces, no capitals) are reworded.
+ */
+export function humanizeModelName(name: string): string {
+  const n = name.trim();
+  if (!n || /\s/.test(n) || /[A-Z]/.test(n)) return n;
+  return n
+    .split(/[-_/]+/)
+    .filter(Boolean)
+    .map((w) => ACRONYMS[w] ?? (/^v\d/.test(w) ? `V${w.slice(1)}` : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+/** "Seedream V5 Lite Edit – AI Image Generator Online | RentPrompts" */
+export function modelPageTitle(name: string, kind: string): string {
+  const label = MODEL_KIND_LABEL[kind] ?? "AI Model";
+  return `${humanizeModelName(name)} – ${label} Online | RentPrompts`;
+}
+
 /** Metadata for a URL that must stay out of the index (404s, utility pages). */
 export const NOINDEX: Pick<Metadata, "robots"> = {
   robots: { index: false, follow: false },
@@ -139,8 +168,17 @@ export function buildDetailMetadata({
   const url = `${SITE_URL}${path}`;
 
   // Omit the key entirely so the layout default applies (was a literal " ").
+  // Model pages (/generate/<kind>/<slug>) carry only a `name`, often a raw ID;
+  // give them a readable, descriptive title unless the CMS set one.
+  const modelKind = /^generate\/(image|video|audio|text)$/.exec(prefix)?.[1];
   const title: string | undefined =
-    data?.meta?.title || data?.title || data?.name || undefined;
+    data?.meta?.title ||
+    (modelKind && typeof data?.name === "string" && data.name.trim()
+      ? modelPageTitle(data.name, modelKind)
+      : undefined) ||
+    data?.title ||
+    data?.name ||
+    undefined;
 
   // Creator-authored rich text — strip markup and cap before it hits meta tags.
   const description =
