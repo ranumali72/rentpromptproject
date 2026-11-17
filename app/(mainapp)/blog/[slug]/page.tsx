@@ -162,7 +162,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return {
       title: "Blog Not Found",
       description: "The requested blog could not be found.",
-      robots: { index: false, follow: false },
+      // No noindex: this is the error path (fetch failed). Missing posts are a
+      // real HTTP 404 from layout.tsx (assertRecordExists).
     };
   }
 }

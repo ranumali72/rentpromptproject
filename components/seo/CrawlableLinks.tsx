@@ -30,7 +30,7 @@ export default function CrawlableLinks({
       <ul>
         {links.map((l) => (
           <li key={l.href}>
-            <a href={l.href}>{l.label}</a>
+            <a href={l.href} tabIndex={-1}>{l.label}</a>
           </li>
         ))}
       </ul>

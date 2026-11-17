@@ -66,7 +66,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return {
       title: 'Bounty Not Found',
       description: 'The requested bounty could not be found.',
-      robots: { index: false, follow: false },
+      // No noindex: this is the error path (fetch failed). Missing bounties are a
+      // real HTTP 404 from layout.tsx (assertRecordExists).
     }
   }
 }
@@ -355,17 +356,11 @@ const Page = async (props: PageProps) => {
             )}
           </div>
 
-              {/* Title */}
-              <h1 className="text-2xl font-bold leading-snug md:text-3xl md:leading-[1.15] md:tracking-tight lg:text-4xl capitalize break-words text-foreground">
-                {bounty.title as string}
-              </h1>
-          <div
-            role="heading"
-            aria-level={1}
-            className="mt-3 text-2xl sm:text-3xl lg:text-[2.125rem] font-bold leading-tight tracking-tight capitalize break-words text-foreground"
-          >
+          {/* Title: the page's only <h1>. Same classes as the former role="heading" div;
+              max-sm keeps its 1.5rem phone size against the global mobile h1 rule. */}
+          <h1 className="mt-3 text-2xl sm:text-3xl lg:text-[2.125rem] font-bold leading-tight tracking-tight capitalize break-words text-foreground max-sm:!text-2xl">
             {bounty.title as string}
-          </div>
+          </h1>
 
           {/* Creator · posted */}
           <div className="mt-4 flex items-center gap-x-2.5 gap-y-1 flex-wrap text-sm text-muted-foreground">

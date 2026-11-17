@@ -94,7 +94,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       return {
         title: "Product Not Found",
         description: "The requested product could not be found.",
-        robots: { index: false, follow: false },
+        // No noindex: null also means "fetch failed". A missing product is a real
+        // HTTP 404 from layout.tsx (assertRecordExists) for crawlers.
         openGraph: {
           title: "Product Not Found",
           description: "The requested product could not be found.",

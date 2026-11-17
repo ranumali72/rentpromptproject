@@ -23,6 +23,10 @@ interface RichTextProps {
   demoteH1?: boolean;
 }
 
+// A demoted author <h1> renders as <h2>; keep the h1 phone size, which globals.css otherwise
+// overrides with the h2 rule (1.5rem !important) at <=768px.
+const DEMOTED_H1_CLASS = "max-[768px]:!text-[1.875rem]";
+
 const RichText: React.FC<RichTextProps> = ({ className, content, demoteH1 = false }) => {
   if (!content || !content.root || !content.root.children) {
     return <div className={className}>No content available</div>;
@@ -305,7 +309,7 @@ case "h6":
   const headingInline = parseInlineStyle(node.style || "");
   const headingText = node.children?.map((c: any) => c.text || "").join("") || "";
   const headingId = headingText.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-  return React.createElement(demoteH1 && HeadingTag === "h1" ? "h2" : HeadingTag, { key: index, id: headingId, style: { ...headingStyles[HeadingTag], ...headingInline, scrollMarginTop: "100px" } }, children);
+  return React.createElement(demoteH1 && HeadingTag === "h1" ? "h2" : HeadingTag, { key: index, id: headingId, ...(demoteH1 && HeadingTag === "h1" ? { className: DEMOTED_H1_CLASS } : {}), style: { ...headingStyles[HeadingTag], ...headingInline, scrollMarginTop: "100px" } }, children);
 
 case "heading":
   // Handle the case where heading type is "heading" with a tag property
@@ -322,7 +326,7 @@ case "heading":
     const headingInline = parseInlineStyle(node.style || "");
     const headingTextFromProp = node.children?.map((c: any) => c.text || "").join("") || "";
     const headingIdFromProp = headingTextFromProp.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + `-${index}`;
-    return React.createElement(demoteH1 && HeadingTagFromProp === "h1" ? "h2" : HeadingTagFromProp, { key: index, id: headingIdFromProp, style: { ...headingStyles[HeadingTagFromProp], ...headingInline, scrollMarginTop: "100px" } }, children);
+    return React.createElement(demoteH1 && HeadingTagFromProp === "h1" ? "h2" : HeadingTagFromProp, { key: index, id: headingIdFromProp, ...(demoteH1 && HeadingTagFromProp === "h1" ? { className: DEMOTED_H1_CLASS } : {}), style: { ...headingStyles[HeadingTagFromProp], ...headingInline, scrollMarginTop: "100px" } }, children);
   }
   return <div key={index}>{children}</div>;
 

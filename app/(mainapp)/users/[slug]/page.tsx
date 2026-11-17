@@ -45,9 +45,10 @@ async function fetchData(url: string, options?: RequestInit) {
 }
 
 const DEFAULT_AVATAR_MARKER = "rentprompts_avatar_fixed";
+// Used for a failed fetch too, so no noindex here: a missing profile is a real HTTP 404
+// from layout.tsx (assertRecordExists) for crawlers.
 const NOT_FOUND: Metadata = {
   title: "Creator not found",
-  robots: { index: false, follow: false },
 };
 
 /**

@@ -58,10 +58,10 @@ test("a record with no description falls back to a title-based sentence", () => 
   assert.match(m.description, /Thing/);
 });
 
-test("missing record: noindex, no canonical, no generic indexable page", () => {
+test("missing or failed record: no canonical, and never noindex (a fetch blip must not de-index a real page)", () => {
   for (const data of [null, undefined, "nope"]) {
     const m = build({ data });
-    assert.deepEqual(m.robots, { index: false, follow: false });
+    assert.equal(m.robots, undefined);
     assert.equal(m.alternates, undefined);
     assert.equal(m.openGraph, undefined);
   }

@@ -22,7 +22,7 @@ function DailyChallengeLoading() {
           </div>
           {/* Not an <h1>: the real page renders the same header as the page's only <h1>. heading-1 +
               the mobile size keep it pixel-identical to an h1. */}
-          <p className="heading-1 mb-4 text-4xl font-black tracking-tight md:text-6xl max-md:!text-[1.875rem]">
+          <p className="heading-1 mb-4 text-4xl font-black tracking-tight md:text-6xl max-[768px]:!text-[1.875rem]">
             Daily <span className="text-secondary-foreground">Image Challenge</span>
           </p>
           <p className="mx-auto max-w-2xl text-lg text-[hsl(var(--muted-foreground))]">

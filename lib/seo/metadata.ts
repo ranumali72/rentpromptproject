@@ -136,14 +136,15 @@ export function buildDetailMetadata({
 
   const prefix = normalizeSegment(type);
 
-  // No record: never emit a canonical (it would bless a made-up URL) or a
-  // generic indexable page.
+  // No record data. Callers pass null both for a missing record AND for a failed
+  // fetch (5xx, timeout), so this must not say "noindex": on a backend blip it
+  // would de-index a real page that still renders (seen on course/workshop pages
+  // whose body is cached). A truly missing record already gets a real HTTP 404
+  // from the route's layout (lib/seo/assertRecordExists.ts) for every logged-out
+  // visitor, crawlers included. So: no canonical (it would bless a made-up URL),
+  // no robots, and the root layout's neutral title/description.
   if (!data || typeof data !== "object") {
-    return {
-      title: "Not found",
-      description: "The page you requested could not be found.",
-      ...NOINDEX,
-    };
+    return {};
   }
 
   // Each content type keeps its cover in a different field; the first real one
