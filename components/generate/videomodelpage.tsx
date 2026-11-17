@@ -36,6 +36,7 @@ import { track } from "@/lib/analytics";
 import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { Textarea } from "@/components/ui/textarea";
 import { useSetCoinBalance } from "@/lib/userStore";
+import { trackActivity } from "@/lib/activity/client";
 import { cn } from "@/lib/utils";
 import { MediaActionsDropdown } from "@/components/ui/MediaActionsDropdown";
 import { useAuthModal } from "@/components/Auth/AuthModal";
@@ -630,6 +631,8 @@ const VideoModelDetails = ({
         const errorData = await response.json();
         const errorText =
           errorData.message || errorData.error || "Generation failed";
+        if (/insufficient/i.test(errorText)) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorText, { duration: 8000 });
         setSpinLoading(false);
         return;
@@ -737,7 +740,7 @@ const VideoModelDetails = ({
     if (!output) return;
     try {
       const isExternal =
-        output.startsWith("http") && !output.includes(window.location.host);
+        output.startsWith("http") && new URL(output).origin !== window.location.origin;
       // Try to get extension from URL or default to mp4
       const urlExt = output.split("?")[0].split(".").pop();
       const format = urlExt && urlExt.length <= 4 ? urlExt : "mp4";
@@ -1751,8 +1754,7 @@ const VideoModelDetails = ({
                                   ?.slice(0, 5) || "mp4";
                               const filename = `video-example-${idx + 1}.${ext}`;
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const href = isExternal
                                 ? `/api/download-proxy?url=${encodeURIComponent(exMediaUrl)}&filename=${filename}`
                                 : exMediaUrl;

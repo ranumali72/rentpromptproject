@@ -1,3 +1,4 @@
+import { SITE_STATS } from "@/lib/siteStats";
 export type Product = {
   slug: string;
   num: string;
@@ -804,7 +805,7 @@ export const SERVICES: Service[] = [
   {
     slug: "talent",
     seoTitle: "Vetted AI Engineers & Builders on Demand",
-    seoDescription: "Hire from our global network of 31,000+ vetted AI developers, researchers, and automation experts. Flexible project-based, part-time, or full-time staffing.",
+    seoDescription: `Hire from our global network of ${SITE_STATS.membersFull} vetted AI developers, researchers, and automation experts. Flexible project-based, part-time, or full-time staffing.`,
     tech: {
       eyebrow: "Fluent in",
       heading: "The tools the bench",
@@ -828,7 +829,7 @@ export const SERVICES: Service[] = [
     name: "Talent on ",
     nameEm: "Demand",
     short:
-      "Hire from a community of 31,000+ vetted AI builders. Full-time, part-time, project-to-project or hourly — flexed to your business needs.",
+      `Hire from a community of ${SITE_STATS.membersFull} vetted AI builders. Full-time, part-time, project-to-project or hourly — flexed to your business needs.`,
     tags: ["Contractual", "Hourly", "Project", "Full-time", "On demand"],
     cta: "View service",
     iconPath: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
@@ -836,9 +837,9 @@ export const SERVICES: Service[] = [
       eyebrow: "Service · Talent on Demand",
       title: "The bench you've been trying to hire, ",
       titleEm: "already assembled.",
-      lede: "A community of 31,000+ vetted AI builders — engineers, creators, researchers and automation specialists. Hire with full flexibility: full-time, part-time, project-to-project or hourly, aligned to your business needs.",
+      lede: `A community of ${SITE_STATS.membersFull} vetted AI builders — engineers, creators, researchers and automation specialists. Hire with full flexibility: full-time, part-time, project-to-project or hourly, aligned to your business needs.`,
       metas: [
-        { num: "", numEm: "31K+", label: "Vetted builders on call" },
+        { num: "", numEm: SITE_STATS.members, label: "Vetted builders on call" },
         { num: "", numEm: "0%", label: "Placement fees" },
         { num: "", numEm: "Post-paid", label: "Pay on delivery" },
       ],

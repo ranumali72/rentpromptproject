@@ -168,23 +168,33 @@ export default function PayoutPage() {
               "Content-Type": "application/json",
             },
             credentials: 'include',
+            // Only the SELECTED method's group is sent: amounts typed on another tab must never ride along (the
+            // server also rejects a request with more than one non-zero amount and clears the other groups).
             body: JSON.stringify({
-              bankDetails: {
-                accountNumber: formData.bankAccount,
-                confirmAccountNumber: formData.confirmBankAccount,
-                ifscCode: formData.ifscCode,
-                withdrawAmountBank: formData.coinsToWithdrawBank,
-              },
-              upiDetails: {
-                upiAddress: formData.upiId,
-                confirmUpiAddress: formData.confirmUpiId,
-                withdrawAmountUpi: formData.coinsToWithdrawUPI,
-              },
-              international:{
-                country : formData.country,
-                internationalDetails : formData.internationalDetails,
-                withdrawAmountInternational: formData.coinsToWithdrawInterNational,
-              },
+              ...(formData.payoutType === "bank"
+                ? {
+                    bankDetails: {
+                      accountNumber: formData.bankAccount,
+                      confirmAccountNumber: formData.confirmBankAccount,
+                      ifscCode: formData.ifscCode,
+                      withdrawAmountBank: formData.coinsToWithdrawBank,
+                    },
+                  }
+                : formData.payoutType === "upi"
+                  ? {
+                      upiDetails: {
+                        upiAddress: formData.upiId,
+                        confirmUpiAddress: formData.confirmUpiId,
+                        withdrawAmountUpi: formData.coinsToWithdrawUPI,
+                      },
+                    }
+                  : {
+                      international: {
+                        country: formData.country,
+                        internationalDetails: formData.internationalDetails,
+                        withdrawAmountInternational: formData.coinsToWithdrawInterNational,
+                      },
+                    }),
               username: formData.userName,
               payoutType: formData.payoutType,
             }),
@@ -661,11 +671,15 @@ function PayoutHistoryTab() {
     );
   }
 
+  // Same precedence as the admin payout table and the server (the method whose details are filled in), so the
+  // amount shown always belongs to the method shown.
   const getAmount = (req: any) => {
-    if (req.bankDetails?.withdrawAmountBank) return req.bankDetails.withdrawAmountBank;
-    if (req.upiDetails?.withdrawAmountUpi) return req.upiDetails.withdrawAmountUpi;
-    if (req.international?.withdrawAmountInternational) return req.international.withdrawAmountInternational;
-    return '---';
+    // Legacy requests carried every tab's fields: when the shown method has no amount, show what completion deducts.
+    const deducted = req.bankDetails?.withdrawAmountBank || req.upiDetails?.withdrawAmountUpi || req.international?.withdrawAmountInternational;
+    if (req.bankDetails?.accountNumber) return req.bankDetails.withdrawAmountBank || deducted || '---';
+    if (req.upiDetails?.upiAddress) return req.upiDetails.withdrawAmountUpi || deducted || '---';
+    if (req.international?.internationalDetails) return req.international.withdrawAmountInternational || deducted || '---';
+    return deducted || '---';
   };
 
   const getMethodType = (req: any) => {
@@ -705,7 +719,9 @@ function PayoutHistoryTab() {
                   <div className="flex flex-col items-end gap-1">
                     <span className={cn(
                       "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize",
-                      req.status === 'completed' || req.status === 'processed' ? "bg-green-500/10 text-green-400 border border-green-500/20" :
+                      req.status === 'completed' ? "bg-green-500/10 text-green-400 border border-green-500/20" :
+                      // 'processed' = picked up / in flight, NOT paid yet: amber, not the green of completed.
+                      req.status === 'processed' ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" :
                       req.status === 'rejected' || req.status === 'denied' ? "bg-red-500/10 text-red-400 border border-red-500/20" :
                       "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20"
                     )}>

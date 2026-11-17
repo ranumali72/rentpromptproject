@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
 import type { ComponentType, ReactNode } from 'react'
-import { ArrowRight, Inbox } from 'lucide-react'
+import { AlertTriangle, ArrowDownToLine, ArrowRight, Inbox } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useUrlParams } from '@/app/hooks/use-analytics'
 
 const CF = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || ''
 
@@ -83,16 +84,19 @@ export interface KpiProps {
   accent?: string // tailwind text colour for the icon, e.g. 'text-indigo-500'
   tint?: string // tailwind bg colour for the chip, e.g. 'bg-indigo-500/10'
   href?: string
+  /** Makes the card a button (e.g. to filter a table on the same page); `actionLabel` is its accessible name. */
+  onClick?: () => void
+  actionLabel?: string
   hint?: string
 }
 
-export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary', tint = 'bg-primary/10', href, hint }: KpiProps) {
+export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary', tint = 'bg-primary/10', href, onClick, actionLabel, hint }: KpiProps) {
   const body = (
     <div
       title={hint}
       className={cn(
         'group relative h-full min-w-0 overflow-hidden rounded-xl border bg-card p-3 shadow-sm transition-all sm:p-4',
-        href && 'hover:border-primary/40 hover:shadow-md',
+        (href || onClick) && 'hover:border-primary/40 hover:shadow-md',
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -105,12 +109,63 @@ export function KpiCard({ title, value, sub, icon: Icon, accent = 'text-primary'
       {sub && <div className="mt-2 truncate text-xs text-muted-foreground" title={typeof sub === 'string' ? sub : undefined}>{sub}</div>}
     </div>
   )
-  return href ? (
-    <Link href={href} className="block h-full">
-      {body}
-    </Link>
-  ) : (
-    body
+  if (href) {
+    return (
+      <Link href={href} className="block h-full">
+        {body}
+      </Link>
+    )
+  }
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-label={actionLabel} className="block h-full w-full rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {body}
+      </button>
+    )
+  }
+  return body
+}
+
+/**
+ * Joules that coin orders put into wallets. Newer backends split `overview.joulesIssued` into `paid` (bought with
+ * money) and `promo` (bonus/coupon Joules); the headline is the paid part. Older backends only send `gmv`, which
+ * includes the bonus, so it is labelled as such rather than passed off as purchases.
+ */
+export function JoulesIssuedKpi({ overview, windowLabel }: { overview: any; windowLabel: string }) {
+  const issued = overview?.joulesIssued
+  const hasSplit = issued && typeof issued.paid === 'number'
+  const coinValue = (n?: number) => (
+    <>
+      <span title={`${fmtFull(n, 2)} J`}>{fmtCompact(n)}</span>
+      <Coin className="h-4 w-4" />
+    </>
+  )
+  if (hasSplit) {
+    const promo = Number(issued.promo) || 0
+    const total = typeof issued.total === 'number' ? issued.total : (Number(issued.paid) || 0) + promo
+    return (
+      <KpiCard
+        title="Joules purchased"
+        value={coinValue(issued.paid)}
+        sub={<span title={`${fmtFull(promo, 2)} J bonus/promo · ${fmtFull(total, 2)} J credited in total`}>+{fmtCompact(promo)} J bonus/promo · {fmtCompact(total)} J total</span>}
+        hint={`${windowLabel}. Joules bought with money in completed coin orders. Bonus and coupon Joules are shown underneath, not included.`}
+        icon={ArrowDownToLine}
+        accent="text-emerald-500"
+        tint="bg-emerald-500/10"
+      />
+    )
+  }
+  const gmv = overview?.gmv ?? overview?.gmv30d
+  return (
+    <KpiCard
+      title="Joules credited (incl. bonus)"
+      value={coinValue(gmv)}
+      sub="Completed coin orders · includes bonus/coupon Joules"
+      hint={`${windowLabel}. Joules credited by completed coin orders, including bonus and coupon Joules. This is not money: see the ₹ cards for what was paid.`}
+      icon={ArrowDownToLine}
+      accent="text-emerald-500"
+      tint="bg-emerald-500/10"
+    />
   )
 }
 
@@ -132,7 +187,7 @@ export function KpiSkeleton({ count = 4 }: { count?: number }) {
 
 export interface PanelProps {
   title: string
-  description?: string
+  description?: ReactNode
   icon?: ComponentType<{ className?: string }>
   iconClass?: string
   action?: { href: string; label?: string }
@@ -188,6 +243,51 @@ export function EmptyState({ text = 'No data for this period', className }: { te
   )
 }
 
+/**
+ * A failed request. Never render a failure as zeros or "no data": that reads as a real (and wrong) number.
+ * `onRetry` adds a retry button (pass the query's `refetch`).
+ */
+export function ErrorState({ text = 'Could not load this data.', onRetry, className }: { text?: string; onRetry?: () => void; className?: string }) {
+  return (
+    <div role="alert" className={cn('flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-destructive', className)}>
+      <AlertTriangle className="h-5 w-5 opacity-70" />
+      <span>{text}</span>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Retry
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Class for a widget whose query is still showing ANOTHER query's data (react-query placeholder after the window /
+ * filter changed): dimmed so a number from the old window is never read as belonging to the new one. Pass
+ * `isStale(query)` — a background refetch of the same data is not stale and must never dim or block clicks.
+ */
+export const dimWhen = (stale: boolean | undefined): string =>
+  stale ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'
+
+/** Minimal shape of a react-query result this module reads (keeps ui.tsx free of a react-query import). */
+export interface QueryState {
+  isPending?: boolean
+  isError?: boolean
+  isPlaceholderData?: boolean
+  isFetching?: boolean
+  refetch?: () => unknown
+}
+
+/**
+ * True only while the widget shows data of a DIFFERENT query key than the one requested (react-query placeholder data).
+ * A background refetch of the same key (refresh, window focus, interval) keeps showing that key's own data: not stale.
+ */
+export const isStale = (q: QueryState | undefined): boolean => Boolean(q?.isPlaceholderData)
+
 // ───────────────────────── Ranked list with proportional bars ─────────────────────────
 
 export interface RankItem {
@@ -209,6 +309,7 @@ export function RankList({
   prefix = '',
   coin = false,
   linkFor,
+  openUser = false,
   max = 5,
   emptyText,
 }: {
@@ -218,6 +319,8 @@ export function RankList({
   prefix?: string
   coin?: boolean
   linkFor?: (item: RankItem) => string | null
+  /** Rows are users (`id` = user id): clicking a name opens that user's activity drawer instead of their public profile. */
+  openUser?: boolean
   max?: number
   emptyText?: string
 }) {
@@ -248,7 +351,9 @@ export function RankList({
               <img src={r.thumbnail} alt="" className="relative h-8 w-8 shrink-0 rounded-md object-cover" />
             )}
             <div className="relative min-w-0 flex-1">
-              {href ? (
+              {openUser && USER_ID_RE.test(String(r.id ?? '')) ? (
+                <OpenUserButton userId={String(r.id)} name={r.name} />
+              ) : href ? (
                 <Link href={href} className="block truncate text-sm font-medium hover:text-primary hover:underline" title={r.name}>
                   {r.name}
                 </Link>
@@ -272,6 +377,23 @@ export function RankList({
         )
       })}
     </ol>
+  )
+}
+
+const USER_ID_RE = /^[a-f0-9]{24}$/
+
+/** A leaderboard name that opens the user drawer (?user=…), which AdminAnalyticsView renders on every section. */
+function OpenUserButton({ userId, name }: { userId: string; name: string }) {
+  const { setParams } = useUrlParams()
+  return (
+    <button
+      type="button"
+      onClick={() => setParams({ user: userId, utab: null })}
+      className="block max-w-full truncate text-left text-sm font-medium hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+      title={`${name} — view activity`}
+    >
+      {name}
+    </button>
   )
 }
 

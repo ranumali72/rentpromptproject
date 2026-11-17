@@ -1,4 +1,5 @@
   import Link from "next/link";
+import { SITE_STATS } from "@/lib/siteStats";
 import { Eyebrow, LongArrowRight } from "../../business/_components/ui";
 
 /** Fresh hero — editorial split, minimal copy, no card grid or typing animation. */
@@ -60,8 +61,8 @@ export default function AboutHero() {
             </p>
             <ul className="space-y-7">
               {[
-                { n: "40K+", label: "Creators & businesses" },
-                { n: "31K+", label: "Community builders" },
+                { n: SITE_STATS.members, label: "Community members" },
+                { n: SITE_STATS.listings, label: "Prompts & apps listed" },
                 { n: "100+", label: "Models, one layer" },
               ].map((s) => (
                 <li key={s.label} className="flex items-baseline gap-5 border-t border-white/[0.06] pt-7 first:border-t-0 first:pt-0">
@@ -77,8 +78,8 @@ export default function AboutHero() {
 
         <div className="biz-rise mt-12 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/[0.08] pt-8 lg:hidden">
           {[
-            { n: "40K+", label: "On platform" },
-            { n: "31K+", label: "Builders" },
+            { n: SITE_STATS.members, label: "Members" },
+            { n: SITE_STATS.listings, label: "Listings" },
             { n: "100+", label: "Models" },
           ].map((s) => (
             <div key={s.label} className="flex items-baseline gap-3">

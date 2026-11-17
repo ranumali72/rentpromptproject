@@ -1,4 +1,5 @@
 "use client";
+import { SITE_STATS } from "@/lib/siteStats";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Swords, Sparkles, Trophy, Crown, TrendingUp, ArrowRight, User, Star, Zap, LayoutGrid, ChevronRight, ChevronLeft, Users, Flame, Loader2, Gamepad2 } from "lucide-react";
@@ -276,7 +277,7 @@ export default function CommunityEngagement() {
                 className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 border border-secondary-foreground/20 text-secondary-foreground text-[10px] md:text-xs font-black uppercase tracking-[0.2em] mb-2 shadow-[0_0_20px_rgba(var(--primary),0.1)]"
             >
                 <span className="w-2 h-2 rounded-full bg-secondary-foreground animate-pulse" />
-                31,000+ Members & Growing
+                {SITE_STATS.membersFull} Members & Growing
             </motion.div>
 
             <motion.h1 

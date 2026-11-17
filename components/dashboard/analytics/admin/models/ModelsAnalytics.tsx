@@ -17,6 +17,8 @@ import { apiErrorMessage, useAdminModels } from './useAdminModels'
 
 const SORT_KEYS: readonly ModelSortKey[] = ['runs', 'charged', 'compute', 'commission', 'users', 'lastRun', 'name']
 const DEFAULT_SORT = '-runs'
+/** Fields newer backends add (not yet in adminTypes): a row that exists only because of provider calls. */
+type ProviderOnly = { providerOnly?: boolean }
 const MODEL_TYPES = ['image', 'video', 'audio', 'text', 'vision'] as const
 
 /** URL keys owned by this view (everything else in the query string belongs to the page). */
@@ -75,6 +77,8 @@ export function ModelsAnalytics() {
   const providers = data?.filters?.providers ?? []
   const types = data?.filters?.types?.length ? data.filters.types : [...MODEL_TYPES]
   const anyFilter = !!search || type !== 'all' || provider !== 'all' || !includeZero
+  // Mirrors the backend's `narrowed`: with a search / type / provider filter the Users figure is a per-model SUM, not distinct.
+  const narrowed = !!search || type !== 'all' || provider !== 'all'
   const dimmed = isPlaceholderData && isFetching
 
   const onSort = (key: ModelSortKey) => setFilter({ [K.sort]: nextSort(sort, key) === DEFAULT_SORT ? null : nextSort(sort, key) })
@@ -91,8 +95,16 @@ export function ModelsAnalytics() {
           <KpiSkeleton count={5} />
         ) : (
           <>
-            <KpiCard title="Runs" value={fmtFull(summary?.runs, 0)} sub={`${fmtFull(summary?.modelsWithRuns, 0)} of ${fmtFull(summary?.totalModels, 0)} models used`} icon={Activity} accent="text-indigo-500" tint="bg-indigo-500/10" />
-            <KpiCard title="Users" value={fmtFull(summary?.uniqueUsers, 0)} sub="Distinct users who ran a model" icon={Users} accent="text-sky-500" tint="bg-sky-500/10" />
+            <KpiCard title="Runs" value={fmtFull(summary?.runs, 0)} sub={`${fmtFull(summary?.modelsWithRuns, 0)} of ${fmtFull(summary?.totalModels, 0)} models used`} hint="Every generation on these models: direct runs AND runs made through AI apps, staff included. The Overview's 'model runs' counts direct generations only and leaves staff out, so it reads lower." icon={Activity} accent="text-indigo-500" tint="bg-indigo-500/10" />
+            <KpiCard
+              title="Users"
+              value={fmtFull(summary?.uniqueUsers, 0)}
+              sub={narrowed ? 'Summed per model (a user of two models counts twice)' : 'Distinct users who ran a model'}
+              hint={narrowed ? 'With a search, type or provider filter this is the sum of each listed model\'s users, so one person who ran two of them counts twice. Clear the filters for the distinct count.' : undefined}
+              icon={Users}
+              accent="text-sky-500"
+              tint="bg-sky-500/10"
+            />
             <KpiCard title="Charged" value={<>{fmtJoules(summary?.chargedJoules)} <Coin className="h-4 w-4" /></>} sub="Deducted from users" hint="What users paid for these runs (user transactions)" icon={Zap} accent="text-amber-500" tint="bg-amber-500/10" />
             <KpiCard title="Compute" value={<>{fmtJoulesOrDash(summary?.computeJoules)} <Coin className="h-4 w-4" /></>} sub={summary?.splitRuns !== undefined && summary.runs > summary.splitRuns ? `split known for ${fmtFull(summary.splitRuns, 0)} of ${fmtFull(summary.runs, 0)} runs` : 'Model cost share'} icon={Cpu} accent="text-purple-500" tint="bg-purple-500/10" />
             <KpiCard title="Commission" value={<>{fmtJoulesOrDash(summary?.commissionJoules)} <Coin className="h-4 w-4" /></>} sub="Platform share" icon={Percent} accent="text-emerald-500" tint="bg-emerald-500/10" />
@@ -250,7 +262,7 @@ export function ModelsAnalytics() {
   )
 }
 
-function ModelRow({ m, tz, onOpen }: { m: AdminModelRow; tz: string; onOpen: () => void }) {
+function ModelRow({ m, tz, onOpen }: { m: AdminModelRow & ProviderOnly; tz: string; onOpen: () => void }) {
   const unused = m.runs === 0
   return (
     <tr
@@ -281,12 +293,18 @@ function ModelRow({ m, tz, onOpen }: { m: AdminModelRow; tz: string; onOpen: () 
             </button>
             <p className="truncate text-[11px] text-muted-foreground">
               {[humanize(m.type), m.provider].filter(Boolean).join(' · ') || '—'}
+              {m.providerOnly ? (
+                <span title="Provider calls in this period but no billed runs, and not an approved model (not approved yet, rejected or deleted). Its calls, failures and cost are in the totals.">
+                  {' · '}provider calls only
+                </span>
+              ) : null}
             </p>
           </div>
         </div>
       </td>
       <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
         <span className={cn('font-medium', !unused && 'text-foreground')}>{fmtFull(m.runs, 0)}</span>
+        {m.providerOnly && m.providerCalls ? <p className="text-[11px] font-normal text-muted-foreground">{fmtFull(m.providerCalls, 0)} provider calls</p> : null}
         {(m.failedRuns || m.freeRuns) ? (
           <p className="text-[11px] font-normal text-muted-foreground">
             {m.failedRuns ? `${fmtFull(m.failedRuns, 0)} failed` : ''}

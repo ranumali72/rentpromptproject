@@ -12,7 +12,18 @@ export default async function AnalyticsViewPage(
 
   if (!user) redirect("/sign-in");
 
-  const range = (searchParams?.range as string) || 'all';
+  const str = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v : undefined);
+  // The overview's "See All" links carry its window (range + zone, and from/to for custom ranges).
+  const range = str(searchParams?.range) || 'all';
 
-  return <AnalyticsDetailView viewId={params.viewId} user={user} initialRange={range} />;
+  return (
+    <AnalyticsDetailView
+      viewId={params.viewId}
+      user={user}
+      initialRange={range}
+      initialTz={str(searchParams?.tz)}
+      initialFrom={str(searchParams?.from)}
+      initialTo={str(searchParams?.to)}
+    />
+  );
 }

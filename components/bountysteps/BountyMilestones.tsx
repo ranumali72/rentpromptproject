@@ -8,6 +8,7 @@ import {
   Clock,
   Info,
   Maximize,
+  Minimize,
   RefreshCw,
   ShieldCheck,
   Undo2,
@@ -86,7 +87,7 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
 
             {/* Bordered card so a long description stays clearly bounded — top padding is tighter to keep "Milestone N" level with the marker outside it. */}
             <div className="min-w-0 flex-1">
-            <div className="rounded-xl border border-border/60 bg-secondary/10 px-3.5 pt-2 pb-3 sm:px-4 sm:pt-2.5 sm:pb-3.5">
+            <div className="pt-0.5">
               <div className="flex items-start justify-between gap-3 mb-1 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap min-w-0">
                   <h3 className={`font-semibold text-foreground ${roomy ? 'text-base' : 'text-sm'}`}>
@@ -167,8 +168,8 @@ function MilestoneTimeline({ rows, roomy = false }: { rows: MilestoneRow[]; room
                   )}
                 </div>
                 <span
-                  className={`flex items-center gap-1.5 font-bold text-foreground tabular-nums flex-shrink-0 rounded-full border border-primary/20 bg-primary/10 ${
-                    roomy ? 'text-base px-3 py-1.5' : 'text-sm px-2.5 py-1'
+                  className={`flex items-center gap-1.5 font-bold text-foreground tabular-nums flex-shrink-0 ${
+                    roomy ? 'text-base' : 'text-sm'
                   }`}
                 >
                   <Image
@@ -240,10 +241,18 @@ export default function BountyMilestones({
   phases,
   estimatedPrice,
   bountyTitle,
+  bare = false,
+  maximized = false,
+  onToggleMaximize,
 }: {
+  /** When the parent owns fullscreen (the bounty panel), the button toggles it instead of opening the dialog. */
+  maximized?: boolean
+  onToggleMaximize?: () => void
   phases: Phase[]
   estimatedPrice?: number
   bountyTitle?: string
+  /** Drop the top divider/padding when the section is the first thing in its container (e.g. its own tab). */
+  bare?: boolean
 }) {
   const [expanded, setExpanded] = useState(false)
 
@@ -279,15 +288,15 @@ export default function BountyMilestones({
 
   return (
     <>
-      <section className="rounded-2xl border border-border bg-card overflow-hidden">
-        {/* Header — tighter padding on narrow screens claims back width for the timeline
-            content itself, which is where the space actually matters. */}
-        <div className="px-0 md:px-5 py-3.5 sm:py-4 border-b border-border bg-secondary/20 flex items-start justify-between gap-3 flex-wrap">
+      {/* Flat section — no outer card; it reads as the next part of the page under the description. */}
+      <section className={bare ? '' : 'border-t border-border pt-6'}>
+        <div className="pb-4 flex items-start justify-between gap-3 flex-wrap">
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            {/* role="heading" rather than <h2>: a global mobile rule forces h2 to 1.5rem !important. */}
+            <div role="heading" aria-level={2} className="text-base font-semibold text-foreground flex items-center gap-2">
               <Wallet className="w-4 h-4 text-primary flex-shrink-0" />
               Payment Milestones
-            </h2>
+            </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               This bounty pays out in {rows.length} stages as work is accepted.
             </p>
@@ -296,21 +305,21 @@ export default function BountyMilestones({
             {summaryPill}
             <button
               type="button"
-              onClick={() => setExpanded(true)}
-              aria-label="View milestones full screen"
-              title="View full screen"
+              onClick={() => (onToggleMaximize ? onToggleMaximize() : setExpanded(true))}
+              aria-label={maximized ? 'Exit full screen' : 'View milestones full screen'}
+              title={maximized ? 'Exit full screen' : 'View full screen'}
               className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
             >
-              <Maximize size={16} />
+              {maximized ? <Minimize size={18} /> : <Maximize size={16} />}
             </button>
           </div>
         </div>
 
-        <div className="px-0 md:px-5 py-3.5 sm:py-4">
+        <div className="py-2">
           <MilestoneTimeline rows={rows} />
         </div>
 
-        <div className="px-0 md:px-5 py-2.5 sm:py-3 border-t border-border bg-secondary/10">
+        <div className="pt-4">
           <EscrowNote />
         </div>
       </section>

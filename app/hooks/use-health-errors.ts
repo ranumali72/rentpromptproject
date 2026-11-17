@@ -55,6 +55,14 @@ export interface ErrorGroupRow {
   regressedAt?: string
   /** Snoozed until this instant. */
   ignoredUntil?: string
+  /** Which system the error comes from. Absent on older backends — fall back to `describeRoute()`. */
+  source?: 'backend-api' | 'frontend-api' | 'frontend-page' | 'browser'
+  sourceLabel?: string
+  /** Route as visitors know it (no internal `/web` prefix). */
+  displayRoute?: string
+  repo?: 'payload-backend' | 'rent-prompts-app'
+  /** Plain-English sentence saying where to start looking. */
+  fixIn?: string
 }
 
 export interface HealthErrorsResponse {

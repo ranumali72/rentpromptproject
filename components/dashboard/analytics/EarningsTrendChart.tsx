@@ -21,14 +21,50 @@ const getDateRangeLabel = (dateRange?: string): string => {
   }
 }
 
+/** First day with tracked analytics data, as a calendar-day key (compared as a string, never as an instant). */
+const TRACKING_START_DAY = '2026-01-17'
+
+/**
+ * Bucket keys from the server are CALENDAR keys in the viewer's zone: 'YYYY-MM-DD' (daily) or 'YYYY-MM' (monthly).
+ * `new Date('2026-10-05')` parses as UTC midnight and shows the previous day west of UTC, so keys are split and
+ * built as local calendar dates instead.
+ */
+export const parseBucketKey = (key: string): { date: Date; monthly: boolean } | null => {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(key || ''))
+  if (!m) return null
+  const y = Number(m[1])
+  const mo = Number(m[2]) - 1
+  const d = m[3] ? Number(m[3]) : 1
+  return { date: new Date(y, mo, d), monthly: !m[3] }
+}
+
+/** True when the bucket lies entirely before tracking started (string compare on the key). */
+export const isPreTrackingKey = (key: string): boolean =>
+  /^\d{4}-\d{2}$/.test(key) ? key < TRACKING_START_DAY.slice(0, 7) : key < TRACKING_START_DAY
+
+const formatBucketLabel = (key: string): string => {
+  const p = parseBucketKey(key)
+  if (!p) return String(key)
+  return p.monthly
+    ? p.date.toLocaleDateString(undefined, { month: 'short', year: 'numeric' })
+    : p.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+const formatBucketTick = (key: string): string => {
+  const p = parseBucketKey(key)
+  if (!p) return String(key)
+  return p.monthly
+    ? p.date.toLocaleDateString(undefined, { month: 'short', year: '2-digit' })
+    : `${p.date.getDate()}/${p.date.getMonth() + 1}`
+}
+
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
-    const date = new Date(label)
-    const isPreTracking = date < new Date('2026-01-17') // Analytics tracking start date
+    const isPreTracking = isPreTrackingKey(String(label))
 
     return (
       <div className="bg-popover border text-popover-foreground shadow-md rounded-lg p-3 text-sm">
-        <p className="font-semibold mb-1">{date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+        <p className="font-semibold mb-1">{formatBucketLabel(String(label))}</p>
         <div className="flex items-center gap-2">
             <span className="text-muted-foreground">Earnings:</span>
             {isPreTracking ? (
@@ -90,9 +126,11 @@ export const EarningsTrendChart = ({ data, isLoading, dateRange }: EarningsTrend
       )
   }
 
+  const monthly = parseBucketKey(data[0]?.date)?.monthly ?? false
+
   return (
     <div className="w-full h-full rounded-xl border bg-card p-6 shadow-sm flex flex-col">
-      <h3 className="text-lg font-semibold mb-6">Daily Earnings - {dateLabel}</h3>
+      <h3 className="text-lg font-semibold mb-6">{monthly ? 'Monthly' : 'Daily'} Earnings - {dateLabel}</h3>
       <div className="flex-1 w-full min-h-[250px]">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -113,10 +151,7 @@ export const EarningsTrendChart = ({ data, isLoading, dateRange }: EarningsTrend
             <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.2} />
             <XAxis 
                 dataKey="date" 
-                tickFormatter={(str) => {
-                    const d = new Date(str);
-                    return `${d.getDate()}/${d.getMonth()+1}`;
-                }}
+                tickFormatter={(str) => formatBucketTick(String(str))}
                 tick={{fontSize: 11, fill: '#6b7280'}}
                 tickLine={false}
                 axisLine={false}

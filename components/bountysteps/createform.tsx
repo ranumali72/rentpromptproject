@@ -29,6 +29,7 @@ import {
 import { isRichTextEmpty } from '@/lib/utils/richText'
 import BountyRichEditor from '@/components/bountysteps/BountyRichEditor'
 import BountyRichText from '@/components/bountysteps/BountyRichText'
+import MilestoneTopUp, { type TopUpResult } from '@/components/bountysteps/MilestoneTopUp'
 import { useAuthModal } from '@/components/Auth/AuthModal'
 import { useJouleTopup } from '@/hooks/useJouleTopup'
 
@@ -921,6 +922,7 @@ export default function CreateBountyForm() {
         // Judge the plan this bounty actually has — its count froze at approval and a
         // later price raise can legitimately outgrow its original tier.
         formData.phases.length,
+        formData.phases.map(p => isPhaseLocked(p)),
       )
       if (amountError) e.phaseAmounts = amountError
     }
@@ -993,6 +995,14 @@ export default function CreateBountyForm() {
         })(),
         tags: formData.tags,
         phases: sanitizePhasesForSubmit(formData.phases),
+      }
+      // Title, description and files are frozen once a bounty is live (the server rejects any change), and
+      // the editors re-serialise the stored text on load, so re-sending them reads as an edit. Send only
+      // what a live bounty can actually change.
+      if (targetId && ['approved', 'expired', 'completed', 'suspended'].includes(formData.status)) {
+        delete (bountyData as any).title
+        delete (bountyData as any).content
+        delete (bountyData as any).product_files
       }
       const url = targetId
         ? `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/bounties/${targetId}?depth=0`
@@ -1452,6 +1462,28 @@ export default function CreateBountyForm() {
                   </TooltipWrapper>
                 </Field>
               </div>
+
+              {/* A funded milestone's amount is frozen, so the price field can't change it — this adds joules to it directly. */}
+              {Boolean(id) && formData.status === 'approved' && (
+                <MilestoneTopUp
+                  bountyId={String(id)}
+                  phases={formData.phases}
+                  withdrawableBalance={withdrawableBalance}
+                  onFunded={(r: TopUpResult) => {
+                    // The server already moved the money and changed the stored amounts — mirror that locally so the form
+                    // (price, milestone card, "can only increase" baseline) matches without a reload.
+                    setInitialPrice(r.totalReward)
+                    setInitialPhases(prev => prev.map((ph, i) => (i === r.phaseNumber - 1 ? { ...ph, amount: r.milestoneAmount } : ph)))
+                    setFormData(p => ({
+                      ...p,
+                      estimatedPrice: String(netToGross(r.totalReward)),
+                      updatedEstimatedPrice: String((Number(p.updatedEstimatedPrice) || 0) + r.added),
+                      phases: p.phases.map((ph, i) => (i === r.phaseNumber - 1 ? { ...ph, amount: r.milestoneAmount } : ph)),
+                    }))
+                    userContext?.refreshUser()
+                  }}
+                />
+              )}
 
               {/* Single-phase bounty: no phase cards are shown below, so Revision Limit
                   (stored on phases[0]) needs its own home here instead. A bounty approved
@@ -2022,18 +2054,25 @@ export default function CreateBountyForm() {
                 Discounted joules can&apos;t fund a bounty — only purchased/withdrawable joules count.
               </p>
 
-              {/* Razorpay charges base + 2% gateway fee (no GST currently) — same formula as
+              {/* Razorpay charges base + 18% GST + 2% gateway fee — same formula as
                   buy-coins-custom.ts, itemized here so the checkout total isn't a surprise. */}
               {(() => {
                 const base = insufficientBalance.shortfall
+                const gst = base * 0.18
                 const fee = base * 0.02
-                const total = base + fee
+                const total = base + gst + fee
                 return (
                   <div className="rounded-xl border border-border divide-y divide-border overflow-hidden mt-4">
                     <div className="flex items-center justify-between px-4 py-3 text-sm">
                       <span className="text-muted-foreground">Amount</span>
                       <span className="tabular-nums text-foreground font-medium">
                         ₹{base.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-3 text-sm">
+                      <span className="text-muted-foreground">GST (18%)</span>
+                      <span className="tabular-nums text-foreground font-medium">
+                        ₹{gst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="flex items-center justify-between px-4 py-3 text-sm">

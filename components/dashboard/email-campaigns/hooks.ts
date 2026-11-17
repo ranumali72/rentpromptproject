@@ -151,9 +151,12 @@ export function useEmailCampaignReport() {
 }
 
 export function useCampaignStats(id: string | undefined, opts: { refetchInterval?: PollInterval } = {}) {
+  // The drawer's daily chart uses the same days as the dashboard (the viewer's zone); the key prefix still matches the
+  // existing stats invalidations.
+  const { tz } = useAnalyticsFilter();
   return useQuery({
-    queryKey: emailCampaignKeys.stats(id ?? ""),
-    queryFn: ({ signal }) => api.fetchCampaignStats(id as string, signal),
+    queryKey: [...emailCampaignKeys.stats(id ?? ""), tz],
+    queryFn: ({ signal }) => api.fetchCampaignStats(id as string, tz, signal),
     enabled: !!id,
     staleTime: 15_000,
     refetchInterval: opts.refetchInterval ?? false,

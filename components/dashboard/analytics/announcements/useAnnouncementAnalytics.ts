@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useWindowParams } from "@/app/hooks/use-analytics";
+import { formatDay, useWindowParams, windowText, type AnalyticsFilter } from "@/app/hooks/use-analytics";
 
 /**
  * GET /api/announcements/analytics (payload-backend
@@ -28,7 +28,11 @@ export type AnnouncementMetrics = {
   couponCopies: number;
   clicks: number;
   uniqueDismissers: number;
+  /** People whose first click / coupon copy was in the range (whenever they were first reached). */
   uniqueClickers: number;
+  /** People first reached in the range, and how many of them clicked: the two sides of `conversionRate` (newer backends). */
+  cohortViewers?: number;
+  cohortClickers?: number;
   ctr: number;
   dismissRate: number;
   conversionRate: number;
@@ -50,9 +54,23 @@ export type AnnouncementTrendPoint = { date: string; impressions: number; unique
 export type AnnouncementReport = {
   range: string;
   /** The window every number covers: inclusive calendar days in `tz` (from null = since the first record). */
-  window: { range?: string; tz?: string; from: string | null; to: string; bucketing?: string };
+  window: {
+    range?: string;
+    tz?: string;
+    from: string | null;
+    to: string;
+    bucketing?: string;
+    /** 'utc-today': the 24h preset covers today's UTC day only (00:00 UTC until now), never yesterday too. */
+    coverage?: string;
+    label?: string;
+    /** A custom range longer than `maxDays` was cut to its last `maxDays` days; `requestedFrom` is what was asked for. */
+    clamped?: boolean;
+    requestedFrom?: string;
+    maxDays?: number;
+  };
   generatedAt: string;
-  totals: AnnouncementMetrics & { announcements: number; live: number };
+  /** `announcements` = with activity in the window; `total` = every announcement listed (newer backends). */
+  totals: AnnouncementMetrics & { announcements: number; total?: number; live: number };
   trend: AnnouncementTrendPoint[];
   announcements: AnnouncementRow[];
 };
@@ -92,6 +110,16 @@ export const STATUS_BADGE: Record<AnnouncementRow["status"], "success" | "proces
   disabled: "warning",
   deleted: "failed",
 };
+
+/**
+ * The window sentence for this report. Announcement counters are daily UTC buckets, so the 24h preset is TODAY's UTC day
+ * (the backend marks it `coverage: 'utc-today'`), and a custom range longer than the report reads is cut to its last days
+ * (`clamped`): both are said here instead of the generic "Last 24 hours" / requested range.
+ */
+export function announcementWindowText(filter: AnalyticsFilter, w: AnnouncementReport["window"] | undefined, opts: { zone?: boolean } = {}): string {
+  const base = w?.coverage === "utc-today" && w.from ? `Today so far (${formatDay(w.from)}, 00:00 UTC until now) · UTC days` : windowText(filter, w, opts);
+  return w?.clamped && w.requestedFrom ? `${base} · cut to the last ${w.maxDays ?? 366} days (from ${formatDay(w.requestedFrom)} was asked)` : base;
+}
 
 export const fmt = (n: number) => (Number.isFinite(n) ? n.toLocaleString() : "0");
 export const fmtPct = (n: number) => `${Number.isFinite(n) ? n.toFixed(1).replace(/\.0$/, "") : 0}%`;

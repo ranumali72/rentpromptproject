@@ -136,7 +136,9 @@ const Footer = () => {
                © {currentYear} CREX RentPrompts Pvt Ltd. All rights reserved.
             </p> */}
           </div>
-          <div className="grid grid-cols-2 justify-items-center sm:grid-cols-3 lg:grid-cols-4 lg:justify-items-start gap-x-8 gap-y-10 w-full lg:col-span-4">
+          {/* justify-items-start on every breakpoint: centring each column by its own width
+              made the left edges zig-zag on mobile (wide "AI Apps & Prompts" vs narrow "Create"). */}
+          <div className="grid grid-cols-2 justify-items-start sm:grid-cols-3 lg:grid-cols-4 gap-x-6 sm:gap-x-8 gap-y-10 w-full lg:col-span-4 pl-2 sm:pl-0">
             <div>
               <p className="font-medium text-secondary-foreground">
                 Create

@@ -1,11 +1,11 @@
 'use client'
-import { MessageSquare } from 'lucide-react'
+import { Cookie, MessageSquare } from 'lucide-react'
 import { useAdminConsentStats } from '@/app/hooks/use-analytics'
 import { SearchAnalyticsTable } from '../../SearchAnalyticsTable'
 import { AnnouncementStatsCard } from '../../announcements/AnnouncementStatsCard'
 import { EmailCampaignStatsCard, EmailAgentStatsCard } from '../../email-campaigns/EmailStatsCards'
 import { ConsentStatsCard } from '../../ConsentStatsCard'
-import { EmptyState, Panel, type AdminTabProps } from '../ui'
+import { dimWhen, EmptyState, ErrorState, isStale, Panel, type AdminTabProps } from '../ui'
 import { dayInTz } from '@/app/hooks/use-analytics'
 
 export function OperationsTab({
@@ -71,7 +71,15 @@ export function OperationsTab({
       <AnnouncementStatsCard />
       <EmailCampaignStatsCard />
       <EmailAgentStatsCard />
-      <ConsentStatsCard stats={consent.data ?? null} isLoading={consent.isPending} />
+      {consent.isError ? (
+        <Panel title="Cookie Consent" description={windowLabel} icon={Cookie}>
+          <ErrorState text="Could not load cookie-consent stats." onRetry={() => consent.refetch()} />
+        </Panel>
+      ) : (
+        <div className={dimWhen(isStale(consent))}>
+          <ConsentStatsCard stats={consent.data ?? null} isLoading={consent.isPending} />
+        </div>
+      )}
     </div>
   )
 }

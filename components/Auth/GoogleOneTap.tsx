@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuthModal } from '@/components/Auth/AuthModal';
 import { useUser } from '@/app/context/UserContext';
 import { usePathname } from 'next/navigation';
+import { activityCheckpoint } from "@/lib/activity/client";
 
 declare global {
   interface Window {
@@ -76,6 +77,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
 
     const handleCredential = async (response: { credential: string }) => {
       try {
+        activityCheckpoint(); // report the page so far under the current identity
         const res = await fetch('/api/auth/one-tap', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -139,7 +141,7 @@ export default function GoogleOneTap({ redirectTo = '/', onSuccess, promptDisabl
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: (response: { credential: string }) => credentialHandlerRef.current?.(response),
-          auto_select: true,
+          auto_select: false,
           cancel_on_tap_outside: false,
         });
       }

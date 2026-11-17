@@ -21,6 +21,8 @@ interface PerformanceItem {
     slug?: string // For clickable links
     value: number // Sales, Runs, or Views
     earnings?: number
+    /** Courses / workshops: card revenue currency (INR, or a workshop's own). Absent = Joules. */
+    earningsCurrency?: string
     views?: number
     price?: number
     thumbnail?: string
@@ -39,7 +41,17 @@ interface AdminStats {
     topRemixes?: PerformanceItem[]
 }
 
-export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
+export const AdminContentPerformance = ({
+    stats,
+    windowLabel,
+    modelsWindowed = false,
+}: {
+    stats?: AdminStats
+    /** Selected window, shown on the Top Models table (its counts' window differs by backend version). */
+    windowLabel?: string
+    /** True when the server's topModels counts runs inside the selected window; false = lifetime usageCount. */
+    modelsWindowed?: boolean
+}) => {
     const [activeTab, setActiveTab] = useState('assets')
     // Carry range/from/to/tz into the 'See Full List' detail views.
     const windowQuery = new URLSearchParams(useWindowParams() as Record<string, string>).toString()
@@ -49,7 +61,9 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
         
         const getMetricLabel = () => {
             if (type === 'assets' || type === 'courses' || type === 'workshops' || type === 'prompts') return 'Sales'
-            if (type === 'apps' || type === 'models') return 'Runs'
+            // Model runs = direct generations PLUS runs through apps that use the model (not the overview's direct-only figure).
+            if (type === 'models') return 'Runs (incl. via apps)'
+            if (type === 'apps') return 'Runs'
             if (type === 'blogs') return 'Views'
             return 'Count'
         }
@@ -87,9 +101,6 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                {type === 'prompts' && (
-                                    <th className="p-4 font-medium text-right">Price</th>
-                                )}
                                 {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                     <th className="p-4 font-medium text-right">
                                         <div className="flex items-center justify-end gap-1">
@@ -108,8 +119,11 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                                         {getMetricLabel()}
                                     </div>
                                 </th>
+                                {type === 'prompts' && (
+                                    <th className="p-4 font-medium text-right">Price</th>
+                                )}
                                 {type !== 'models' && type !== 'blogs' && (
-                                    <th className="p-4 font-medium text-right">Earnings</th>
+                                    <th className="p-4 font-medium text-right">{type === 'courses' || type === 'workshops' ? 'Revenue' : 'Creator earnings'}</th>
                                 )}
                             </tr>
                         </thead>
@@ -146,14 +160,6 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                                             })()}
                                         </div>
                                     </td>
-                                    {type === 'prompts' && (
-                                        <td className="p-4 text-right">
-                                            <div className="flex items-center justify-end gap-1 font-medium">
-                                                {(item.price ?? 0).toLocaleString()}
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                            </div>
-                                        </td>
-                                    )}
                                     {type !== 'models' && type !== 'blogs' && type !== 'prompts' && (
                                         <td className="p-4 text-right text-muted-foreground">
                                             {item.views?.toLocaleString(undefined, { maximumFractionDigits: 1 }) || '-'}
@@ -162,12 +168,28 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                                     <td className="p-4 text-right font-medium">
                                         {item.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                                     </td>
-                                    {type !== 'models' && type !== 'blogs' && (
-                                        <td className="p-4 text-right text-green-600 font-bold">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                    {type === 'prompts' && (
+                                        <td className="p-4 text-right">
+                                            <div className="flex items-center justify-end gap-1 font-medium">
+                                                {(item.price ?? 0).toLocaleString()}
                                                 <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                             </div>
+                                        </td>
+                                    )}
+                                    {type !== 'models' && type !== 'blogs' && (
+                                        <td className="p-4 text-right text-green-600 font-bold">
+                                            {/* Courses / workshops are card revenue in rupees (or a workshop's own currency), never Joules. */}
+                                            {type === 'courses' || type === 'workshops' || item.earningsCurrency ? (
+                                                <div className="flex items-center justify-end gap-1" title={`Card revenue (${item.earningsCurrency || 'INR'})`}>
+                                                    {(item.earningsCurrency || 'INR') === 'INR' ? '₹' : `${item.earningsCurrency} `}
+                                                    {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {(item.earnings || 0).toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            )}
                                         </td>
                                     )}
                                 </tr>
@@ -226,8 +248,14 @@ export const AdminContentPerformance = ({ stats }: { stats?: AdminStats }) => {
                 <TabsContent value="blogs" className="animate-in fade-in-50 mt-0">
                     <PerformanceTable data={stats?.topBlogs || []} type="blogs" />
                 </TabsContent>
-                <TabsContent value="models" className="animate-in fade-in-50 mt-0">
-                    <PerformanceTable data={stats?.topModels || []} type="models" />
+                <TabsContent value="models" className="animate-in fade-in-50 mt-0 space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                        {modelsWindowed
+                            ? `Runs in the selected window${windowLabel ? ` · ${windowLabel}` : ''}`
+                            : 'Lifetime runs (all time, not window-based). "See Full List" shows runs in the selected window.'}
+                    </p>
+                    {/* The server once padded an empty list with a placeholder { id: 'debug' } row: never show it. */}
+                    <PerformanceTable data={(stats?.topModels || []).filter((m) => m?.id !== 'debug')} type="models" />
                 </TabsContent>
                 <TabsContent value="ai-games" className="animate-in fade-in-50 mt-0">
                     <AiGamesAnalytics />

@@ -47,6 +47,7 @@ export const FALLBACK_CATEGORIES: TxnCategoryOption[] = [
   { id: 'referral', label: 'Referral Bonus', group: 'rewards' },
   { id: 'referral_bonus', label: 'Referral Milestone/Extra', group: 'rewards' },
   { id: 'referee_bonus', label: 'Referee Bonus', group: 'rewards' },
+  { id: 'referral_offer_bonus', label: 'Referral Offer Bonus', group: 'rewards' },
   { id: 'welcome_bonus', label: 'Welcome Bonus', group: 'rewards' },
   { id: 'payout', label: 'Payout Request', group: 'payouts' },
   { id: 'admin_correction', label: 'Manual Correction (Admin)', group: 'admin' },

@@ -29,3 +29,17 @@ export const fetchModelBySlug = async (slug: any) => {
   const data = await res.json();
   return data; // contains { data, message, etc. }
 };
+
+/**
+ * Server-component variant: a network error or a non-JSON reply (an edge 502/504 page) comes back as `null`
+ * instead of throwing, so the page renders with no `initialModel` and the client loads the model itself
+ * rather than the whole request ending in a 500. Not for client code, which relies on the throw.
+ */
+export const fetchModelBySlugForPage = async (slug: any) => {
+  try {
+    return await fetchModelBySlug(slug);
+  } catch (err) {
+    console.error("fetchModelBySlug failed during server render:", (err as Error)?.message);
+    return null;
+  }
+};

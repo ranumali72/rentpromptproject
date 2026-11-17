@@ -16,8 +16,9 @@ interface PlayerRow {
   isGuest: boolean
   totalGamesPlayed: number
   totalCoins: number
-  weeklyCoins: number
-  currentStreak: number
+  /** null = not tracked for this player (guests have no weekly figure or streak). */
+  weeklyCoins: number | null
+  currentStreak: number | null
   rank: string
 }
 
@@ -33,8 +34,8 @@ function normalizePlayer(raw: any): PlayerRow {
     isGuest: raw?.isGuest ?? false,
     totalGamesPlayed: toNumber(raw?.totalGamesPlayed || 0),
     totalCoins: toNumber(raw?.totalCoins || 0),
-    weeklyCoins: toNumber(raw?.weeklyCoins || 0),
-    currentStreak: toNumber(raw?.currentStreak || 0),
+    weeklyCoins: raw?.weeklyCoins == null ? null : toNumber(raw.weeklyCoins),
+    currentStreak: raw?.currentStreak == null ? null : toNumber(raw.currentStreak),
     rank: raw?.rank || '—',
   }
 }
@@ -316,7 +317,7 @@ const PlayersTable = ({ rows, isLoading }: { rows: PlayerRow[]; isLoading: boole
               </td>
               <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
               <td className="px-4 py-3 text-center">
-                {row.currentStreak > 0 ? (
+                {(row.currentStreak ?? 0) > 0 ? (
                   <span className="inline-flex items-center gap-1 text-orange-500 font-medium">
                     <Flame className="w-3.5 h-3.5" />
                     {row.currentStreak}d
@@ -324,10 +325,14 @@ const PlayersTable = ({ rows, isLoading }: { rows: PlayerRow[]; isLoading: boole
                 ) : '—'}
               </td>
               <td className="px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1">
-                  {row.weeklyCoins.toLocaleString()}
-                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
-                </div>
+                {row.weeklyCoins == null ? (
+                  <span className="text-muted-foreground" title="Not tracked for guests">—</span>
+                ) : (
+                  <div className="flex items-center justify-center gap-1">
+                    {row.weeklyCoins.toLocaleString()}
+                    <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                  </div>
+                )}
               </td>
               <td className="px-4 py-3 text-center font-bold">
                 <div className="flex items-center justify-center gap-1 text-green-600">

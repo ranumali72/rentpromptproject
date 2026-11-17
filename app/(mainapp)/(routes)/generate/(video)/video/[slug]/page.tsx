@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { fetchModelBySlug } from "@/services/models/modelServices";
+import { fetchModelBySlug, fetchModelBySlugForPage } from "@/services/models/modelServices";
 import { generatePageMetadata } from "@/app/utils/metadataforslug";
 import AudioModelDetails from "@/components/generate/audiomodelpage";
 import VideoModelDetails from "@/components/generate/videomodelpage";
@@ -41,7 +41,7 @@ import { permanentRedirect } from "next/navigation";
 
 export default async function Page(props: Props) {
   const params = await props.params;
-  const data = await fetchModelBySlug(params?.slug);
+  const data = await fetchModelBySlugForPage(params?.slug);
 
   if (data?.needsRedirect && data?.canonicalSlug) {
     permanentRedirect(`/generate/video/${data.canonicalSlug}`);

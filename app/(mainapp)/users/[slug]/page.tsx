@@ -9,6 +9,8 @@ import ProfileInteractiveSection from "./ProfileStats";
 import ProfileCoverBanner from "./ProfileCoverBanner";
 import Link from "next/link";
 import { getProfileImageUrl } from "@/lib/utils";
+import type { Metadata } from "next";
+import { imageUrl } from "@/app/utils/metadataforslug";
 
 interface PageProps {
   params: Promise<{
@@ -40,6 +42,67 @@ async function fetchData(url: string, options?: RequestInit) {
     console.error("Fetch error:", error);
     throw error;
   }
+}
+
+const DEFAULT_AVATAR_MARKER = "rentprompts_avatar_fixed";
+
+/**
+ * Share card for a creator profile: their name as the title and their cover photo (or, failing
+ * that, their own avatar) as the image. Without this every profile shared as the generic root
+ * card titled "One Stop Generative AI Marketplace".
+ *
+ * Same URL + options as the page body's fetch, so Next's request memoisation serves both from
+ * one network call. Email and other private fields are never put into the tags.
+ */
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const { slug } = await props.params;
+  const decodedSlug = decodeURIComponent(slug);
+  let u: any;
+  try {
+    u = await fetchData(
+      `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/users/find-by-name/${decodedSlug}`,
+    );
+  } catch {
+    return { title: "Creator not found" };
+  }
+  if (!u?.id) return { title: "Creator not found" };
+
+  const handle: string = u?.user_name || decodedSlug;
+  const displayName: string = (typeof u?.name === "string" && u.name.trim()) || handle;
+  const title = `${displayName} (@${handle}) on RentPrompts`;
+  const description = `Explore AI apps, prompts, products and blogs by ${displayName} (@${handle}) on RentPrompts.`;
+
+  if (process.env.SERVER_ENV !== "prod") return { title, description };
+
+  const cover = imageUrl(u?.coverImage);
+  const avatar = getProfileImageUrl(u?.profileImage);
+  const ownAvatar = avatar && !avatar.includes(DEFAULT_AVATAR_MARKER) ? imageUrl(avatar) : undefined;
+  const image = cover || ownAvatar;
+  const path = `/users/${encodeURIComponent(handle)}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: `https://rentprompts.com${path}`,
+      siteName: "Rentprompts.com",
+      type: "profile",
+      // No picture of their own → the site's default card. It must be named explicitly: an
+      // openGraph object without `images` replaces the root one and leaves no og:image at all.
+      images: [image || "/opengraph-image.png"],
+    },
+    twitter: {
+      // Only a square avatar uses the small card; a cover photo or the wide default card
+      // (1200×630) uses the large one so it isn't cropped to a square.
+      card: cover || !ownAvatar ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: [image || "/opengraph-image.png"],
+    },
+  };
 }
 
 const page = async (props: PageProps) => {

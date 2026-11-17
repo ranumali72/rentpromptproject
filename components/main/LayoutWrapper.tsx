@@ -73,7 +73,9 @@ export default function LayoutWrapper({
         {/* Main Content — shifts right to clear the fixed sidebar */}
         <div
           className={cn(
-            "flex flex-1 flex-col text-foreground overflow-hidden",
+            // min-w-0: overflow-hidden used to give this flex item an automatic min-width of 0;
+            // overflow-clip (below) doesn't, so it's set explicitly or wide content stretches the column.
+            "flex flex-1 flex-col text-foreground min-w-0",
             // min-h-0 lets this column shrink to the viewport so its child can own
             // the scroll; min-h-[100dvh] would force it past the available height.
             fullViewport
@@ -82,8 +84,11 @@ export default function LayoutWrapper({
               // height (min-h-[56px] sm:min-h-[64px]) instead of the single 4rem
               // each full-viewport page used to hardcode — which was 8px too tall
               // on mobile. Declared once here so the pages don't have to know.
-              ? "min-h-0 pt-14 sm:pt-16"
-              : "min-h-[100dvh]",
+              ? "min-h-0 pt-14 sm:pt-16 overflow-hidden"
+              // overflow-clip, not overflow-hidden: same clipping, but it doesn't turn this
+              // column into a scroll container — which silently disabled position:sticky
+              // for every page inside it (e.g. the bounty detail action panel).
+              : "min-h-[100dvh] overflow-clip",
           )}
         >
           {/* One screen of minimum height keeps the homepage footer (FooterItems, below)

@@ -1,14 +1,20 @@
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import type { Metadata } from "next";
+import { imageUrl } from "@/app/utils/metadataforslug";
+
+const FALLBACK_IMAGE =
+  "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
 
 /**
  * Fetches dynamic SEO metadata for a given slug from Payload CMS.
+ * `defaultImage` is the page's own share image, used when no admin SEO image is set.
  */
 export async function getPageMetadata(
   slug: string,
   defaultTitle?: string,
   defaultDesc?: string,
-  pathname?: string
+  pathname?: string,
+  defaultImage?: string
 ): Promise<Metadata> {
   try {
     const meta = await fetchSeoData(slug);
@@ -19,11 +25,14 @@ export async function getPageMetadata(
       defaultDesc ||
       "Create, Explore and Monetize AI Apps with Rentprompts.";
 
+    // Admin-set SEO image → the page's own image → brand banner. (The old ternary bound the
+    // fallback to the string branch only, so a global-seo doc with metaImage: null — typeof
+    // "object" — emitted og:image with no URL at all.)
     const metaImage =
-      typeof meta?.metaImage === "object"
-        ? meta.metaImage?.url
-        : meta?.metaImage ||
-          "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/Group%2048095914.webp";
+      imageUrl(meta?.metaImage) || imageUrl(defaultImage) || FALLBACK_IMAGE;
+    // Only the brand banner is known to be 1200×630; a wrong size hint makes Facebook/LinkedIn
+    // crop or letterbox a real image.
+    const isFallback = metaImage === FALLBACK_IMAGE;
 
     const keywords = Array.isArray(meta?.metaKeywords)
       ? meta.metaKeywords.join(", ")
@@ -59,8 +68,7 @@ export async function getPageMetadata(
         images: [
           {
             url: metaImage,
-            width: 1200,
-            height: 630,
+            ...(isFallback ? { width: 1200, height: 630 } : {}),
             alt: finalTitle,
           },
         ],

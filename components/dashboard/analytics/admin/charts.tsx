@@ -133,8 +133,13 @@ export function TrendChart({
     to,
   )
   if (data.length === 0) return <EmptyState text="No activity in this period" className="h-[200px]" />
+  // The server flags a first / last bucket the window only partly covers (`partial: true`, e.g. today so far, or the
+  // first and last month of a long range): its total is exact for the part covered but reads low next to whole buckets.
+  const partialDates = new Set(data.filter((p) => p.partial).map((p) => String(p.date)))
+  const unit = granularity === 'month' ? 'month' : 'day'
   return (
-    <div style={{ height }} className={dim ? 'w-full opacity-60 transition-opacity' : 'w-full transition-opacity'}>
+    <div style={{ height: partialDates.size ? height + 18 : height }} className={dim ? 'w-full opacity-60 transition-opacity' : 'w-full transition-opacity'}>
+      <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
           <defs>
@@ -152,7 +157,7 @@ export function TrendChart({
             tickLine={false}
             axisLine={false}
             minTickGap={24}
-            tickFormatter={(v) => tickLabel(v, granularity)}
+            tickFormatter={(v) => `${tickLabel(v, granularity)}${partialDates.has(String(v)) ? '*' : ''}`}
           />
           <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => fmtCompact(v)} allowDecimals={false} />
           <Tooltip
@@ -160,7 +165,7 @@ export function TrendChart({
             content={({ active, payload, label }: any) =>
               active && payload?.length ? (
                 <TooltipBox
-                  title={tickLabel(String(label), granularity)}
+                  title={`${tickLabel(String(label), granularity)}${partialDates.has(String(label)) ? ` · partial ${unit} (so far)` : ''}`}
                   rows={payload.map((p: any) => ({
                     label: p.name,
                     value: fmtFull(p.value, series.find((s) => s.key === p.dataKey)?.digits ?? 0),
@@ -185,6 +190,12 @@ export function TrendChart({
           ))}
         </AreaChart>
       </ResponsiveContainer>
+      </div>
+      {partialDates.size > 0 && (
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          * Partial {unit}: the window covers only part of it, so its total reads low next to whole {unit}s.
+        </p>
+      )}
     </div>
   )
 }
@@ -200,12 +211,15 @@ export interface Slice {
 export function DonutChart({
   data,
   centerValue,
+  centerTitle,
   centerLabel,
   height = 220,
   stacked = false,
 }: {
   data: Slice[]
   centerValue?: string
+  /** Exact value shown on hover of the (compact) centre number. */
+  centerTitle?: string
   centerLabel?: string
   height?: number
   /** Legend below the ring instead of beside it, for narrow panels where beside would truncate the names. */
@@ -243,7 +257,7 @@ export function DonutChart({
         </ResponsiveContainer>
         {(centerValue || centerLabel) && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold tabular-nums">{centerValue}</span>
+            <span className={cn('text-xl font-bold tabular-nums', centerTitle && 'pointer-events-auto cursor-default')} title={centerTitle}>{centerValue}</span>
             <span className="text-[11px] text-muted-foreground">{centerLabel}</span>
           </div>
         )}

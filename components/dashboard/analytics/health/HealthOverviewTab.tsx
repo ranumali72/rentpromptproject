@@ -8,6 +8,7 @@ import { useFilterChangeSkeleton } from '@/app/hooks/use-filter-change-skeleton'
 import { HealthKpiRow } from './HealthKpiRow'
 import { ServiceStatusStrip, DOMAIN_LABELS } from './ServiceStatusStrip'
 import { HealthTrendChart } from './HealthTrendChart'
+import { HealthTimeline } from './HealthTimeline'
 import { DependencyTable } from './DependencyTable'
 import { DependencyPanel } from './DependencyPanel'
 import { EndpointHealthTable } from './EndpointHealthTable'
@@ -90,6 +91,8 @@ export function HealthOverviewTab({ range }: { range: HealthRange }) {
         </div>
         <ServiceStatusStrip endpoints={data?.endpoints ?? []} selectedDomain={selectedDomain} onSelectDomain={handleSelectDomain} />
       </div>
+
+      <HealthTimeline range={range} />
 
       <HealthTrendChart
         data={data?.timeseries}

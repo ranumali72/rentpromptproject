@@ -156,7 +156,7 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
               onClick={onExport}
               disabled={exportDisabled}
               className={btnCls}
-              title="Downloads exactly what's filtered here (up to 50,000 rows). Exports are logged."
+              title="Downloads exactly what's filtered here, newest first (up to 50,000 rows). Exports are logged."
             >
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
               {exporting ? 'Preparing…' : 'Export CSV'}
@@ -207,6 +207,9 @@ export function WalletStatementView({ range, tz }: { range: RangeState; tz: stri
             ) : (
               rangeText
             )}
+          </p>
+          <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">
+            Newest first · the CSV is newest first too · a &ldquo;largest&rdquo; ordering lists only the top 25
           </p>
         </div>
 

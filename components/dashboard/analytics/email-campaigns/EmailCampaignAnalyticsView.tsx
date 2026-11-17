@@ -9,14 +9,34 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEmailCampaignReport } from "@/components/dashboard/email-campaigns/hooks";
 import { errorMessage, type CampaignAnalytics } from "@/components/dashboard/email-campaigns/api";
 import { EmailTrendChart, ExportCsvButton, FunnelStats, InAppLine, NotSentBreakdown, Notice, Panel, ReputationRow } from "@/components/dashboard/email-campaigns/ui";
-import { MANAGE_HREF, campaignsToCsv, formatCompact, reportWindow, type CampaignRowData } from "@/components/dashboard/email-campaigns/lib/display";
+import { MANAGE_HREF, campaignsToCsv, formatCompact, formatExact, reportWindow, type CampaignRowData } from "@/components/dashboard/email-campaigns/lib/display";
+import { csvCell } from "@/lib/csv";
 import { cn } from "@/lib/utils";
 import { EmailCampaignDrawer, EmailCampaignTable } from "./EmailCampaignTable";
 
 /**
- * Admin analytics, Email Campaigns. The window is the page's shared filter (range / from / to); email numbers are
- * bucketed in UTC days, which the window text says. Management (create, launch, settings) stays at /dashboard/email-campaigns.
+ * Admin analytics, Email Campaigns. The window is the page's shared filter (range / from / to / tz); the backend buckets the
+ * daily numbers in calendar days of the viewer's zone and says so in `filters.tz` / `filters.bucketing`, which the chart label
+ * reads. Management (create, launch, settings) stays at /dashboard/email-campaigns.
  */
+
+/** Fields newer backends add to the report (not yet in api.ts): the per-campaign list can be shorter than the totals. */
+type RowsInfo = { rowsTruncated?: boolean; rowsTotal?: number; rowLimit?: number };
+
+/** "(UTC days)" / "(days in Asia/Kolkata)" from the response, never assumed. */
+export function dayBucketLabel(filters: { tz?: string; bucketing?: string } | null | undefined): string {
+  const tz = filters?.tz || "UTC";
+  return filters?.bucketing === "utc-day" || tz === "UTC" ? "UTC days" : `days in ${tz}`;
+}
+
+/** The campaigns CSV; when the list is shorter than the totals, a last line says so (a silent cut reads as complete). */
+export function campaignsCsvWithFooter(data: Pick<CampaignAnalytics, "campaigns" | "totals"> & RowsInfo): string {
+  const csv = campaignsToCsv(data.campaigns);
+  if (!data.rowsTruncated) return csv;
+  const total = data.rowsTotal ?? data.totals.campaigns;
+  const note = `EXPORT INCOMPLETE: ${data.campaigns.length} of ${total} campaigns with activity are listed (the report lists at most ${data.rowLimit ?? data.campaigns.length}, busiest first). Totals on screen cover all ${total}. Pick a shorter range or filter by status for a complete file.`;
+  return `${csv}\r\n${csvCell(note)}\r\n`;
+}
 
 function LoadingState() {
   return (
@@ -52,6 +72,7 @@ function EmptyState() {
 
 function Report({ data, period, onOpen }: { data: CampaignAnalytics; period: string; onOpen: (r: CampaignRowData) => void }) {
   const t = data.totals;
+  const rows = data as CampaignAnalytics & RowsInfo;
   return (
     <div className="space-y-6">
       <FunnelStats
@@ -64,11 +85,17 @@ function Report({ data, period, onOpen }: { data: CampaignAnalytics; period: str
       <ReputationRow counts={t} rates={data.rates} previous={data.previous} />
       <InAppLine created={t.inAppCreated} readRate={data.rates.inAppReadRate} />
 
-      <Panel title="Activity by day" description="Counted on the day each email was sent (UTC).">
+      <Panel title="Activity by day" description={`Counted on the day each email was sent (${dayBucketLabel(data.filters)}).`}>
         <EmailTrendChart trend={data.trend} />
       </Panel>
 
       <Panel title="Campaigns" description={`Results per campaign for ${period}. Click a row for its details.`}>
+        {rows.rowsTruncated ? (
+          <Notice tone="warn">
+            Showing the {formatExact(data.campaigns.length)} busiest of {formatExact(rows.rowsTotal ?? t.campaigns)} campaigns. The totals above cover all of them; the
+            table and the CSV export do not. Pick a shorter range or filter by status to see every campaign.
+          </Notice>
+        ) : null}
         <EmailCampaignTable rows={data.campaigns} totalCampaigns={t.campaigns} onOpen={onOpen} />
       </Panel>
 
@@ -88,8 +115,9 @@ function Report({ data, period, onOpen }: { data: CampaignAnalytics; period: str
           <li className="break-words">Open, click, spam and unsubscribe rates use delivered emails; delivery and bounce rates use sent emails.</li>
           {data.previous ? (
             <li className="break-words">
-              Changes compare with the same number of days just before this period. Older sends have had longer to collect opens and clicks, so the newest days can look
-              slightly lower.
+              Changes compare with the same stretch of time one period earlier: for 7, 30 and 90 days, the same number of calendar days just before, up to the same time
+              of day as now (so today so far is never compared with a whole day); for 24 hours and custom ranges, the equal span just before. Older sends have had longer
+              to collect opens and clicks, so the newest days can look slightly lower.
             </li>
           ) : null}
           <li className="break-words">For every email the platform sends (account emails and per-message status), open System Health, Delivery.</li>
@@ -97,7 +125,8 @@ function Report({ data, period, onOpen }: { data: CampaignAnalytics; period: str
       </details>
       {data.truncated ? (
         <p className="text-xs text-muted-foreground">
-          More than 1,000 campaigns sent in this period: totals cover the newest 1,000. Pick a shorter range for exact numbers.
+          More than 1,000 campaigns could have sent in this period (created before it ended, and still running or finished during it): totals cover the newest 1,000 of
+          them, so older campaigns may be missing. Pick a shorter range for exact numbers.
         </p>
       ) : null}
     </div>
@@ -156,9 +185,9 @@ export function EmailCampaignAnalyticsView() {
   );
 }
 
-/** Toolbar button: the per-campaign table for the selected window, as CSV. */
+/** Toolbar button: the per-campaign table for the selected window, as CSV (with an EXPORT INCOMPLETE line when it is cut). */
 export function EmailCampaignExportButton() {
   const { data } = useEmailCampaignReport();
   const rows = data?.campaigns ?? [];
-  return <ExportCsvButton name="email_campaigns" disabled={!rows.length} csv={() => campaignsToCsv(rows)} />;
+  return <ExportCsvButton name="email_campaigns" disabled={!data || !rows.length} csv={() => (data ? campaignsCsvWithFooter(data) : "")} />;
 }

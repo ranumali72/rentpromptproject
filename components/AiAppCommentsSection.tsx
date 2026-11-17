@@ -206,7 +206,7 @@ const AiAppCommentsSection = ({
   const hasComments = combinedComments.length > 0;
 
   return (
-    <div ref={sectionRef} className="mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
+    <div id="comments" ref={sectionRef} className="scroll-mt-24 mx-4 rounded-xl border-2 border-border bg-card/80 p-4 sm:p-6 shadow-lg md:mx-0 md:border md:border-border/60">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <MessageCircle className="h-6 w-6 text-primary" />

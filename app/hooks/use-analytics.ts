@@ -5,13 +5,18 @@ import axios from 'axios'
 
 const API_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL
 
-export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean }) => {
+export const useAnalyticsStats = (range: string = 'all', options?: { statsOnly?: boolean; enabled?: boolean; tz?: string; from?: string; to?: string }) => {
+  // Creator windows are bucketed in the viewer's zone (UTC on the server when no tz is sent).
+  const tz = options?.tz || browserTz()
+  const custom = range === 'custom' && options?.from && options?.to ? { from: options.from, to: options.to } : {}
   return useQuery({
-    queryKey: ['analytics-stats', range, options?.statsOnly],
+    queryKey: ['analytics-stats', range, tz, custom, options?.statsOnly],
     queryFn: async () => {
       const { data } = await axios.get(`${API_URL}/api/analytics/dashboard`, {
           params: {
               range,
+              tz,
+              ...custom,
               statsOnly: options?.statsOnly
           },
           withCredentials: true
@@ -29,16 +34,30 @@ export const useAnalyticsList = (
   options?: {
     enabled?: boolean,
     mode?: 'admin' | 'creator',
-    range?: string,  // Creator mode only: '7d', '30d', '90d', '365d', 'all'. Admin mode follows the shared filter.
+    range?: string,  // Creator mode only: '7d', '30d', '90d', '365d', 'all', 'custom'. Admin mode follows the shared filter.
     sort?: string    // Sort key (e.g. 'views', 'earnings', 'runs')
+    dir?: 'asc' | 'desc' // Creator mode: sort direction (the server sorts the FULL list, not just loaded rows)
+    search?: string  // Creator mode: title search over the full list, server side
+    tz?: string      // Creator mode: viewer zone (defaults to the browser's)
+    from?: string    // Creator mode, range 'custom' only
+    to?: string
   }
 ) => {
   const filter = useAnalyticsFilter()
   const isAdmin = options?.mode === 'admin'
-  // Admin lists follow the shared filter (range/from/to/tz); creator lists keep their own preset.
-  const windowQ = isAdmin ? windowParams(filter) : { range: options?.range || 'all' }
+  // Admin lists follow the shared filter (range/from/to/tz); creator lists keep their own preset,
+  // always with the viewer's zone so day boundaries match the overview.
+  const creatorRange = options?.range || 'all'
+  const windowQ = isAdmin
+    ? windowParams(filter)
+    : {
+        range: creatorRange,
+        tz: options?.tz || filter.tz,
+        ...(creatorRange === 'custom' && options?.from && options?.to ? { from: options.from, to: options.to } : {}),
+      }
+  const extraQ = isAdmin ? {} : { dir: options?.dir, search: options?.search || undefined }
   return useInfiniteQuery({
-    queryKey: ['analytics-list', type, options?.mode, windowQ, options?.sort], // Include window + sort in cache key
+    queryKey: ['analytics-list', type, options?.mode, windowQ, options?.sort, extraQ], // Include window + sort in cache key
     queryFn: async ({ pageParam }) => {
       const endpoint = isAdmin ? `${API_URL}/api/analytics/admin` : `${API_URL}/api/analytics/dashboard`
       const { data } = await axios.get(endpoint, {
@@ -47,6 +66,7 @@ export const useAnalyticsList = (
             page: pageParam,
             limit,
             ...windowQ,
+            ...extraQ,
             sort: options?.sort // Pass sort to backend
         },
         withCredentials: true
@@ -57,6 +77,9 @@ export const useAnalyticsList = (
     getNextPageParam: (lastPage) => {
       return lastPage.hasNextPage ? lastPage.nextPage : undefined
     },
+    // A new search / sort keeps showing the rows already loaded until the new list arrives (no empty flash). Each list
+    // has its own hook instance, so a placeholder never comes from another tab's list.
+    placeholderData: keepPreviousData,
     retry: false,
     refetchOnWindowFocus: false,
     enabled: options?.enabled !== undefined ? options.enabled : true
@@ -281,6 +304,8 @@ export interface AnalyticsFilter {
   /** Inclusive end day (only when range === 'custom'). */
   to?: string
   tz: string
+  /** Admin: leave staff (role admin) accounts out of the figures. Default false: staff are charged like any user. */
+  excludeStaff?: boolean
 }
 
 /** Normalises raw (URL) values: whitelist the range, validate custom days, clamp to today / 731 days in `tz`. */
@@ -302,8 +327,10 @@ export function resolveFilter(rawRange?: string | null, rawFrom?: string | null,
 }
 
 /** Query params every admin analytics endpoint understands. */
-export const windowParams = (f: AnalyticsFilter): { range: string; tz: string; from?: string; to?: string } =>
-  f.range === 'custom' && f.from && f.to ? { range: 'custom', from: f.from, to: f.to, tz: f.tz } : { range: f.range, tz: f.tz }
+export const windowParams = (f: AnalyticsFilter): { range: string; tz: string; from?: string; to?: string; excludeStaff?: string } => ({
+  ...(f.range === 'custom' && f.from && f.to ? { range: 'custom', from: f.from, to: f.to, tz: f.tz } : { range: f.range, tz: f.tz }),
+  ...(f.excludeStaff ? { excludeStaff: '1' } : {}),
+})
 
 const rangeWord = (range: string): string => {
   if (range === 'all') return 'All time'
@@ -338,7 +365,7 @@ export function windowText(filter: AnalyticsFilter, window?: ServerWindow | null
   const utc = window?.bucketing === 'utc-day'
   const zone = utc ? 'UTC days' : tz
   const z = utc || opts.zone !== false ? ` · ${zone}` : ''
-  if (range === '24h') return utc ? `Last 2 UTC days · ${zone}` : `Last 24 hours${opts.zone === false ? '' : ` · ${tz}`}`
+  if (range === '24h') return utc ? `Today (UTC) · ${zone}` : `Last 24 hours${opts.zone === false ? '' : ` · ${tz}`}`
   if (from && to) {
     // Presets (7d, 30d, ...) end at "now", only a custom range covers whole days up to 24:00.
     const tail = range === 'custom' ? (utc ? '(00:00–24:00 UTC)' : '(00:00–24:00)') : '(today until now)'
@@ -392,10 +419,12 @@ export function useAnalyticsFilter() {
   const rawFrom = params?.get('from') ?? null
   const rawTo = params?.get('to') ?? null
   const rawTz = params?.get('tz') ?? null
-  const filter = useMemo(() => resolveFilter(rawRange, rawFrom, rawTo, rawTz), [rawRange, rawFrom, rawTo, rawTz])
+  const excludeStaff = params?.get('staff') === 'exclude'
+  const filter = useMemo(() => ({ ...resolveFilter(rawRange, rawFrom, rawTo, rawTz), ...(excludeStaff ? { excludeStaff: true } : {}) }), [rawRange, rawFrom, rawTo, rawTz, excludeStaff])
   const setFilter = useCallback(
-    (next: { range?: string; from?: string | null; to?: string | null; tz?: string }) => {
+    (next: { range?: string; from?: string | null; to?: string | null; tz?: string; excludeStaff?: boolean }) => {
       const changes: Record<string, string | null | undefined> = {}
+      if (next.excludeStaff !== undefined) changes.staff = next.excludeStaff ? 'exclude' : null
       if (next.range !== undefined) {
         changes.range = isAnalyticsRange(next.range) ? next.range : DEFAULT_RANGE
         if (next.range !== 'custom') {
@@ -415,8 +444,8 @@ export function useAnalyticsFilter() {
 
 /** Query params for the selected window; a stable object per filter value. */
 export function useWindowParams() {
-  const { range, from, to, tz } = useAnalyticsFilter()
-  return useMemo(() => windowParams({ range, from, to, tz }), [range, from, to, tz])
+  const { range, from, to, tz, excludeStaff } = useAnalyticsFilter()
+  return useMemo(() => windowParams({ range, from, to, tz, excludeStaff }), [range, from, to, tz, excludeStaff])
 }
 
 // ───────────────────────── Admin hooks ─────────────────────────
@@ -519,6 +548,69 @@ export const useAdminCoupons = (limit = 7) => {
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   })
+}
+
+// Partner referral offers: cost (Joules given) vs outcomes (purchases, spending) of the users each offer brought in.
+export const useAdminReferralOffers = () => {
+  const w = useWindowParams()
+  return useQuery({
+    queryKey: ['admin-referral-offers', w],
+    queryFn: async () => {
+      const { data } = await axios.get(`${API_URL}/api/analytics/admin/referral-offers`, {
+        params: w,
+        withCredentials: true,
+      })
+      return data as ReferralOffersReport
+    },
+    retry: false,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
+}
+
+export type ReferralOfferStatus = 'live' | 'scheduled' | 'paused' | 'ended' | 'used_up'
+
+export interface ReferralOfferRow {
+  id: string
+  name: string
+  status: ReferralOfferStatus
+  partner: { id: string | null; name: string; email: string | null; referralCode: string | null }
+  partnerType: string | null
+  startsAt: string | null
+  endsAt: string | null
+  createdAt: string | null
+  rewards: { referee: number; referrer: number }
+  limits: { maxRedemptions: number | null; budgetJoules: number | null; budgetUsedPct: number | null; remaining: number | null }
+  lifetime: { newUsers: number; joulesPaid: number }
+  period: { newUsers: number; refereeJoules: number; partnerJoules: number; totalJoules: number; lastPaidAt: string | null }
+  outcomes: {
+    purchasers: number
+    conversionPct: number
+    orders: number
+    revenueInr: number
+    joulesBought: number
+    spenders: number
+    joulesSpent: number
+    costPerJouleBought: number | null
+  }
+}
+
+export interface ReferralOffersReport {
+  summary: {
+    offers: number
+    liveOffers: number
+    newUsers: number
+    refereeJoules: number
+    partnerJoules: number
+    totalJoules: number
+    purchasers: number
+    conversionPct: number
+    revenueInr: number
+    joulesBought: number
+  }
+  offers: ReferralOfferRow[]
+  generatedAt: string
+  dataNotes: string[]
 }
 
 // Top bounty hunters (date-filtered) from the bounty analytics endpoint.

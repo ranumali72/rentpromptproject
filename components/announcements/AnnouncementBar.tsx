@@ -12,6 +12,8 @@ import { themeFor } from "./theme";
 type Props = {
   bars: Announcement[];
   index: number;
+  /** True while the bar is still stepping through announcements on its own. */
+  autoRotating: boolean;
   onIndexChange: (index: number) => void;
   onDismiss: (announcement: Announcement) => void;
   onTrack: (announcement: Announcement, type: AnnouncementEventType) => void;
@@ -37,12 +39,14 @@ type Props = {
  * line carries the full title + message as a tooltip, and screen readers get the message on
  * small screens from an sr-only copy.
  *
- * One announcement at a time; when several are live, a pager (not an auto-rotating carousel —
- * moving content with no pause control fails WCAG 2.2.2) steps through them, highest priority
- * first. The bar is a labelled landmark; only the pager's slot is a polite live region.
+ * One announcement at a time; when several are live they rotate on their own (see
+ * SiteAnnouncements: ~7.5s each, two passes, then it stops on the first), highest priority first.
+ * Dots + arrows at the left let a visitor jump to any of them at any time. Rotation holds while
+ * the bar is hovered or focused (WCAG 2.2.2). The bar is a labelled landmark; the message slot is
+ * a polite live region only once rotation has stopped.
  */
 export const AnnouncementBar = forwardRef<HTMLElement, Props>(function AnnouncementBar(
-  { bars, index, onIndexChange, onDismiss, onTrack, userName, serverOffsetMs },
+  { bars, index, autoRotating, onIndexChange, onDismiss, onTrack, userName, serverOffsetMs },
   ref,
 ) {
   const current = bars[Math.min(index, bars.length - 1)];
@@ -73,7 +77,8 @@ export const AnnouncementBar = forwardRef<HTMLElement, Props>(function Announcem
           "relative mx-auto flex h-10 w-full max-w-screen-2xl items-center justify-center overflow-hidden sm:h-11",
           // Equal padding on both sides keeps the centred group truly centred; it reserves room
           // for the pager (left) and close button (right).
-          multiple ? "px-10 sm:px-28" : "px-10 sm:px-14",
+          // sm: arrows + "1/3" counter; md and up: arrows + one 24px dot per bar, so reserve only what the count needs.
+          multiple ? (bars.length > 2 ? "px-10 sm:px-28 md:px-40" : "px-10 sm:px-28 md:px-32") : "px-10 sm:px-14",
         )}
       >
         {multiple && (
@@ -86,9 +91,29 @@ export const AnnouncementBar = forwardRef<HTMLElement, Props>(function Announcem
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
             </button>
-            <span className={cn("hidden min-w-[2.25rem] text-center text-xs tabular-nums sm:inline", theme.muted)} aria-hidden>
+            <span className={cn("hidden min-w-[2.25rem] text-center text-xs tabular-nums sm:inline md:hidden", theme.muted)} aria-hidden>
               {index + 1}/{bars.length}
             </span>
+            <div className="hidden items-center md:flex" role="group" aria-label="Choose announcement">
+              {bars.map((b, i) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  className={cn("group inline-flex h-7 w-6 shrink-0 items-center justify-center rounded-full", theme.focus)}
+                  aria-label={`Show announcement ${i + 1} of ${bars.length}`}
+                  aria-current={i === index ? "true" : undefined}
+                  onClick={() => onIndexChange(i)}
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 rounded-full bg-current transition-all duration-300",
+                      i === index ? "w-3 opacity-100" : "w-1.5 opacity-40 group-hover:opacity-70",
+                    )}
+                    aria-hidden
+                  />
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               className={iconButton}
@@ -100,9 +125,16 @@ export const AnnouncementBar = forwardRef<HTMLElement, Props>(function Announcem
           </div>
         )}
 
+        {/* The live region stays mounted (a freshly inserted one is often not announced); only its content is keyed.
+            Silent while it rotates by itself (else every flip is announced); polite once a visitor steps through. */}
         <div
-          className="flex min-w-0 items-center justify-center gap-2.5 text-[13px] font-medium leading-none sm:gap-3 sm:text-sm"
-          {...(multiple ? { "aria-live": "polite" as const, "aria-atomic": true } : {})}
+          className="flex min-w-0 items-center justify-center"
+          {...(multiple ? { "aria-live": autoRotating ? ("off" as const) : ("polite" as const), "aria-atomic": true } : {})}
+        >
+        <div
+          // Keyed per announcement so each change replays the slide-in.
+          key={current.id}
+          className="flex min-w-0 items-center justify-center gap-2.5 text-[13px] font-medium leading-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 sm:gap-3 sm:text-sm"
         >
           {multiple && <span className="sr-only">Announcement {index + 1} of {bars.length}:</span>}
 
@@ -178,6 +210,7 @@ export const AnnouncementBar = forwardRef<HTMLElement, Props>(function Announcem
             onClick={() => onTrack(current, "secondary_click")}
             className={cn("hidden max-w-[12rem] shrink-0 truncate text-[13px] font-medium leading-none lg:inline-block", theme.link, theme.focus)}
           />
+        </div>
         </div>
 
         {current.dismissible && (

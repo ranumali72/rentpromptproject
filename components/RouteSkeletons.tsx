@@ -110,27 +110,31 @@ export function ArticleSkeleton() {
 /** Bounty detail: main brief on the left, reward/status card on the right. */
 export function BountyDetailSkeleton() {
   return (
-    <div className="mx-auto min-h-screen w-full max-w-7xl px-4 pb-4 pt-20 sm:px-6" aria-hidden="true">
-      <div className="flex flex-col gap-6 lg:flex-row">
+    // Mirrors the detail page: breadcrumb, then content column + 330/360px action panel.
+    <div className="mx-auto min-h-screen w-full max-w-[1350px] px-4 pb-4 pt-20 sm:px-6 md:pt-24 lg:px-8" aria-hidden="true">
+      <Bar className="mb-5 h-3 w-48 rounded-full" />
+      <div className="flex flex-col gap-8 lg:flex-row xl:gap-12">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <Bar className="h-3 w-28 rounded-full" />
-          <Bar className="h-10 w-11/12" />
           <div className="flex gap-2">
-            <Bar className="h-7 w-20 rounded-full" />
-            <Bar className="h-7 w-24 rounded-full" />
-            <Bar className="h-7 w-16 rounded-full" />
+            <Bar className="h-6 w-16 rounded-full" />
+            <Bar className="h-6 w-24 rounded-full" />
           </div>
-          <Bar className="mt-2 h-56 w-full rounded-2xl" />
-          {[100, 94, 88, 97, 62].map((w, i) => (
+          <Bar className="h-9 w-11/12" />
+          <Bar className="h-9 w-2/3" />
+          <div className="flex items-center gap-2.5">
+            <Bar className="h-7 w-7 rounded-full" />
+            <Bar className="h-4 w-48" />
+          </div>
+          <Bar className="mt-2 h-16 w-full rounded-none" />
+          <Bar className="mt-4 h-10 w-56" />
+          {[100, 94, 88, 97, 62, 90, 76].map((w, i) => (
             <div key={i} style={{ width: `${w}%` }}>
               <Bar className="h-4 w-full" />
             </div>
           ))}
         </div>
-        <aside className="flex w-full flex-col gap-3 lg:w-[360px]">
-          <Bar className="h-40 w-full rounded-2xl" />
-          <Bar className="h-12 w-full rounded-xl" />
-          <Bar className="h-28 w-full rounded-2xl" />
+        <aside className="w-full lg:w-[330px] xl:w-[360px]">
+          <Bar className="h-[22rem] w-full rounded-2xl" />
         </aside>
       </div>
     </div>

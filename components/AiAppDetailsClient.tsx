@@ -764,7 +764,7 @@ const AiAppDetailsClient = ({
             <div className="space-y-6">
               <div
                 ref={generateSectionRef}
-                className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:border md:border-border/60 md:bg-card md:shadow-xl md:card-border-enhanced"
+                className="rounded-none border-none bg-transparent shadow-none md:rounded-3xl md:bg-card md:shadow-xl"
               >
                 <RentForm
                   rapp={rapp}

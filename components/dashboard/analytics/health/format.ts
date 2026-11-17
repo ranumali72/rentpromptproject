@@ -99,3 +99,18 @@ export function formatLocalDateTime(input: string | number | Date | undefined): 
   if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
+
+/** "21 Oct 2026, 14:05:32" in the viewer's locale — exact time down to the second, with the year, for records an admin may need to quote. */
+export function formatExactDateTime(input: string | number | Date | undefined): string {
+  if (input === undefined) return '—'
+  const d = input instanceof Date ? input : new Date(input)
+  if (Number.isNaN(d.getTime())) return '—'
+  return d.toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  })
+}

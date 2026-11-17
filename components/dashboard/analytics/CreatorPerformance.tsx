@@ -22,16 +22,32 @@ interface PerformanceItem {
     earnings: number
     salesCount: number
     views?: number
-    conversionRate?: number
-    price?: number // Added
+    uniqueViewers?: number
+    uniqueBuyers?: number
+    /** Unique buyers (apps: unique runners) ÷ unique viewers, capped at 100; null without viewers. */
+    conversionRate?: number | null
+    /** The rate counts known buyers only (some sales have no recorded buyer): show it as a minimum. */
+    conversionIsMinimum?: boolean
+    runsPerViewer?: number | null
+    /** Apps: runs by the creator themselves in the period (not part of Runs). */
+    ownRuns?: number
+    price?: number | null
+    createdAt?: string | null
+    unlisted?: boolean // earned in the window but no longer approved / listed
+    private?: boolean  // private app
+    deleted?: boolean  // earned in the window, item since deleted
     type: string
     slug?: string
     thumbnail?: string | null
+    /** Battle rows: the generation's LIFETIME battle / win / remix counters (not windowed). */
     battleMetrics?: {
         battles: number
         wins: number
         remixes: number
+        lifetime?: boolean
     }
+    /** Credits whose buyer is unknown (legacy): unique buyers is a lower bound, so conversion is "—". */
+    unknownBuyerCredits?: number
 }
 
 interface CreatorStats {
@@ -40,6 +56,10 @@ interface CreatorStats {
     assetPerformance: PerformanceItem[]
     blogPerformance: PerformanceItem[]
     battlePerformance: PerformanceItem[]
+    /** Full row count per table (the overview response carries only the top rows). */
+    totals?: Partial<Record<'prompt' | 'asset' | 'app' | 'blog' | 'battle', number>>
+    /** AI game Joules actually credited (ledger, all time), per game and Say-What-You-See difficulty. */
+    gameEarnings?: { game: string; difficulty: string | null; amount: number; count: number }[]
 }
 
 interface CountDetail {
@@ -70,6 +90,9 @@ interface CreatorGameStats {
     bestScoreEasy: number
     bestScoreMedium: number
     bestScoreHard: number
+    earningsEasy?: number
+    earningsMedium?: number
+    earningsHard?: number
     dailyChallengePlays?: number
     dailyChallengeBestScore?: number
     currentStreak: number
@@ -78,12 +101,73 @@ interface CreatorGameStats {
     lastPlayedAt: string | null
 }
 
-export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stats?: CreatorStats, inventory?: InventoryCounts, isLoading: boolean, user?: any }) => {
+/** Conversion cell text: "—" when there were no viewers to convert. */
+/** "≥ x%" when the rate is a floor (some sales have no recorded buyer, so there may be more distinct buyers). */
+export const formatConversion = (rate?: number | null, isMinimum?: boolean) => (rate == null ? '—' : `${isMinimum ? '≥ ' : ''}${rate}%`)
+
+export const CONVERSION_HELP = 'Unique buyers ÷ unique viewers in the selected period (apps: unique runners ÷ unique viewers). Your own views are excluded. Capped at 100%. "—" means no views were recorded. "≥" means some older sales have no recorded buyer, so the real rate is at least this.'
+
+export type ContentSortKey = 'earnings' | 'views' | 'uniqueViewers' | 'salesCount' | 'conversionRate' | 'createdAt' | 'price'
+export type ContentColKey = 'views' | 'uniqueViewers' | 'runs' | 'sales' | 'conversion' | 'price' | 'earnings' | 'created'
+interface ContentCol { key: ContentColKey; label: string; sort?: ContentSortKey; title?: string }
+
+/**
+ * Column order for the content lists: Views first, then the activity (runs / sales) and the rate it produces, then
+ * money, then the created date. Shared by the screen and the CSV so both always say the same thing.
+ */
+export function contentColumns(type: string): ContentCol[] {
+    const views: ContentCol = { key: 'views', label: 'Views', sort: 'views', title: 'Page views in the period (one per visitor per day; your own views excluded)' }
+    const created: ContentCol = { key: 'created', label: 'Created', sort: 'createdAt', title: 'When you created it' }
+    const earnings: ContentCol = { key: 'earnings', label: 'Earnings', sort: 'earnings', title: 'Joules credited to you in the period' }
+    const conversion: ContentCol = { key: 'conversion', label: 'Conversion %', sort: 'conversionRate' }
+    if (type === 'blog') return [views, { key: 'uniqueViewers', label: 'Unique viewers', sort: 'uniqueViewers' }, created]
+    if (type === 'app') return [views, { key: 'runs', label: 'Runs', sort: 'salesCount', title: 'Runs by other users in the period, free runs included (your own test runs are not counted)' }, conversion, { key: 'price', label: 'App fee', sort: 'price', title: 'Your fee per run (current price)' }, earnings, created]
+    if (type === 'prompt') return [views, { key: 'sales', label: 'Sales', sort: 'salesCount', title: 'Paid purchases in the period (Joule and card)' }, conversion, { key: 'price', label: 'Price', sort: 'price', title: 'Current prompt price' }, earnings, created]
+    return [views, { key: 'sales', label: 'Sales', sort: 'salesCount', title: 'Paid purchases in the period (Joule and card)' }, conversion, earnings, created]
+}
+
+const coinImg = (cls = 'w-3.5 h-3.5') => <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className={cls} alt="J" />
+
+const fmtCreated = (v: unknown) => {
+    if (!v) return '—'
+    const d = new Date(String(v))
+    return isNaN(d.getTime()) ? '—' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+export function renderContentCell(key: ContentColKey, item: any) {
+    switch (key) {
+        case 'views': return <span className="text-muted-foreground font-mono text-xs">{(item.views || 0).toLocaleString()}</span>
+        case 'uniqueViewers': return <span className="text-muted-foreground font-mono text-xs">{(item.uniqueViewers || 0).toLocaleString()}</span>
+        case 'runs':
+        case 'sales': return <span className="font-mono text-sm">{(item.salesCount || 0).toLocaleString()}</span>
+        case 'conversion': return <span className="text-muted-foreground font-mono text-xs">{formatConversion(item.conversionRate, item.conversionIsMinimum)}</span>
+        case 'price': return item.price == null ? <span className="text-muted-foreground">—</span> : <div className="flex items-center justify-end gap-1 text-muted-foreground font-mono text-xs">{item.price}{coinImg('w-3 h-3')}</div>
+        case 'earnings': return <div className="flex items-center justify-end gap-1 font-medium text-green-600 dark:text-green-400">{(item.earnings || 0).toLocaleString()}{coinImg()}</div>
+        case 'created': return <span className="text-muted-foreground text-xs whitespace-nowrap" suppressHydrationWarning>{fmtCreated(item.createdAt)}</span>
+    }
+}
+
+/** Small status tags for rows that are not live listings. */
+export const ItemFlags = ({ item }: { item: { unlisted?: boolean; private?: boolean; deleted?: boolean } }) => (
+    <>
+        {item.deleted ? (
+            <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-red-500/10 text-red-500">Deleted</span>
+        ) : item.unlisted ? (
+            <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/10 text-amber-600" title="Earned in this period but no longer approved or listed">Unlisted</span>
+        ) : null}
+        {item.private && <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium bg-slate-500/10 text-slate-500">Private</span>}
+    </>
+)
+
+export const CreatorPerformance = ({ stats, inventory, isLoading, user, dateRange = 'all', tz }: { stats?: CreatorStats, inventory?: InventoryCounts, isLoading: boolean, user?: any, dateRange?: string, tz?: string }) => {
     const [activeTab, setActiveTab] = useState('apps')
+    // "See All" pages show the SAME window (range + zone) as this overview.
+    const windowQuery = `?${new URLSearchParams({ range: dateRange, ...(tz ? { tz } : {}) }).toString()}`
     const [gameStats, setGameStats] = useState<CreatorGameStats | null>(null)
     const [gameStatsLoading, setGameStatsLoading] = useState(false)
     const [pdStats, setPdStats] = useState<{ unlockedLevel: number; totalCoins: number } | null>(null)
-    const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}`
+    // AI Games has no windowed list: its "See Full List" opens the (all-time) transaction history, labelled as such.
+    const activeTabHref = activeTab === 'ai-games' ? '/dashboard/analytics/view/my-transactions' : `/dashboard/analytics/view/my-${activeTab}${windowQuery}`
 
     useEffect(() => {
         let cancelled = false
@@ -179,8 +263,9 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
     // InventoryCard component is now imported from @/components/ui/dashboard/InventoryCard
 
     const PerformanceTable = ({ data, type }: { data: PerformanceItem[], type: 'app' | 'prompt' | 'asset' | 'blog' | 'battle' }) => {
-        // TEMPORARY: Use dummy data if no real data
         const displayData = data || [];
+        // The server sends only the top rows; `totals` says how many the full list has.
+        const totalRows = stats?.totals?.[type] ?? displayData.length
         
         return (
         <div className="rounded-xl border overflow-hidden px-3 md:px-0">
@@ -195,34 +280,30 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                         <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
                                 <th className="p-4 font-medium">Name</th>
-                                {type !== 'battle' && type !== 'prompt' && (
-                                    <th className="p-4 font-medium text-right">
-                                        <div className="flex items-center justify-end gap-1">
-                                            Views
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
-                                                    <TooltipContent>Views recorded since Jan 17, 2026</TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                        </div>
-                                    </th>
-                                )}
-                                {type === 'prompt' && (
-                                     <th className="p-4 font-medium text-right">Price</th>
-                                )}
-                                {type === 'battle' && (
+                                {type === 'battle' ? (
                                     <>
-                                        <th className="p-4 font-medium text-right">Battles</th>
-                                        <th className="p-4 font-medium text-right">Wins</th>
-                                        <th className="p-4 font-medium text-right">Remixes</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Battles (lifetime)</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Wins (lifetime)</th>
+                                        <th className="p-4 font-medium text-right" title="Lifetime count, not limited to the selected period">Remixes (lifetime)</th>
+                                        <th className="p-4 font-medium text-right">Earnings</th>
                                     </>
+                                ) : (
+                                    contentColumns(type).map((c) => (
+                                        <th key={c.key} className="p-4 font-medium text-right" title={c.title}>
+                                            <div className="flex items-center justify-end gap-1">
+                                                {c.label}
+                                                {c.key === 'conversion' && (
+                                                    <TooltipProvider>
+                                                        <Tooltip>
+                                                            <TooltipTrigger><Info className="w-3 h-3 text-muted-foreground" /></TooltipTrigger>
+                                                            <TooltipContent className="max-w-xs">{CONVERSION_HELP}</TooltipContent>
+                                                        </Tooltip>
+                                                    </TooltipProvider>
+                                                )}
+                                            </div>
+                                        </th>
+                                    ))
                                 )}
-                                {type !== 'blog' && type !== 'battle' && <th className="p-4 font-medium text-right">{type === 'battle' ? 'Wins' : type === 'prompt' ? 'Sales' : 'Conv.'}</th>}
-                                
-                                {type !== 'blog' && type !== 'battle' && type !== 'prompt' && <th className="p-4 font-medium text-right">{type === 'app' ? 'Runs' : 'Sales'}</th>}
-                                
-                                {type !== 'blog' && <th className="p-4 font-medium text-right">Earnings</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -245,56 +326,27 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                                 </>
                                             )}
                                             <span className="truncate text-sm min-w-0" title={item.title}>{item.title}</span>
+                                            <ItemFlags item={item} />
                                         </div>
                                     </td>
-                                    {type !== 'battle' && type !== 'prompt' && (
-                                        <td className="p-4 text-right text-muted-foreground">
-                                            {item.views?.toLocaleString() || '-'}
-                                        </td>
-                                    )}
-                                    {type === 'prompt' && (
-                                        <td className="p-4 text-right text-emerald-500 font-medium">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {item.price || 0}
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3 h-3" alt="c" />
-                                            </div>
-                                        </td>
-                                    )}
-                                    {type === 'battle' && (
+                                    {type === 'battle' ? (
                                         <>
-                                            <td className="p-4 text-right text-muted-foreground">
-                                                {item.battleMetrics?.battles || 0}
-                                            </td>
-                                            <td className="p-4 text-right text-emerald-600 font-medium">
-                                                {item.battleMetrics?.wins || 0}
-                                            </td>
-                                            <td className="p-4 text-right text-indigo-500 font-medium">
-                                                {item.battleMetrics?.remixes || 0}
+                                            <td className="p-4 text-right text-muted-foreground">{item.battleMetrics?.battles || 0}</td>
+                                            <td className="p-4 text-right text-emerald-600 font-medium">{item.battleMetrics?.wins || 0}</td>
+                                            <td className="p-4 text-right text-indigo-500 font-medium">{item.battleMetrics?.remixes || 0}</td>
+                                            <td className="p-4 text-right text-green-600 font-bold">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {item.earnings.toLocaleString()}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
                                             </td>
                                         </>
-                                    )}
-                                    {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
-                                        <td className="p-4 text-right text-muted-foreground">
-                                            {item.conversionRate}%
-                                        </td>
-                                    )}
-                                    {type === 'prompt' && (
-                                        <td className="p-4 text-right font-medium">
-                                            {item.salesCount}
-                                        </td>
-                                    )}
-                                    {type !== 'blog' && type !== 'battle' && type !== 'prompt' && (
-                                        <td className="p-4 text-right font-medium">
-                                            {item.salesCount}
-                                        </td>
-                                    )}
-                                    {type !== 'blog' && (
-                                        <td className="p-4 text-right text-green-600 font-bold">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {item.earnings.toLocaleString()}
-                                                <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
-                                            </div>
-                                        </td>
+                                    ) : (
+                                        contentColumns(type).map((c) => (
+                                            <td key={c.key} className="p-4 text-right" title={c.key === 'conversion' && type === 'app' && item.runsPerViewer != null ? `${item.runsPerViewer} runs per unique viewer` : c.key === 'runs' && item.ownRuns ? `Plus ${item.ownRuns} run(s) by you, not counted` : undefined}>
+                                                {renderContentCell(c.key, item)}
+                                            </td>
+                                        ))
                                     )}
                                 </tr>
                             ))}
@@ -302,10 +354,10 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     </table>
                 </div>
             )}
-             {displayData && displayData.length > 5 && (
+             {totalRows > 5 && (
                 <div className="bg-muted/30 p-2 text-center border-t">
                     <Link 
-                        href={`/dashboard/analytics/view/my-${type}s`} 
+                        href={`/dashboard/analytics/view/my-${type}s${windowQuery}`} 
                         className="text-xs font-medium text-primary hover:underline flex items-center justify-center gap-1"
                     >
                         See All {type === 'app' ? 'Apps' : type === 'prompt' ? 'Prompts' : type === 'asset' ? 'Assets' : 'Items'} <ArrowRight className="w-3 h-3" />
@@ -317,21 +369,30 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
     }
 
     const AiGamesSummaryTable = () => {
+        // EARNED comes from the ledger (Joules that actually reached your wallet), never from the game counters: the
+        // counters can drift from the wallet, and "One Image Challenge" used to be a leftover (total − SWYS tiers).
+        const ledger = stats?.gameEarnings
+        const ledgerSum = (game: string, difficulty?: string) =>
+            (ledger || []).filter((g) => g.game === game && (difficulty === undefined || g.difficulty === difficulty)).reduce((n, g) => n + (g.amount || 0), 0)
+        const earnedFor = (game: string, difficulty: string | undefined, counter: number) => (ledger ? ledgerSum(game, difficulty) : counter)
+
         const levels = [
-            { label: 'Easy', plays: gameStats?.easyGamesPlayed || 0, winning: gameStats?.bestScoreEasy || 0, earned: gameStats?.earningsEasy || 0 },
-            { label: 'Medium', plays: gameStats?.mediumGamesPlayed || 0, winning: gameStats?.bestScoreMedium || 0, earned: gameStats?.earningsMedium || 0 },
-            { label: 'Hard', plays: gameStats?.hardGamesPlayed || 0, winning: gameStats?.bestScoreHard || 0, earned: gameStats?.earningsHard || 0 },
-        ].filter((level) => level.plays > 0)
+            { key: 'easy', label: 'Easy', plays: gameStats?.easyGamesPlayed || 0, winning: gameStats?.bestScoreEasy || 0, earned: earnedFor('say-what-you-see', 'easy', gameStats?.earningsEasy || 0) },
+            { key: 'medium', label: 'Medium', plays: gameStats?.mediumGamesPlayed || 0, winning: gameStats?.bestScoreMedium || 0, earned: earnedFor('say-what-you-see', 'medium', gameStats?.earningsMedium || 0) },
+            { key: 'hard', label: 'Hard', plays: gameStats?.hardGamesPlayed || 0, winning: gameStats?.bestScoreHard || 0, earned: earnedFor('say-what-you-see', 'hard', gameStats?.earningsHard || 0) },
+        ].filter((level) => level.plays > 0 || level.earned > 0)
 
         // Prompt Debugger has no difficulty tiers — one row for it, showing
         // the level currently reached and total earned from it.
-        const hasPdPlay = Boolean(pdStats && (pdStats.unlockedLevel > 1 || pdStats.totalCoins > 0))
-        const overallEarning = (gameStats?.totalCoins || 0) + (pdStats?.totalCoins || 0)
-        
-        // One Image Challenge Earnings are implicitly the remainder of totalCoins after subtracting SWYS tiers
-        const swysTotalEarned = (gameStats?.earningsEasy || 0) + (gameStats?.earningsMedium || 0) + (gameStats?.earningsHard || 0)
-        const dailyChallengeEarned = (gameStats?.totalCoins || 0) - swysTotalEarned
-        const hasDailyChallengePlay = dailyChallengeEarned > 0
+        const pdEarned = earnedFor('prompt-debugger', undefined, pdStats?.totalCoins || 0)
+        const hasPdPlay = Boolean((pdStats && pdStats.unlockedLevel > 1) || pdEarned > 0)
+
+        const swysTotalEarned = levels.reduce((n, l) => n + l.earned, 0)
+        const dailyChallengeEarned = ledger ? ledgerSum('daily-challenge') : Math.max(0, (gameStats?.totalCoins || 0) - swysTotalEarned)
+        const hasDailyChallengePlay = dailyChallengeEarned > 0 || (gameStats?.dailyChallengePlays || 0) > 0
+        // Ledger total = every game reward credit (a reward the rows above cannot place is still in the total).
+        const overallEarning = ledger ? ledger.reduce((n, g) => n + (g.amount || 0), 0) : (gameStats?.totalCoins || 0) + (pdStats?.totalCoins || 0)
+        const unplaced = ledger ? Math.max(0, overallEarning - swysTotalEarned - pdEarned - dailyChallengeEarned) : 0
 
         return (
             <div className="space-y-5">
@@ -350,6 +411,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                         </div>
                     ) : (
                         <div className="overflow-x-auto scrollbar-hide">
+                            <p className="px-4 pt-3 text-xs text-muted-foreground">All-time totals (not limited to the selected period).</p>
                             <table className="w-full text-sm text-left align-middle">
                                 <thead className="text-xs uppercase text-muted-foreground">
                                     <tr>
@@ -362,7 +424,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                 </thead>
                                 <tbody>
                                     {levels.map((level) => (
-                                        <tr key={level.label} className="transition-colors">
+                                        <tr key={level.key} className="transition-colors">
                                             <td className="p-4 font-medium">Say What You See</td>
                                             <td className="p-4">{level.label}</td>
                                             <td className="p-4 text-right font-medium">{level.plays}</td>
@@ -378,12 +440,12 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                     {hasPdPlay && (
                                         <tr className="transition-colors">
                                             <td className="p-4 font-medium">Prompt Debugger</td>
-                                            <td className="p-4">Level {pdStats!.unlockedLevel}</td>
+                                            <td className="p-4">{pdStats ? `Level ${pdStats.unlockedLevel}` : '—'}</td>
                                             <td className="p-4 text-right font-medium">—</td>
                                             <td className="p-4 text-right font-medium">—</td>
                                             <td className="p-4 text-right font-medium">
                                                 <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
-                                                    {pdStats!.totalCoins.toLocaleString()}
+                                                    {pdEarned.toLocaleString()}
                                                     <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                                 </div>
                                             </td>
@@ -398,6 +460,20 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                                             <td className="p-4 text-right font-medium">
                                                 <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
                                                     {dailyChallengeEarned.toLocaleString()}
+                                                    <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {unplaced > 0 && (
+                                        <tr className="transition-colors">
+                                            <td className="p-4 font-medium">Other game rewards</td>
+                                            <td className="p-4 text-muted-foreground">—</td>
+                                            <td className="p-4 text-right font-medium">—</td>
+                                            <td className="p-4 text-right font-medium">—</td>
+                                            <td className="p-4 text-right font-medium" title="Game rewards whose game could not be identified (older rewards)">
+                                                <div className="flex items-center justify-end gap-1 text-green-600 font-bold">
+                                                    {unplaced.toLocaleString()}
                                                     <img src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`} className="w-3.5 h-3.5" alt="J" />
                                                 </div>
                                             </td>
@@ -477,7 +553,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                     <h2 className="text-lg font-semibold tracking-tight">Performance Analytics</h2>
                      <Link href={activeTabHref}>
                         <div className="text-xs text-muted-foreground h-7 hover:text-primary flex items-center cursor-pointer">
-                            See Full List <ArrowRight className="w-3 h-3 ml-1" />
+                            {activeTab === 'ai-games' ? 'See Full History (all time)' : 'See Full List'} <ArrowRight className="w-3 h-3 ml-1" />
                         </div>
                     </Link>
                 </div>
@@ -511,7 +587,7 @@ export const CreatorPerformance = ({ stats, inventory, isLoading, user }: { stat
                         <AiGamesSummaryTable />
                     </TabsContent>
                     <TabsContent value="bounties" className="animate-in fade-in-50">
-                        <BountyPerformanceTable userId={user?.id} />
+                        <BountyPerformanceTable userId={user?.id} dateRange={dateRange} tz={tz} />
                     </TabsContent>
                 </Tabs>
             </div>

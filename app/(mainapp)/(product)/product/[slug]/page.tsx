@@ -9,20 +9,7 @@ import { jsonLdHtml } from "@/app/utils/jsonLd";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
-const CARD_IMAGES: Record<string, string> = {
-  "model-apis": "https://assets.rentprompts.com/model-apis-af241b45fab0.webp",
-  "infrastructure": "https://assets.rentprompts.com/infrastructure-6448cdf538a7.webp",
-  "hiringant": "https://assets.rentprompts.com/hiringant-195aa573a5fc.webp",
-  "edge-ai-box": "https://assets.rentprompts.com/edge-ai-box-457f38cdc9e2.webp",
-  "core-ml": "https://assets.rentprompts.com/core-ml-eeec30e8a085.webp",
-  "content": "https://assets.rentprompts.com/content-ad97dcd9c133.webp",
-  "channel-agents": "https://assets.rentprompts.com/channel-agents-cf52f56d901b.webp",
-  "automations": "https://assets.rentprompts.com/automations-83e6f930da02.webp",
-  "ai-studio": "https://assets.rentprompts.com/ai-studio-3399b6e0d534.webp",
-  "agentic-ai": "https://assets.rentprompts.com/agentic-ai-4d196a33d928.webp",
-  "prepowl": "https://assets.rentprompts.com/prepowl-image-fe1e3a70aff0.webp",
-  "talent": "https://assets.rentprompts.com/talent-186fe0278166.webp",
-};
+import { CARD_IMAGES } from "@/app/utils/cardImages";
 
 import ProductDetailsClient from "@/components/ProductDetailsClient";
 import EbookProductDetailsClient from "@/components/EbookProductDetailsClient";
@@ -128,9 +115,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
 
     const overrideImage = CARD_IMAGES[product.slug];
+    // /productbyslug flattens each image to `{ id, url, sizes }` (getProductBySlug.ts),
+    // so the cover lives at images[0].url. Reading images[0].image.url (the raw Payload
+    // shape) always missed, and every product without an admin-set meta.image was
+    // shared with the placeholder logo. The raw shape is kept as a last resort.
     const firstImage =
       overrideImage ||
       product?.meta?.image?.url ||
+      product?.images?.[0]?.url ||
       product?.images?.[0]?.image?.url ||
       fallbackImage;
 
@@ -170,8 +162,9 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
         images: validUrls.map((url) => ({
           url: url.startsWith("/") ? `${baseUrl}${url}` : url,
           alt: `${product?.name || "Product"} image`,
-          width: 1200,
-          height: 630,
+          // Only the placeholder is known to be 1200×630; seller covers are often square,
+          // and a wrong size hint makes Facebook/LinkedIn crop or letterbox the preview.
+          ...(url === fallbackImage ? { width: 1200, height: 630 } : {}),
         })),
       },
 

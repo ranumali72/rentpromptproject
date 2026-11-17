@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useIsFetching, useQueryClient, type Query } from '@tanstack/react-query'
-import { Activity, ArrowRight, Boxes, LayoutDashboard, Loader2, ReceiptText, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
+import { Activity, AlertTriangle, ArrowRight, Boxes, LayoutDashboard, Loader2, Radio, ReceiptText, RefreshCw, Settings2, Swords, TrendingUp, Users, Wallet } from 'lucide-react'
 import { requestAdminStatsRefresh, tzAbbr, useAdminStats, useAnalyticsFilter, useUrlParams, windowParams, windowText } from '@/app/hooks/use-analytics'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { NotifyUserModal } from './NotifyUserModal'
@@ -16,11 +16,15 @@ import { OperationsTab } from './admin/tabs/OperationsTab'
 import { OverviewTab } from './admin/tabs/OverviewTab'
 import { RevenueTab } from './admin/tabs/RevenueTab'
 import { TransactionsTab, TX_URL_KEYS } from './admin/tabs/TransactionsTab'
+import { USERS_URL_KEYS } from './admin/users/usersTable'
+import { UserDrawer } from './admin/users/UserDrawer'
+import { LiveFeed } from './admin/live/LiveFeed'
 import { ApprovalsBadge } from './wallet/approvalsWaiting'
 import { WalletTab } from './wallet/WalletTab'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'live', label: 'Live', icon: Radio },
   { id: 'revenue', label: 'Revenue', icon: TrendingUp },
   { id: 'transactions', label: 'Transactions', icon: ReceiptText },
   { id: 'growth', label: 'Users & growth', icon: Users },
@@ -74,7 +78,15 @@ export const AdminAnalyticsView = () => {
     if (!isSection(next)) return
     setSection(next)
     // The transactions filters live in the URL too; leaving that section drops them.
-    setParams({ section: next, ...(next === 'transactions' ? {} : Object.fromEntries(TX_URL_KEYS.map((k) => [k, null]))) })
+    // The same goes for the all-users table and its drawer (user, utab, u*), which belong to Users & growth.
+    setParams({
+      section: next,
+      ...(next === 'transactions' ? {} : Object.fromEntries(TX_URL_KEYS.map((k) => [k, null]))),
+      ...(next === 'growth' ? {} : Object.fromEntries(USERS_URL_KEYS.map((k) => [k, null]))),
+      // The user drawer can be opened from any section's leaderboards; it closes when the section changes.
+      user: null,
+      utab: null,
+    })
   }
 
   // "View all analytics" / "Notify User" render into the portal tab row of the page that hosts this view
@@ -96,13 +108,28 @@ export const AdminAnalyticsView = () => {
   const panelLabel = windowText({ range, from, to, tz }, stats?.window, { zone: false })
   const query = useMemo(() => new URLSearchParams(windowParams({ range, from, to, tz })).toString(), [range, from, to, tz])
 
-  if (error) {
-    return (
-      <div className="rounded-xl bg-red-50 p-8 text-center text-red-500 dark:bg-red-900/20">
-        Access Denied or Server Error. You must be an admin to view this.
-      </div>
-    )
-  }
+  // A failed stats request no longer replaces the whole page: the header (date picker, Refresh) stays so another
+  // window can be picked or the request retried, and sections that do not read the stats (Live, Transactions,
+  // Wallet) keep working. Stats-backed sections show the error instead of zeros.
+  const statsFailed = Boolean(error) && !stats
+  const errorStatus = (error as { response?: { status?: number } } | null)?.response?.status
+  const statsErrorText =
+    errorStatus === 401 || errorStatus === 403
+      ? 'Access denied. You must be signed in as an admin to view these analytics.'
+      : `Could not load admin analytics for this window${errorStatus ? ` (server error ${errorStatus})` : ''}. Try Refresh or pick another range.`
+  const statsError = (
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-8 text-center text-sm text-destructive">
+      <AlertTriangle className="h-5 w-5" />
+      <p>{statsErrorText}</p>
+      <button
+        type="button"
+        onClick={refreshAll}
+        className="inline-flex h-8 items-center gap-2 rounded-lg border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+      >
+        <RefreshCw className="h-3.5 w-3.5" /> Retry
+      </button>
+    </div>
+  )
 
   const portalActions = (
     <>
@@ -151,6 +178,12 @@ export const AdminAnalyticsView = () => {
         </div>
       </div>
       {actionsSlot ? createPortal(portalActions, actionsSlot) : null}
+      {error && stats && (
+        <p role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          The last reload failed; the figures below are from the previous successful load. Try Refresh again.
+        </p>
+      )}
 
       {/* Section navigation */}
       <Tabs value={section} onValueChange={changeSection} className="w-full">
@@ -174,37 +207,47 @@ export const AdminAnalyticsView = () => {
         <div className={isPlaceholderData ? 'pointer-events-none opacity-60 transition-opacity' : 'transition-opacity'}>
           {/* Inactive tabs are unmounted, so each section only fetches its own extra data when opened. */}
           <TabsContent value="overview" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <OverviewTab {...common} />
+            {statsFailed ? statsError : <OverviewTab {...common} />}
+          </TabsContent>
+          <TabsContent value="live" className="mt-5 outline-none animate-in fade-in-50 duration-300">
+            <LiveFeed tz={tz} />
           </TabsContent>
           <TabsContent value="revenue" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <RevenueTab {...common} />
+            {statsFailed ? statsError : <RevenueTab {...common} />}
           </TabsContent>
           <TabsContent value="transactions" className="mt-5 min-w-0 outline-none animate-in fade-in-50 duration-300">
             <TransactionsTab {...common} />
           </TabsContent>
           <TabsContent value="growth" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <GrowthTab {...common} />
+            {statsFailed ? statsError : <GrowthTab {...common} />}
           </TabsContent>
           <TabsContent value="content" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <ContentTab {...common} />
+            {statsFailed ? statsError : <ContentTab {...common} />}
           </TabsContent>
           <TabsContent value="community" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <CommunityTab {...common} />
+            {statsFailed ? statsError : <CommunityTab {...common} />}
           </TabsContent>
           <TabsContent value="operations" className="mt-5 outline-none animate-in fade-in-50 duration-300">
-            <OperationsTab
-              {...common}
-              onReply={(item) => {
-                setSelectedContact(item)
-                setReplyOpen(true)
-              }}
-            />
+            {statsFailed ? (
+              statsError
+            ) : (
+              <OperationsTab
+                {...common}
+                onReply={(item) => {
+                  setSelectedContact(item)
+                  setReplyOpen(true)
+                }}
+              />
+            )}
           </TabsContent>
           <TabsContent value="wallet" className="mt-5 min-w-0 outline-none animate-in fade-in-50 duration-300">
             <WalletTab />
           </TabsContent>
         </div>
       </Tabs>
+
+      {/* One drawer for the whole view: opened from the Users table and from every user leaderboard (?user=…). */}
+      <UserDrawer />
 
       <NotifyUserModal
         isOpen={replyOpen}

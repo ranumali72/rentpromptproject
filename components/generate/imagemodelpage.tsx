@@ -45,6 +45,7 @@ import ModelApiDropdown from "@/components/ui/ModelApiDropdown";
 import ModelShareButton from "@/components/ui/ModelShareButton";
 import ModelPageSkeleton from "@/components/ui/ModelPageSkeleton";
 import ModelNotFound from "@/components/generate/ModelNotFound";
+import { trackActivity } from "@/lib/activity/client";
 
 const ReactMarkdown = dynamic(
   () =>
@@ -683,6 +684,8 @@ const ImageModelDetails = ({
       );
       if (!response.ok) {
         const errorData = await response.json();
+        if (/insufficient/i.test(errorData.message ?? "")) trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
+        else trackActivity("engage.error_shown", { code: response.status === 429 ? "rate_limited" : "generation_failed" });
         toast.error(errorData.message || "Generation failed");
         setSpinLoading(false);
         return;
@@ -875,9 +878,11 @@ const ImageModelDetails = ({
       return;
     }
     try {
+      // Compare real origins: a substring match treats e.g. media.rentprompts.com
+      // as same-site, but the `download` attribute is ignored cross-origin.
       const isExternal =
         activeOutput.startsWith("http") &&
-        !activeOutput.includes(window.location.host);
+        new URL(activeOutput).origin !== window.location.origin;
       const format = modelSettings?.output_format || "png";
       const filename = `image-output.${format}`;
       const fetchUrl = isExternal
@@ -899,8 +904,7 @@ const ImageModelDetails = ({
   const handleShareImage = async () => {
     try {
       const isExternal =
-        activeOutput.startsWith("http") &&
-        !activeOutput.includes(window.location.host);
+        activeOutput.startsWith("http") && new URL(activeOutput).origin !== window.location.origin;
       const proxyUrl = isExternal
         ? `/api/download-proxy?url=${encodeURIComponent(activeOutput)}`
         : activeOutput;
@@ -1882,8 +1886,7 @@ const ImageModelDetails = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               const isExternal =
-                                exMediaUrl.startsWith("http") &&
-                                !exMediaUrl.includes(window.location.host);
+                                exMediaUrl.startsWith("http") && new URL(exMediaUrl).origin !== window.location.origin;
                               const ext =
                                 exMediaUrl
                                   .split("?")[0]

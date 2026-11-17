@@ -550,6 +550,7 @@ function PricingTicketCard({
                 )}
               </div>
 
+
               {/* JOULES COUNT (Now below) */}
               <div style={{
                 display:"flex",
@@ -833,6 +834,7 @@ const PricingPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+
 
   // States for dynamic compare table integration
   const [starterIdx, setStarterIdx] = useState<number>(-1);

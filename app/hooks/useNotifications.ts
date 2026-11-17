@@ -11,6 +11,10 @@ export interface Notification {
   read: boolean;
   sender: any;
   createdAt: string;
+  /** Latest people in a grouped notification, newest first: { id, userName, avatar }. */
+  actors?: { id?: string; userName?: string; avatar?: string }[];
+  /** Thumbnail of the item the notification is about. */
+  image?: string;
 }
 
 // This hook is mounted twice for a logged-in visitor (the app-wide
@@ -88,6 +92,7 @@ export const useNotifications = (externalUserId?: string | null) => {
 
 
   const markAsRead = async (id: string) => {
+    if (!id) return;
     try {
       setNotifications((prev) =>
         prev.map((n) => {
@@ -134,10 +139,24 @@ export const useNotifications = (externalUserId?: string | null) => {
       // console.log("📡 Subscribing to:", channelName);
 
       const onNotification = (data: any) => {
-        // console.log("📨 Notification received:", data);
-        setNotifications((prev) => [data, ...prev]);
-        setCount((prev) => prev + 1);
-        setUnreadCount((prev) => prev + 1);
+        // Pushed events carried only `notificationId` (older backends still do), so the list's
+        // `id` key and mark-as-read were undefined for anything that arrived live.
+        const incoming: Notification = {
+          ...data,
+          id: String(data?.id ?? data?.notificationId ?? ""),
+          read: false,
+        };
+        // Grouped notifications ("@a, @b and 5 others liked…") are updated in place on the
+        // server: replace the existing row and move it to the top instead of duplicating it.
+        setNotifications((prev) => [
+          incoming,
+          ...prev.filter((n) => !incoming.id || n.id !== incoming.id),
+        ]);
+        // An in-place update of an already-unread group is not a new unread notification.
+        if (!data?.isUpdate) {
+          setCount((prev) => prev + 1);
+          setUnreadCount((prev) => prev + 1);
+        }
       };
 
       getPusherClient()

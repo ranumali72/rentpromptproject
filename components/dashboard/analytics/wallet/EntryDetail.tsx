@@ -99,9 +99,9 @@ export function EntryDetail({ entry, tz, onClose }: { entry: EntryDto | null; tz
                 <Field label="Entry id" mono>
                   <span className="break-all">{entry.id}</span>
                 </Field>
-                {entry.actorIp && (
-                  <Field label="Caused from address" mono>
-                    <span className="break-all">{entry.actorIp}</span>
+                {entry.actorIpHash && (
+                  <Field label="Network (hashed address)" mono>
+                    <span className="break-all" title="The same value means the same network address; the address itself is never shown.">{entry.actorIpHash}</span>
                   </Field>
                 )}
                 {entry.metadata && Object.keys(entry.metadata).length > 0 && (

@@ -35,6 +35,7 @@ import { pollPrediction } from "@/lib/modelRun/pollPrediction";
 import { MessageList } from "@/components/generate/MessageList";
 import { Message } from "@/components/generate/MultiGenChatbot";
 import { useMediaUploadState } from "@/hooks/useMediaUploadState";
+import { trackActivity } from "@/lib/activity/client";
 
 const ImageWithAspectRatio = dynamic(
   () => import("@/components/ImageWithAspectRatio"),
@@ -303,8 +304,10 @@ const TestRunPanel: React.FC<Props> = ({
     const lower = msg.toLowerCase();
 
     // ── Balance / auth ──────────────────────────────────────────────────────
-    if (lower.includes("insufficient") || lower.includes("balance"))
+    if (lower.includes("insufficient") || lower.includes("balance")) {
+      trackActivity("engage.paywall_shown", { reason: "insufficient_balance" });
       return "Insufficient balance. Please top up to continue.";
+    }
 
     // ── Try to parse JSON (Zod validation arrays, backend error objects) ────
     let parsed: any = null;

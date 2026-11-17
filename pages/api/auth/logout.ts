@@ -1,6 +1,7 @@
 
 import type { NextApiRequest, NextApiResponse } from "next";
 import { withPagesObservability } from "@/lib/observability/withObservability";
+import { buildForwardHeaders } from "@/lib/activityForward";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 
@@ -11,11 +12,16 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
   try {
 
+    // The browser's cookie never reaches the backend from here, so forward the session as a JWT header:
+    // otherwise the backend sees no user to sign out (and cannot record the sign-out).
+    const token = req.cookies["payload-token"];
     const response = await fetch(`${PAYLOAD_URL}/api/users/logout?depth=0`, {
       method: "POST",
       credentials: 'include',
       headers: {
           "Content-Type": "application/json",
+          ...(token ? { Authorization: `JWT ${token}` } : {}),
+          ...buildForwardHeaders(req, "form", { internal: true }),
         },
     });
 

@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { OAuth2Client } from 'google-auth-library';
 import { withPagesObservability } from '@/lib/observability/withObservability';
+import { buildForwardHeaders } from '@/lib/activityForward';
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL!;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
@@ -128,6 +129,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
           // defaults (coinBalance:0, role:'user', isVerified:false), which
           // would drop the 10-coin welcome bonus for every OAuth signup.
           'x-internal-secret': process.env.INTERNAL_API_SECRET || '',
+          ...buildForwardHeaders(req, 'one_tap'),
         },
         body: JSON.stringify({
           email,
@@ -175,7 +177,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     // relationship (purchases, rapps, followers, media …) one level deep was pure cost.
     const loginRes = await fetch(`${PAYLOAD_URL}/api/users/login?depth=0`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...buildForwardHeaders(req, 'one_tap', { internal: true }) },
       body: JSON.stringify({ email, password: oauthPassword }),
     });
     loginResult = await loginRes.json();

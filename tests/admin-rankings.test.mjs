@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  RANK_CATEGORIES, RANK_CONFIG, formatCell, formatKpi, humanizeCategory, isRankCategory, rankingParams, sortableKeys, validRankSort,
+  RANK_CATEGORIES, RANK_CONFIG, formatCell, formatKpi, humanizeCategory, moneyCurrency, isRankCategory, rankingParams, sortableKeys, validRankSort,
 } from "../components/dashboard/analytics/admin/rankings/rankingConfig.ts";
 
 // The server allow-list (payload-backend admin/rankings.ts SORT_KEYS): every sortable column must be a key the API accepts.
@@ -12,14 +12,14 @@ const SERVER_SORT_KEYS = {
   creators: ["total", "name", "count", "avg", "first", "last"],
   community_earners: ["total", "name", "count", "avg", "first", "last"],
   referrers: ["total", "name", "count", "avg", "first", "last"],
-  apps: ["runs", "name", "users", "charged", "earnings", "commission", "views"],
-  assets: ["sales", "name", "users", "value", "paid", "views", "price"],
-  prompts: ["sales", "name", "users", "value", "paid", "views", "price"],
-  courses: ["sales", "name", "users", "card", "joule", "cardRevenue", "paid", "views", "price"],
-  workshops: ["sales", "name", "users", "cardRevenue", "views"],
-  blogs: ["views", "name", "users"],
-  battles: ["wins", "name", "battles", "earnings"],
-  remixes: ["remixes", "name", "likes", "earnings"],
+  apps: ["runs", "name", "users", "charged", "compute", "earnings", "commission", "views", "price", "created"],
+  assets: ["sales", "name", "users", "value", "paid", "views", "price", "created"],
+  prompts: ["sales", "name", "users", "value", "paid", "views", "price", "created"],
+  courses: ["sales", "name", "users", "card", "joule", "cardRevenue", "paid", "views", "price", "created"],
+  workshops: ["sales", "name", "users", "cardRevenue", "views", "created"],
+  blogs: ["views", "name", "users", "created"],
+  battles: ["wins", "name", "battles", "earnings", "created"],
+  remixes: ["remixes", "name", "likes", "earnings", "created"],
   search: ["searches", "name", "users", "last"],
 };
 
@@ -80,10 +80,20 @@ describe("formatCell / formatKpi", () => {
     assert.equal(formatCell("int", 0), "0");
     assert.equal(formatCell("joules", 1234.56), "1,235");
     assert.equal(formatCell("joules", 12.345), "12.35");
-    assert.equal(formatCell("money", 90), "90");
-    assert.equal(formatCell("money", 90.5), "90.50");
+    // Money always carries its currency: INR unless the row is tagged otherwise.
+    assert.equal(formatCell("money", 90), "₹90");
+    assert.equal(formatCell("money", 90.5), "₹90.50");
+    assert.equal(formatCell("money", 90, "UTC", "USD"), "$90");
+    assert.equal(formatCell("money", 90, "UTC", "MIXED"), "90 (mixed currencies)");
     assert.match(formatCell("date", "2026-05-04T10:00:00Z", "UTC"), /4 May 2026/);
     assert.equal(formatKpi("int", 1500), "1,500");
+  });
+  it("reads the currency tag of a money value", () => {
+    assert.equal(moneyCurrency({ amount: 1 }, "amount"), "INR");
+    assert.equal(moneyCurrency({ currency: "usd" }, "amount"), "USD");
+    assert.equal(moneyCurrency({ cardRevenueCurrency: "EUR", currency: "INR" }, "cardRevenue"), "EUR");
+    assert.equal(moneyCurrency({ currency: ["INR", "USD"] }, "amount"), "MIXED");
+    assert.equal(moneyCurrency(null), "INR");
   });
   it("humanizes categories", () => {
     assert.equal(humanizeCategory("ai_generation"), "Ai generation");

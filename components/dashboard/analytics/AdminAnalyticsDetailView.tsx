@@ -25,22 +25,23 @@ import {
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from 'sonner'
-import { dayInTz, fetchAllPages, useAnalyticsFilter, useAnalyticsList, useWindowParams, windowText } from '@/app/hooks/use-analytics'
+import { dateTimeInTz, dayInTz, fetchAllPages, useAnalyticsFilter, useAnalyticsList, useWindowParams, windowText } from '@/app/hooks/use-analytics'
 import { downloadCsv, toCsv } from '@/lib/csv'
 import { DateRangeControl } from './admin/DateRangeControl'
 import { AdminOrdersTable } from './AdminOrdersTable'
 import { AdminPayoutsTable } from './AdminPayoutsTable'
 import TopHeader from "@/components/ui/topheader"
 import { ExportAnalyticsButton } from './ExportAnalyticsButton'
-import { ExportOrdersButton } from './ExportOrdersButton'
 import { NotifyUserModal } from './NotifyUserModal'
 import { AdminReferralTable } from './AdminReferralTable'
 import { ModelsAnalytics } from './admin/models/ModelsAnalytics'
 import { RankingTable } from './admin/rankings/RankingTable'
 import { EXPORT_SLOT_ID } from './admin/tableParts'
+import { ErrorState } from './admin/ui'
 import { AnnouncementAnalyticsView, AnnouncementExportButton } from './announcements/AnnouncementAnalyticsView'
 import { EmailCampaignAnalyticsView, EmailCampaignExportButton } from './email-campaigns/EmailCampaignAnalyticsView'
 import { EmailAgentAnalyticsView, EmailAgentExportButton } from './email-agent/EmailAgentAnalyticsView'
+import { ReferralOfferAnalyticsView, ReferralOfferExportButton } from './referral-offers/ReferralOfferAnalyticsView'
 import { Flame, UserRound } from 'lucide-react'
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL || 'http://localhost:3001'
@@ -64,8 +65,9 @@ function normalizeGamePlayer(raw: any, isGuest: boolean) {
     isGuest,
     totalGamesPlayed: toNum(raw?.totalGamesPlayed ?? raw?.playsUsed ?? 0),
     totalCoins: toNum(raw?.totalJoulsEarned ?? raw?.joulsEarned ?? raw?.totalCoins ?? 0),
-    weeklyCoins: toNum(raw?.weeklyCoins ?? 0),
-    currentStreak: toNum(raw?.currentStreak ?? 0),
+    // Guests have no 7-day figure or streak: null (shown as a dash), never a fake 0.
+    weeklyCoins: isGuest || raw?.weeklyCoins == null ? null : toNum(raw.weeklyCoins),
+    currentStreak: isGuest || raw?.currentStreak == null ? null : toNum(raw.currentStreak),
     rank: raw?.rank || '—',
   }
 }
@@ -95,6 +97,10 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
   const wq = winQs(useWindowParams())
   const [rows, setRows] = useState<ReturnType<typeof normalizeGamePlayer>[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+  // Players beyond the pages walked: the table says so instead of passing a partial list off as all of them.
+  const [truncated, setTruncated] = useState<{ shown: number; total: number } | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [sortConfig, setSortConfig] = useState<{ key: GameSortKey; dir: 'asc' | 'desc' } | null>(null)
 
@@ -105,35 +111,42 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    // Both lists are paginated server-side, so walk every page: the table and its CSV must hold ALL
-    // players in the window, not just the first 200 of each kind.
+    setFailed(false)
+    // Both lists are paginated server-side (one aggregation per page), so walk every page: the table and its CSV
+    // must hold ALL players in the window, not just the first page of each kind.
     const load = async () => {
-      const PAGE = 200
+      const PAGE = 500 // the backend's page cap
+      const MAX_PAGES = 40
       const guests: any[] = []
       const loggedIn: any[] = []
       let pages = 1
-      for (let page = 1; page <= pages && page <= 100; page++) {
+      let total = 0
+      for (let page = 1; page <= pages && page <= MAX_PAGES; page++) {
         const r = await fetch(`${BACKEND_URL}/api/game/admin-analytics?page=${page}&limit=${PAGE}&${wq}&game=${game}`, { credentials: 'include' })
         if (!r.ok) throw new Error(`game stats page ${page} failed`)
         const data = await r.json()
         guests.push(...(Array.isArray(data?.guests?.docs) ? data.guests.docs : []))
         loggedIn.push(...(Array.isArray(data?.loggedIn?.docs) ? data.loggedIn.docs : []))
         pages = Math.max(data?.guests?.totalPages ?? 1, data?.loggedIn?.totalPages ?? 1)
+        total = (data?.guests?.totalDocs ?? 0) + (data?.loggedIn?.totalDocs ?? 0)
       }
-      return [...guests.map(r => normalizeGamePlayer(r, true)), ...loggedIn.map(r => normalizeGamePlayer(r, false))]
+      const merged = [...guests.map(r => normalizeGamePlayer(r, true)), ...loggedIn.map(r => normalizeGamePlayer(r, false))]
         .sort((a, b) => b.totalCoins - a.totalCoins)
+      return { merged, truncated: merged.length < total ? { shown: merged.length, total } : null }
     }
     load()
-      .then((merged) => {
+      .then(({ merged, truncated }) => {
         if (cancelled) return
         setRows(merged)
+        setTruncated(truncated)
         onRowsChange?.(merged)
       })
-      .catch(() => { if (!cancelled) { setRows([]); onRowsChange?.([]); toast.error('Could not load game stats. Please retry.') } })
+      // A failure is an error state with Retry, never "No game data yet" (which reads as a real, empty result).
+      .catch(() => { if (!cancelled) { setRows([]); setTruncated(null); setFailed(true); onRowsChange?.([]) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wq, game])
+  }, [wq, game, reloadKey])
 
   const visibleRows = useMemo(() => {
     const byType = playerType === 'all' ? rows : rows.filter(r => playerType === 'guests' ? r.isGuest : !r.isGuest)
@@ -148,8 +161,9 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
     return [...visibleRows].sort((a, b) => {
       switch (sortConfig.key) {
         case 'games':  return mul * (a.totalGamesPlayed - b.totalGamesPlayed)
-        case 'streak': return mul * (a.currentStreak - b.currentStreak)
-        case 'weekly': return mul * (a.weeklyCoins - b.weeklyCoins)
+        // unknown (guest) figures sort below every known value, in either direction
+        case 'streak': return a.currentStreak == null ? (b.currentStreak == null ? 0 : 1) : b.currentStreak == null ? -1 : mul * (a.currentStreak - b.currentStreak)
+        case 'weekly': return a.weeklyCoins == null ? (b.weeklyCoins == null ? 0 : 1) : b.weeklyCoins == null ? -1 : mul * (a.weeklyCoins - b.weeklyCoins)
         case 'total':  return mul * (a.totalCoins - b.totalCoins)
         case 'rank':   return mul * ((GAME_RANK_ORDER[a.rank] || 0) - (GAME_RANK_ORDER[b.rank] || 0))
         default:       return 0
@@ -211,7 +225,7 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
                 <th className="px-4 py-3 text-left w-[300px]">Player</th>
                 <th className="px-4 py-3 text-center">Games Played</th>
                 <th className="px-4 py-3 text-center">Streak</th>
-                <th className="px-4 py-3 text-center">Weekly Won</th>
+                <th className="px-4 py-3 text-center">Won · last 7 days</th>
                 <th className="px-4 py-3 text-center">Total Won</th>
                 <th className="px-4 py-3 text-center">Rank</th>
               </tr>
@@ -239,6 +253,15 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
     )
   }
 
+  if (failed) {
+    return (
+      <div className="space-y-3">
+        {filterBar}
+        <ErrorState text="Could not load game stats." onRetry={() => setReloadKey((k) => k + 1)} />
+      </div>
+    )
+  }
+
   if (visibleRows.length === 0) {
     return (
       <div className="space-y-3">
@@ -258,7 +281,7 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
             <th className="px-4 py-3 text-left w-[300px]">Player</th>
             <SortableHeader label="Games Played" sortKey="games" />
             <SortableHeader label="Streak" sortKey="streak" />
-            <SortableHeader label="Weekly Won" sortKey="weekly" />
+            <SortableHeader label="Won · last 7 days" sortKey="weekly" />
             <SortableHeader label="Total Won" sortKey="total" />
             <SortableHeader label="Rank" sortKey="rank" />
           </tr>
@@ -284,17 +307,19 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
               </td>
               <td className="px-4 py-3 text-center font-medium">{row.totalGamesPlayed}</td>
               <td className="px-4 py-3 text-center">
-                {row.currentStreak > 0 ? (
+                {row.currentStreak != null && row.currentStreak > 0 ? (
                   <span className="inline-flex items-center gap-1 text-orange-500 font-bold bg-orange-500/5 px-2 py-0.5 rounded-full">
                     <Flame className="w-3.5 h-3.5" />{row.currentStreak}d
                   </span>
                 ) : '—'}
               </td>
               <td className="px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1 font-medium">
-                  {row.weeklyCoins}
-                  <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
-                </div>
+                {row.weeklyCoins == null ? <span className="text-muted-foreground" title="Not tracked for guests">—</span> : (
+                  <div className="flex items-center justify-center gap-1 font-medium">
+                    {row.weeklyCoins}
+                    <img src={`${CLOUDFLARE_URL}/coin-png.webp`} className="w-3.5 h-3.5" alt="coins" />
+                  </div>
+                )}
               </td>
               <td className="px-4 py-3 text-center font-bold">
                 <div className="flex items-center justify-center gap-1 text-green-600">
@@ -309,7 +334,10 @@ function GameStatsInlineView({ game, playerType, onPlayerTypeChange, onRowsChang
           ))}
         </tbody>
       </table>
-      <div className="text-xs text-muted-foreground text-center py-3">Showing {sortedRows.length} players</div>
+      <div className="text-xs text-muted-foreground text-center py-3">
+        Showing {sortedRows.length} players · &ldquo;Won · last 7 days&rdquo; is the rolling last 7 days, whatever window is selected
+        {truncated && <span className="block text-amber-600">Only the top {truncated.shown.toLocaleString()} of {truncated.total.toLocaleString()} players (by Joules won) were loaded; the table and its CSV are truncated.</span>}
+      </div>
       </div>
     </div>
   )
@@ -334,6 +362,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'top-models': 'models',
     'top-referrers': 'referrers',
     'referral-details': 'referral_details',
+    'referral-offers': 'referral_offers',
     'orders': 'orders',
     'search': 'search',
     'payouts': 'payouts',
@@ -346,7 +375,7 @@ const VIEW_ID_TO_TAB: Record<string, string> = {
     'email-agent': 'email_agent',
 }
 
-type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
+type TabKey = 'purchasers' | 'spenders' | 'creators' | 'gamers' | 'assets' | 'apps' | 'battles' | 'remixes' | 'community_earners' | 'search' | 'models' | 'prompts' | 'courses' | 'workshops' | 'blogs' | 'orders' | 'payouts' | 'referrers' | 'referral_details' | 'referral_offers' | 'contact_queries' | 'bounties' | 'coupons' | 'cookie_consents' | 'announcements' | 'email_campaigns' | 'email_agent'
 
 /** Tabs rendered by the single server-driven ranking table (own search, sort, pagination and CSV export). */
 const RANKING_TABS = new Set<string>(['purchasers', 'spenders', 'creators', 'referrers', 'assets', 'apps', 'prompts', 'courses', 'workshops', 'blogs', 'battles', 'remixes', 'community_earners', 'search', 'referral_details'])
@@ -358,6 +387,7 @@ const TABS = [
     { key: 'gamers', label: 'Game Stats', icon: Gamepad2, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'All players (guests + logged-in) ranked by Joules earned from AI games' },
     { key: 'referrers', label: 'Top Referrers', icon: Users, color: 'text-emerald-500', bgColor: 'bg-emerald-500/10', description: 'Users earning the most from platform referrals' },
     { key: 'referral_details', label: 'Referral Details', icon: Users, color: 'text-teal-500', bgColor: 'bg-teal-500/10', description: 'All referrers, their codes, and referee names/emails' },
+    { key: 'referral_offers', label: 'Referral Offers', icon: Gift, color: 'text-emerald-600', bgColor: 'bg-emerald-600/10', description: 'Extra benefits on partner referral codes — Joules given, new users, and how many became buyers (revenue)' },
     { key: 'assets', label: 'Top Assets', icon: Image, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Best performing digital assets ranked by sales count, views, and earnings' },
     { key: 'apps', label: 'Top Apps', icon: Cpu, color: 'text-indigo-500', bgColor: 'bg-indigo-500/10', description: 'AI Apps ranked by number of runs (generations), views and earnings' },
     { key: 'prompts', label: 'Top Prompts', icon: Terminal, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Prompts for sale ranked by purchase count and earnings' },
@@ -369,8 +399,8 @@ const TABS = [
     { key: 'community_earners', label: 'Community Earners', icon: Users, color: 'text-yellow-500', bgColor: 'bg-yellow-500/10', description: 'Users earning the most from Battles & Remixes (community rewards)' },
     { key: 'models', label: 'Top Models', icon: Cpu, color: 'text-purple-600', bgColor: 'bg-purple-600/10', description: 'AI models with runs, users, user charges and provider cost in the selected period' },
     { key: 'search', label: 'Top Searches', icon: Search, color: 'text-slate-500', bgColor: 'bg-slate-500/10', description: 'Most searched terms on the platform' },
-    { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule purchase transactions (payment orders)' },
-    { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests' },
+    { key: 'orders', label: 'Platform Orders', icon: ShoppingCart, color: 'text-green-500', bgColor: 'bg-green-500/10', description: 'Joule top-up orders (AI-app and product orders are not included)' },
+    { key: 'payouts', label: 'Payout Requests', icon: Wallet, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'View and manage user payout requests (amounts in Joules)' },
     { key: 'contact_queries', label: 'Contact Inquiries', icon: MessageSquare, color: 'text-blue-500', bgColor: 'bg-blue-500/10', description: 'User inquiries from the Contact Us form' },
     { key: 'bounties', label: 'Bounties', icon: Gift, color: 'text-orange-500', bgColor: 'bg-orange-500/10', description: 'Platform-wide bounty analytics — bot sessions, hunters, creators and distribution' },
     { key: 'coupons', label: 'Coupons', icon: Ticket, color: 'text-pink-500', bgColor: 'bg-pink-500/10', description: 'Discount coupons — who used them, redemptions, total discount given, config and status' },
@@ -450,6 +480,9 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
   const [listingsPage, setListingsPage] = useState(1) // For bounty listings
   
   const [loading, setLoading] = useState(true)
+  // A failed request is an error, never "No records found" (M16).
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const LIMIT = 20
 
@@ -503,11 +536,13 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
       url.searchParams.set('skipGlobal', '1')
     }
 
+    setLoadError(false)
     fetch(url.toString(), { credentials: 'include' })
-      .then(r => r.ok ? r.json() : {})
+      .then(r => { if (!r.ok) throw new Error(`bounty analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (!cancelled) {
-          // skipGlobal responses only carry bountyListings — preserve existing summary
+          // skipGlobal responses carry only the list being paged (bountyListings, or guests / loggedIn for the bot
+          // tabs) — preserve the existing summary and update only that list's pagination counters.
           const isSkipGlobal = isPaginatingListings || isPaginatingBotTab
           if (!isSkipGlobal) {
             setRawSummary({
@@ -516,11 +551,15 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
               guests:         { totalDocs: d?.guests?.totalDocs ?? 0,         totalPages: d?.guests?.totalPages ?? 1 },
               loggedIn:       { totalDocs: d?.loggedIn?.totalDocs ?? 0,       totalPages: d?.loggedIn?.totalPages ?? 1 },
             })
-          } else if (d?.bountyListings) {
-            // Update only the pagination counters so hasMore stays accurate
+          } else {
+            const counters = (x: any) => ({ totalDocs: x.totalDocs ?? 0, totalPages: x.totalPages ?? 1 })
+            // A page past the end (0 docs) stops paging even if the totals moved underneath us.
+            const ended = (x: any, p: number) => (Array.isArray(x.docs) && x.docs.length === 0 ? { ...counters(x), totalPages: p - 1 } : counters(x))
             setRawSummary((prev: any) => prev ? {
               ...prev,
-              bountyListings: { totalDocs: d.bountyListings.totalDocs ?? 0, totalPages: d.bountyListings.totalPages ?? 1 },
+              ...(d?.bountyListings ? { bountyListings: ended(d.bountyListings, listingsPage) } : {}),
+              ...(d?.guests ? { guests: ended(d.guests, page) } : {}),
+              ...(d?.loggedIn ? { loggedIn: ended(d.loggedIn, page) } : {}),
             } : prev)
           }
 
@@ -545,12 +584,12 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setLoadError(true) })
       .finally(() => { if (!cancelled) setLoading(false) })
       
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, listingsPage, wq, subTab])
+  }, [page, listingsPage, wq, subTab, retryKey])
 
   // Active tab derived data
   const currentTotalPages = subTab === 'listings' ? (rawSummary?.bountyListings?.totalPages ?? 1) :
@@ -563,11 +602,11 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
 
   // Trigger infinite scroll
   useEffect(() => {
-    if (inView && hasMore && !loading) {
+    if (inView && hasMore && !loading && !loadError) {
       if (subTab === 'listings') setListingsPage(p => p + 1)
       else if (subTab === 'guests' || subTab === 'logged-in') setPage(p => p + 1)
     }
-  }, [inView, hasMore, loading, subTab])
+  }, [inView, hasMore, loading, loadError, subTab])
 
   // ── Listings column sort ─────────────────────────────────────────────────────
   type ListingSortKey = 'applicantCount' | 'price' | 'status' | 'completionDate' | 'createdAt' | 'agentCreated'
@@ -692,7 +731,8 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                 placeholder="Search records..."
+                 placeholder={hasMore ? 'Search loaded rows…' : 'Search records…'}
+                 title="Filters only the rows already loaded; scroll to load more."
                  value={searchTerm}
                  onChange={e => setSearchTerm(e.target.value)}
                  className="pl-9 h-9 text-sm"
@@ -713,14 +753,31 @@ function BountyAdminInlineView({ subTab, setSubTab, onHasDataChange }: { subTab:
                 </div>
               ))}
             </div>
+) : loadError && isCurrentEmpty ? (
+            <ErrorState text="Could not load bounty analytics." onRetry={() => setRetryKey(k => k + 1)} className="py-20" />
           ) : isCurrentEmpty ? (
             <div className="py-20 text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
               <Box className="w-8 h-8 opacity-20" />
-              <p className="font-medium">No records found for this period</p>
+              <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No records found for this period'}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              
+              {loadError && (
+                <p role="alert" className="flex items-center gap-2 border-b bg-destructive/5 px-4 py-2 text-xs text-destructive">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Could not load more rows.
+                  <button type="button" className="underline" onClick={() => setRetryKey(k => k + 1)}>Retry</button>
+                </p>
+              )}
+              {/* Sorting and search run in the browser, on the rows loaded so far — say so instead of implying a full sort. */}
+              {subTab === 'listings' && hasMore && (listingSort || searchTerm) && (
+                <p className="border-b bg-amber-500/5 px-4 py-2 text-xs text-amber-700 dark:text-amber-400">
+                  Sorted / searched within the {accumulatedListings.length.toLocaleString()} loaded of {(rawSummary?.bountyListings?.totalDocs ?? 0).toLocaleString()} bounties. Scroll to load the rest, or export the CSV for the full list.
+                </p>
+              )}
+              {subTab === 'hunters' && (
+                <p className="border-b px-4 py-2 text-xs text-muted-foreground">Top 10 hunters by Joules earned from bounty rewards in the selected window.</p>
+              )}
+
               {/* LISTINGS TAB */}
               {subTab === 'listings' && (
                 <table className="w-full text-sm text-left align-middle">
@@ -1135,13 +1192,13 @@ function GameStatsExportButton({ rows, playerType }: { rows: ReturnType<typeof n
 
   const handleExport = () => {
     if (!filtered.length) return
-    const headers = ['Name', 'Type', 'Games Played', 'Streak', 'Weekly Won', 'Total Won', 'Rank']
+    const headers = ['Name', 'Type', 'Games Played', 'Streak (days)', 'Won last 7 days (Joules)', 'Total Won (Joules)', 'Rank']
     const csvRows = filtered.map(r => [
       r.name || '',
       r.isGuest ? 'Guest' : 'Logged-in',
       r.totalGamesPlayed,
-      r.currentStreak,
-      r.weeklyCoins,
+      r.currentStreak ?? '',
+      r.weeklyCoins ?? '',
       r.totalCoins,
       r.rank,
     ])
@@ -1188,6 +1245,8 @@ function CouponAnalyticsInlineView() {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   // Reset when the date range changes
@@ -1200,18 +1259,19 @@ function CouponAnalyticsInlineView() {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
+    setLoadError(false)
     fetch(`${BACKEND_URL}/api/analytics/coupons?${wq}&page=${page}&limit=${LIMIT}&sort=used`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+      .then(r => { if (!r.ok) throw new Error(`coupon analytics failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
         setTotalPages(d?.totalPages ?? 1)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [wq, page])
+  }, [wq, page, retryKey])
 
   const toggle = (id: string) => {
     setExpanded(prev => {
@@ -1232,21 +1292,27 @@ function CouponAnalyticsInlineView() {
   }, [docs, searchTerm])
 
   const hasMore = page < totalPages
+  /** "+ USD 12 · EUR 5" for the non-INR part of a per-currency map ('' when there is none). */
+  const otherCurrencies = (m: Record<string, number> | undefined) =>
+    Object.entries(m ?? {}).filter(([cur, v]) => cur !== 'INR' && v).map(([cur, v]) => `${cur} ${v.toLocaleString()}`).join(' · ')
   const discountLabel = (c: any) => (c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`)
 
+  // Unknown (failed load) is an em dash, never 0.
+  const sv = (n: unknown) => (summary ? (Number(n) || 0) : '—')
   const summaryCards = [
-    { icon: Ticket, label: 'Total Coupons', value: summary?.totalCoupons ?? 0, color: 'text-pink-500' },
-    { icon: CheckCircle2, label: 'Active Now', value: summary?.activeCoupons ?? 0, color: 'text-emerald-600' },
-    { icon: TrendingUp, label: 'Redemptions', value: summary?.totalRedemptions ?? 0, color: 'text-blue-500' },
-    { icon: DollarSign, label: 'Discount Given', value: `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}`, color: 'text-green-600' },
-    { icon: Users, label: 'Unique Users', value: summary?.uniqueUsers ?? 0, color: 'text-purple-500' },
+    { icon: Ticket, label: 'Total Coupons (all time)', value: sv(summary?.totalCoupons), color: 'text-pink-500' },
+    { icon: CheckCircle2, label: 'Live Now (all time)', value: sv(summary?.activeCoupons), color: 'text-emerald-600' },
+    { icon: TrendingUp, label: 'Redemptions', value: sv(summary?.totalRedemptions), color: 'text-blue-500' },
+    // INR only: non-INR workshop discounts are listed per currency and never summed in as rupees.
+    { icon: DollarSign, label: summary?.currencyMixed ? 'Discount Given (₹ only)' : 'Discount Given', value: summary ? `₹${(summary?.totalDiscountGiven ?? 0).toLocaleString()}` : '—', color: 'text-green-600', sub: summary?.currencyMixed ? otherCurrencies(summary.discountByCurrency) : undefined },
+    { icon: Users, label: 'Unique Users', value: sv(summary?.uniqueUsers), color: 'text-purple-500' },
   ]
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* Summary cards */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-        {summaryCards.map(({ icon: Icon, label, value, color }) => (
+        {summaryCards.map(({ icon: Icon, label, value, color, sub }) => (
           <div key={label} className="rounded-xl border bg-card p-4">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Icon className={`w-4 h-4 ${color}`} /> {label}
@@ -1254,6 +1320,7 @@ function CouponAnalyticsInlineView() {
             <div className={`mt-2 text-xl font-bold ${color}`}>
               {typeof value === 'number' ? value.toLocaleString() : value}
             </div>
+            {sub && <div className="mt-1 text-[11px] text-amber-600" title="Workshop discounts in another currency, not included in the ₹ figure">+ {sub}</div>}
           </div>
         ))}
       </div>
@@ -1269,7 +1336,8 @@ function CouponAnalyticsInlineView() {
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search code / category…"
+            placeholder={hasMore ? 'Search loaded coupons…' : 'Search code / category…'}
+            title="Filters only the coupons already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -1288,7 +1356,7 @@ function CouponAnalyticsInlineView() {
               <th className="px-4 py-3 font-medium text-center">Redemptions</th>
               <th className="px-4 py-3 font-medium text-center">Discount Given</th>
               <th className="px-4 py-3 font-medium text-center">Users</th>
-              <th className="px-4 py-3 font-medium text-center">Usage / Limit</th>
+              <th className="px-4 py-3 font-medium text-center" title="All-time redemptions and limit from the coupon itself, not the selected window">Usage / Limit (lifetime)</th>
               <th className="px-4 py-3 font-medium text-center">Validity</th>
             </tr>
           </thead>
@@ -1301,12 +1369,18 @@ function CouponAnalyticsInlineView() {
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={8}>
+                  <ErrorState text="Could not load coupons." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Ticket className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No coupons found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded coupons' : 'No coupons found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -1342,7 +1416,10 @@ function CouponAnalyticsInlineView() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center font-semibold text-blue-600">{c.redemptions.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-center font-semibold text-green-600">₹{(c.discountGiven || 0).toLocaleString()}</td>
+                      <td className="px-4 py-3 text-center font-semibold text-green-600">
+                        ₹{(c.discountGiven || 0).toLocaleString()}
+                        {c.currencyMixed && <span className="block text-[10px] font-normal text-amber-600" title="Workshop discounts in another currency, not included in the ₹ figure">+ {otherCurrencies(c.discountByCurrency)}</span>}
+                      </td>
                       <td className="px-4 py-3 text-center">{c.uniqueUsers}</td>
                       <td className="px-4 py-3 text-center text-muted-foreground">
                         {c.usageCountLifetime}{c.usageLimit ? ` / ${c.usageLimit}` : ''}
@@ -1400,7 +1477,7 @@ function CouponAnalyticsInlineView() {
                                         </div>
                                       </div>
                                       <div className="text-right flex-shrink-0">
-                                        <div className="text-xs font-semibold text-green-600">₹{(u.discountReceived || 0).toLocaleString()}</div>
+                                        <div className="text-xs font-semibold text-green-600">₹{(u.discountReceived || 0).toLocaleString()}{u.discountByCurrency && otherCurrencies(u.discountByCurrency) ? <span className="block text-[10px] font-normal text-amber-600">+ {otherCurrencies(u.discountByCurrency)}</span> : null}</div>
                                         <div className="text-[10px] text-muted-foreground">{u.timesUsed}× used</div>
                                       </div>
                                     </div>
@@ -1420,15 +1497,21 @@ function CouponAnalyticsInlineView() {
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} coupons{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }
@@ -1504,6 +1587,8 @@ function ConsentAnalyticsInlineView({
   // so "Showing X of Y" is accurate when a filter is active.
   const [listTotal, setListTotal] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
   const LIMIT = 20
 
   useEffect(() => {
@@ -1515,8 +1600,9 @@ function ConsentAnalyticsInlineView({
     let cancelled = false
     setLoading(true)
     const actionParam = actionFilter && actionFilter !== 'all' ? `&action=${actionFilter}` : ''
+    setLoadError(false)
     fetch(`${BACKEND_URL}/api/analytics/consent/list?${wq}${actionParam}&page=${page}&limit=${LIMIT}&sort=recent`, { credentials: 'include' })
-      .then(r => (r.ok ? r.json() : {}))
+      .then(r => { if (!r.ok) throw new Error(`consent list failed (${r.status})`); return r.json() })
       .then((d: any) => {
         if (cancelled) return
         setSummary(d?.summary || null)
@@ -1524,10 +1610,10 @@ function ConsentAnalyticsInlineView({
         setListTotal(d?.totalDocs ?? 0)
         setDocs(prev => (page === 1 ? (d?.docs || []) : [...prev, ...(d?.docs || [])]))
       })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) { setLoadError(true); if (page === 1) setSummary(null) } })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [wq, actionFilter, page])
+  }, [wq, actionFilter, page, retryKey])
 
   /**
    * Logged-in visitor: username links out to their public profile (new tab)
@@ -1580,10 +1666,10 @@ function ConsentAnalyticsInlineView({
   const hasMore = page < totalPages
 
   const summaryCards = [
-    { icon: Cookie, label: 'Total Decisions', value: summary?.total ?? 0, color: 'text-amber-500', filterValue: 'all' },
-    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll ?? 0, color: 'text-emerald-600', filterValue: 'accept_all' },
-    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll ?? 0, color: 'text-red-500', filterValue: 'reject_all' },
-    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom ?? 0, color: 'text-blue-500', filterValue: 'custom' },
+    { icon: Cookie, label: 'Total Decisions', value: summary?.total, color: 'text-amber-500', filterValue: 'all' },
+    { icon: ShieldCheck, label: 'Accept All', value: summary?.acceptAll, color: 'text-emerald-600', filterValue: 'accept_all' },
+    { icon: ShieldX, label: 'Reject All', value: summary?.rejectAll, color: 'text-red-500', filterValue: 'reject_all' },
+    { icon: SlidersHorizontal, label: 'Custom', value: summary?.custom, color: 'text-blue-500', filterValue: 'custom' },
   ]
 
   return (
@@ -1604,7 +1690,8 @@ function ConsentAnalyticsInlineView({
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Icon className={`w-4 h-4 ${color}`} /> {label}
               </div>
-              <div className={`mt-2 text-xl font-bold ${color}`}>{value.toLocaleString()}</div>
+              {/* Unknown (failed load) is an em dash, never 0. */}
+              <div className={`mt-2 text-xl font-bold ${color}`}>{summary ? (Number(value) || 0).toLocaleString() : '—'}</div>
             </button>
           )
         })}
@@ -1626,7 +1713,8 @@ function ConsentAnalyticsInlineView({
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search page / visitor / id…"
+            placeholder={hasMore ? 'Search loaded rows…' : 'Search page / visitor / id…'}
+            title="Filters only the decisions already loaded; load more to search further."
             className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -1656,12 +1744,18 @@ function ConsentAnalyticsInlineView({
                   </td>
                 </tr>
               ))
+            ) : loadError && docs.length === 0 ? (
+              <tr>
+                <td colSpan={6}>
+                  <ErrorState text="Could not load consent decisions." onRetry={() => setRetryKey(k => k + 1)} className="h-56" />
+                </td>
+              </tr>
             ) : filtered.length === 0 ? (
               <tr>
                 <td colSpan={6} className="h-56 text-center text-muted-foreground">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Cookie className="w-8 h-8 opacity-20" />
-                    <p className="font-medium">No consent decisions found for this period</p>
+                    <p className="font-medium">{searchTerm && hasMore ? 'No match in the loaded rows' : 'No consent decisions found for this period'}</p>
                   </div>
                 </td>
               </tr>
@@ -1691,15 +1785,21 @@ function ConsentAnalyticsInlineView({
         </table>
       </div>
 
-      {/* Load more */}
-      {hasMore && !searchTerm && (
+      {/* Load more (a failed page is retried, not skipped) */}
+      {loadError && docs.length > 0 ? (
+        <div className="flex justify-center">
+          <Button variant="outline" onClick={() => setRetryKey(k => k + 1)} disabled={loading}>
+            <AlertTriangle className="mr-1.5 h-4 w-4 text-destructive" /> Could not load more · Retry
+          </Button>
+        </div>
+      ) : hasMore && !searchTerm && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => setPage(p => p + 1)} disabled={loading}>
             {loading ? 'Loading…' : 'Load More'}
           </Button>
         </div>
       )}
-      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions</div>
+      <div className="text-xs text-muted-foreground text-center">Showing {filtered.length} of {listTotal} decisions{searchTerm && hasMore ? ' (search covers loaded rows only)' : ''}</div>
     </div>
   )
 }
@@ -1721,7 +1821,7 @@ function ConsentExportButton({ actionFilter, searchTerm }: { actionFilter: strin
       // The endpoint clamps `limit` to 100, so walk every page.
       const all = await fetchAllPages(
         async (p) => {
-          const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?${winQs(win)}${actionParam}&page=${p}&limit=100&sort=recent`, { credentials: 'include' })
+          const res = await fetch(`${BACKEND_URL}/api/analytics/consent/list?${winQs(win)}${actionParam}&page=${p}&limit=100&sort=recent&summary=0`, { credentials: 'include' })
           if (!res.ok) throw new Error(`consent export page ${p} failed`)
           return res.json()
         },
@@ -1735,8 +1835,10 @@ function ConsentExportButton({ actionFilter, searchTerm }: { actionFilter: strin
       }
       if (all.capped) toast.warning('Export stopped at the 500-page safety limit, so it may be incomplete. Narrow the date range and export again.')
 
-      const headers = ['Date', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
+      // Dates in the selected analytics zone (what the table shows), with the UTC instant kept for reconciliation.
+      const headers = [`Date (${win.tz})`, 'Date (UTC)', 'Action', 'Analytics', 'Marketing', 'Username', 'Email', 'Page', 'Policy Version', 'Anonymous ID']
       const csvRows = docs.map((c: any) => [
+        c.createdAt ? dateTimeInTz(c.createdAt, win.tz) : '',
         c.createdAt ? new Date(c.createdAt).toISOString() : '',
         CONSENT_ACTION_LABEL[c.action] ?? c.action,
         c.analytics ? 'Yes' : 'No',
@@ -1840,6 +1942,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                 return <RankingTable category="referrers" />
             case 'referral_details':
                 return <AdminReferralTable />
+            case 'referral_offers':
+                return <ReferralOfferAnalyticsView />
             case 'assets': 
                 return <RankingTable category="assets" />
             case 'apps': 
@@ -2081,9 +2185,7 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                             {/* Export Button */}
                             {activeTab === 'models' || RANKING_TABS.has(activeTab) ? null /* these views have their own export, wired to their filters */ : activeTab === 'bounties' ? (
                                 <BountyExportButton subTab={bountySubTab} hasData={hasBountyData} />
-                            ) : activeTab === 'orders' ? (
-                                <ExportOrdersButton isAdmin={true} />
-                            ) : activeTab === 'gamers' ? (
+                            ) : activeTab === 'orders' || activeTab === 'payouts' ? null /* the table portals its own export, wired to its status / search filters */ : activeTab === 'gamers' ? (
                                 <GameStatsExportButton rows={gameRows} playerType={gamePlayerType} />
                             ) : activeTab === 'announcements' ? (
                                 <AnnouncementExportButton />
@@ -2097,6 +2199,8 @@ export const AdminAnalyticsDetailView = ({ viewId, user }: { viewId: string; use
                                 <ServerExportButton dataset="searches" filePrefix="top_searches" />
                             ) : activeTab === 'coupons' ? (
                                 <ServerExportButton dataset="coupons" filePrefix="coupon_redemptions" />
+                            ) : activeTab === 'referral_offers' ? (
+                                <ReferralOfferExportButton />
                             ) : (
                                 <ExportAnalyticsButton type={activeTab} />
                             )}

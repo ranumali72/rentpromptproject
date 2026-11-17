@@ -12,6 +12,8 @@ export const metadata: Metadata = {
     description:
       "Browse every AI model available on RentPrompts across image, video, audio, and text generation.",
     siteName: "RentPrompts.com",
+    // An openGraph object replaces the root one, so the default card must be named here.
+    images: ["/opengraph-image.png"],
   },
 };
 

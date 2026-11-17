@@ -6,6 +6,7 @@ import Image from "next/image";
 import ProductLikeButton from "./ProductLikeButton";
 import ProductShareButton from "./ProductShareButton";
 import BuyNowProductWrapper from "./BuyNowProductWrapper";
+import { CtaPriceLabel, effectiveProductPrice } from "./MobileStickyCta";
 import { Product, User } from "@/server/payload-types";
 import { capitalizeFirstLetter } from "@/lib/capitalizeFirstLetter";
 import {
@@ -91,32 +92,14 @@ const StickyHeader = ({
   if (!isSticky) return null;
 
   // Build the price label to embed inside the mobile Buy Now button
-  const renderMobileLabel = () => {
-    const hasDiscount =
-      typeof product?.discountedPrice === "number" &&
-      product.discountedPrice >= 0 &&
-      product.discountedPrice < (product?.price || 0);
-    const effectivePrice = hasDiscount
-      ? product!.discountedPrice!
-      : displayPrice;
-
-    if (Number(effectivePrice ?? 0) === 0) return "Buy Now - FREE";
-    if (showGuestPrice)
-      return `Buy Now - ${formatGuestPrice(effectivePrice!, guestCurrency!)}`;
-
-    return (
-      <span className="inline-flex items-center justify-center gap-1.5">
-        <span>Buy Now - {Number(effectivePrice).toLocaleString()}</span>
-        <Image
-          src={`${process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2}/coin-png.webp`}
-          alt="Coin"
-          width={18}
-          height={18}
-          className="inline-block shrink-0"
-        />
-      </span>
-    );
-  };
+  // (Shared with the e-book and AI-app pages — see MobileStickyCta.tsx.)
+  const renderMobileLabel = () => (
+    <CtaPriceLabel
+      verb="Buy Now"
+      price={effectiveProductPrice(product, displayPrice)}
+      guestCurrency={showGuestPrice ? guestCurrency : null}
+    />
+  );
 
   return (
     <header className="fixed inset-x-0 bottom-0 z-50 w-full bg-[hsl(var(--background))] backdrop-blur-md md:top-[var(--rp-announcement-h,0px)] md:bottom-auto">

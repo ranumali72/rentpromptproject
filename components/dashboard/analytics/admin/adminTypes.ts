@@ -25,6 +25,8 @@ export interface CostPart {
 export interface AdminModelRow {
   id: string
   name: string
+  /** Provider calls only (no billed runs, not an approved model): shown so failed / free calls are never hidden. */
+  providerOnly?: boolean
   type?: string | null
   provider?: string | null
   thumbnail?: string | null
@@ -50,6 +52,8 @@ export interface AdminModelRow {
 }
 
 export interface AdminModelsSummary {
+  /** Rows that exist only because of provider calls (see AdminModelRow.providerOnly). */
+  providerOnlyModels?: number
   runs: number
   uniqueUsers: number
   chargedJoules: number
@@ -185,4 +189,6 @@ export interface AdminTxnResponse {
   }
   window?: AdminWindowInfo
   generatedAt?: string
+  /** What the totals mean, and any cap that limited the filtered set (e.g. the model filter's run cap). */
+  dataNotes?: string[]
 }

@@ -8,6 +8,7 @@ export function generateStaticParams() {
 }
 
 import { getPageMetadata } from "@/app/utils/getPageMetadata";
+import { CARD_IMAGES } from "@/app/utils/cardImages";
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -18,7 +19,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     params.slug,
     item.seoTitle || `${item.name}${item.nameEm}`,
     item.seoDescription || item.short,
-    `/business/products/${params.slug}`
+    `/business/products/${params.slug}`,
+    CARD_IMAGES[params.slug]
   );
 }
 
