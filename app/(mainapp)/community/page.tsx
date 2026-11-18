@@ -1,4 +1,5 @@
 import React from "react";
+import { seoMetadataOn } from "@/lib/seo/env";
 import dynamic from "next/dynamic";
 import Container from "@/components/ui/container";
 import Loader from "@/components/Loader";
@@ -32,6 +33,7 @@ const CommunityCTA = dynamic(
 import { fetchSeoData } from "@/services/seo/fetchSeoData";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
 import CommunityMarketPlace from "@/components/commmunity/CommunityMarketPlace";
+import { SITE_URL, cmsCanonicalPath } from "@/lib/seo/metadata";
 const CommunityAcademy = dynamic(
   () => import("@/components/commmunity/CommunityAcademy"),
   {
@@ -42,7 +44,7 @@ const CommunityAcademy = dynamic(
 // Metadata remains unchanged
 export async function generateMetadata(): Promise<Metadata> {
   const meta = await fetchSeoData("community");
-  if (process.env.SERVER_ENV === "prod") {
+  if (seoMetadataOn()) {
     return {
       title: {
         absolute:
@@ -50,9 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
           "Community - Top Builder Profiles, Bounties, Blogs, Academy, Events, and Discussions | Rentprompts",
       },
       alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "community"
-        }`,
+        canonical: cmsCanonicalPath(meta?.canonicalURL, "community"),
       },
       keywords: (Array.isArray(meta?.metaKeywords) &&
         meta.metaKeywords.length > 0 &&
@@ -113,9 +113,7 @@ export async function generateMetadata(): Promise<Metadata> {
         description:
           meta?.metaDescription ||
           "Join the vibrant RentPrompts community! Connect with top builders, participate in bounties, get rewarded on solving AI bounties, read our blogs, learn at our academy, attend events, and engage in discussions. RentPrompts members are always first in line.",
-        url: `${process.env.NEXT_PUBLIC_SERVER_URL}/${
-          meta?.canonicalURL || "community"
-        }`,
+        url: cmsCanonicalPath(meta?.canonicalURL, "community"),
         images: [
           {
             url:
@@ -150,7 +148,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "https://rentprompts.com";
 
 // Invisible structured data classifying this as the community hub. Server-rendered;
 // no UI is produced from this.

@@ -52,26 +52,9 @@ export const getStatusColorClass = (
   }
 };
 
-// Product descriptions are stored as raw HTML in a plain textarea (sellers are
-// told they "can use markup"). Meta/OG/Twitter descriptions and JSON-LD need
-// plain text, so strip tags, collapse whitespace, and cap to a sane length —
-// otherwise platforms render the literal <p>/<br> markup in share previews.
-export const stripHtml = (html: string, maxLength?: number): string => {
-  if (!html) return "";
-  const text = html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!maxLength || text.length <= maxLength) return text;
-  return `${text.slice(0, maxLength - 1).trimEnd()}…`;
-};
+// Lives in lib/seo/metadata.ts so the SEO metadata builders can be unit-tested
+// without the `@/` alias or any imports; re-exported here for existing importers.
+export { stripHtml } from "./seo/metadata";
 
 // Creator-supplied link fields are free text — an unvalidated href is stored XSS.
 // Returns a normalised http(s) URL, or null so callers can fall back to plain text.

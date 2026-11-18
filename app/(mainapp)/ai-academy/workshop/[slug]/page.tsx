@@ -19,9 +19,15 @@ export async function generateMetadata(
 ) {
   const params = await props.params;
   const apiUrl = `${process.env.NEXT_PUBLIC_PAYLOAD_SERVER_URL}/api/workshops/public/by-slug/${params?.slug}`;
-  const res = await fetch(apiUrl, { cache: "no-store" });
-  const data = await res.json();
-  const courseData = data?.data;
+  // A missing record (or a non-JSON backend error) yields no data, which
+  // generatePageMetadata turns into noindex metadata rather than throwing.
+  let courseData: any = null;
+  try {
+    const res = await fetch(apiUrl, { cache: "no-store" });
+    if (res.ok) courseData = (await res.json())?.data ?? null;
+  } catch {
+    courseData = null;
+  }
   return generatePageMetadata({
     data: courseData,
     type: "/ai-academy/workshop",

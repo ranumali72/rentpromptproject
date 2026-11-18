@@ -1,4 +1,5 @@
 import React, { cache } from "react";
+import { seoMetadataOn } from "@/lib/seo/env";
 import { cookies, headers } from "next/headers";
 import { getServerSideUser } from "../../../../../lib/payload-utils";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -6,6 +7,7 @@ import { Metadata } from "next";
 import Container from "@/components/ui/container";
 import { getProfileImageUrl, productOfferPrice, stripHtml } from "@/lib/utils";
 import { jsonLdHtml } from "@/app/utils/jsonLd";
+import { EBOOK_FAQS, faqPageJsonLd } from "@/lib/faq";
 
 const R2_BASE = process.env.NEXT_PUBLIC_CLOUDFLARE_PUBLIC_R2 || "https://assets.rentprompts.com";
 
@@ -93,6 +95,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       return {
         title: "Product Not Found",
         description: "The requested product could not be found.",
+        // No noindex: null also means "fetch failed". A missing product is a real
+        // HTTP 404 from layout.tsx (assertRecordExists) for crawlers.
         openGraph: {
           title: "Product Not Found",
           description: "The requested product could not be found.",
@@ -108,8 +112,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       };
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || "";
-    const productUrl = `${baseUrl}/product/${product.slug}`;
+    // Relative URLs resolve against metadataBase (the right origin per
+    // environment), so there is no env-var-dependent origin to get wrong.
+    const baseUrl = "";
+    const productUrl = `/product/${encodeURIComponent(product.slug)}`;
 
     const fallbackImage =
       "https://pub-9991e1a416ba46d0a4bef06e046435a1.r2.dev/placeholder-09.webp";
@@ -133,7 +139,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     // ever used as a fallback meta/OG/Twitter description.
     const plainDescription = stripHtml(product?.description || "", 160);
 
-    if (process.env.SERVER_ENV !== "prod") {
+    if (!seoMetadataOn()) {
       return {
         title: product?.name || "Product",
         description: plainDescription,
@@ -404,41 +410,9 @@ const Page = async (props: PageProps) => {
     })),
   };
 
-  const ebookFaqJsonLd = isEbook
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: [
-          {
-            question: "What format will I get?",
-            answer:
-              "Downloadable PDF, EPUB, or ZIP file — available instantly once your purchase is confirmed.",
-          },
-          {
-            question: "How do I access my purchase?",
-            answer:
-              "Once your purchase is confirmed, the file becomes available from your account — no separate download link needed.",
-          },
-          {
-            question: "Can I use it on multiple devices?",
-            answer: "Yes — download the file to any device you use. There's no device limit.",
-          },
-          {
-            question: "Is checkout secure?",
-            answer: "Yes, all purchases go through a secure checkout flow.",
-          },
-          {
-            question: "What if something's wrong with my purchase?",
-            answer:
-              "Contact support and we'll help sort it out. Refunds are handled under the RentPrompts Refund Policy — where a purchase is eligible, support will arrange it.",
-          },
-        ].map((f) => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
-        })),
-      }
-    : null;
+  // Same list the visible e-book FAQ shows, so the markup always matches the page.
+  // Non-e-book products get no FAQPage markup.
+  const ebookFaqJsonLd = isEbook ? faqPageJsonLd(EBOOK_FAQS) : null;
 
   return (
     <>

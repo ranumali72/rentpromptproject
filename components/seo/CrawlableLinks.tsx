@@ -9,7 +9,11 @@
  * It is sr-only (present in the DOM, visually hidden) — the links match the real
  * destinations, so this is an accessibility-style hide, not cloaking.
  */
-export type CrawlLink = { href: string; label: string };
+import { humanizeSlug, type CrawlLink } from "@/lib/seo/crawlLinks";
+
+// Re-exported so existing imports from this module keep working.
+export { humanizeSlug };
+export type { CrawlLink };
 
 export default function CrawlableLinks({
   heading,
@@ -26,18 +30,10 @@ export default function CrawlableLinks({
       <ul>
         {links.map((l) => (
           <li key={l.href}>
-            <a href={l.href}>{l.label}</a>
+            <a href={l.href} tabIndex={-1}>{l.label}</a>
           </li>
         ))}
       </ul>
     </nav>
   );
-}
-
-/** Turn a URL slug into readable anchor text: "my-cool-app" → "My Cool App". */
-export function humanizeSlug(slug: string): string {
-  return slug
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .trim();
 }

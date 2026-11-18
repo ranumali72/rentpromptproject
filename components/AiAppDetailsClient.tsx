@@ -17,6 +17,8 @@ import AiAppStickyHeader from "@/components/AiAppStickyHeader";
 import dynamic from "next/dynamic";
 import ImageSlider from "@/components/ImageSlider";import DescriptionToggle from "@/components/DescriptionToggle";
 import BuyPrompt from "@/components/ui/GetPrompt";
+import FaqAccordion from "@/components/FaqAccordion";
+import { aiAppFaqs } from "@/lib/faq";
 import { BackButton } from "./ui/helper/backbutton";
 import { useTrackView } from "@/app/hooks/use-track-view";
 import { useAuthModal } from "@/components/Auth/AuthModal";
@@ -794,7 +796,8 @@ const AiAppDetailsClient = ({
                 />
               </ScrollAnimations>
 
-              {/* FAQ block removed: `rapps` has no faq fields to render. */}
+              {/* FAQ — static, same questions for every AI app (lib/faq.ts) */}
+              <FaqAccordion faqs={aiAppFaqs(rapp?.name)} />
             </div>
 
             <div className="space-y-6">

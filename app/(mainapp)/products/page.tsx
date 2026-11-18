@@ -1,9 +1,11 @@
 import fetchUser from "./fetchUser";
+import { seoMetadataOn, indexRobots } from "@/lib/seo/env";
 import { Metadata } from "next";
 import RentPlaceProduct from "@/components/ui/rentplace-product";
+import { SITE_URL } from "@/lib/seo/metadata";
 
 export const metadata: Metadata =
-  process.env.SERVER_ENV === "prod"
+  seoMetadataOn()
     ? {
         title: {
           absolute: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
@@ -22,13 +24,13 @@ export const metadata: Metadata =
           "AI-powered Platforms",
         ],
         alternates: {
-          canonical: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
+          canonical: `${SITE_URL}/marketplace`,
         },
         openGraph: {
           title: "Gen AI Marketplace - Discover Insights on Generative AI | Rentprompts",
           description:
             "Stay updated with insights on Generative AI tools, marketplace trends, and AI innovations on RentPrompts.",
-          url: `${process.env.NEXT_PUBLIC_SERVER_URL}/marketplace`,
+          url: `${SITE_URL}/marketplace`,
           siteName: "Rentprompts",
           images: [
             {
@@ -54,10 +56,7 @@ export const metadata: Metadata =
         verification: {
           google: "s_neV4ms92S8ZM-27si9kwUBcBMpnK_q9mPCH_CyHzo",
         },
-        robots: {
-          index: true,
-          follow: true,
-        },
+        robots: indexRobots(),
       }
     : null;
 
